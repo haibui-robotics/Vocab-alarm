@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#10132A">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>Từ Dậy</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root{
+    --ink:#10132A; --ink-2:#171B3A; --ink-3:#232752;
+    --mist:#EDEBFF; --mist-dim:#A9A6D4;
+    --coral:#FF6F59; --gold:#FFB84D; --sage:#5FD9A4; --alarm:#FF4757;
+    --line: rgba(237,235,255,0.12);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0; background:#05060F;}
+  body{ font-family:'Inter',sans-serif; -webkit-tap-highlight-color:transparent; }
+  .app{
+    min-height:100vh; max-width:460px; margin:0 auto; background:var(--ink);
+    padding: calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 24px);
+  }
+  .wordmark{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:22px; color:var(--mist); letter-spacing:-0.02em; }
+  .wordmark span{ color:var(--coral); }
+  .sub{ font-size:13px; color:var(--mist-dim); margin-top:2px;}
+  .topbar{ display:flex; align-items:center; justify-content:space-between; }
+  .icon-btn{ width:36px; height:36px; border-radius:10px; border:1px solid var(--line); background:var(--ink-2); color:var(--mist); font-size:16px; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+
+  .time-card{ margin-top:22px; background:var(--ink-2); border:1px solid var(--line); border-radius:20px; padding:20px; display:flex; align-items:center; justify-content:space-between; }
+  .time-big{ font-family:'IBM Plex Mono'; font-weight:500; font-size:40px; color:var(--mist); letter-spacing:-0.02em; }
+  .time-stepper{ display:flex; flex-direction:column; gap:6px; }
+  .step-btn{ width:30px; height:30px; border-radius:9px; border:1px solid var(--line); background:var(--ink-3); color:var(--mist); font-size:14px; cursor:pointer; }
+  .step-btn:active{ transform:scale(0.94); }
+
+  .section-label{ margin: 22px 0 10px; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:var(--mist-dim); font-weight:600;}
+  .topic{ background:var(--ink-2); border:1px solid var(--line); border-radius:16px; padding:14px 16px; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; }
+  .topic.active{ border-color: var(--coral); }
+  .topic-name{ font-family:'Space Grotesk'; font-size:15px; color:var(--mist); font-weight:500;}
+  .topic-meta{ font-family:'IBM Plex Mono'; font-size:11px; color:var(--mist-dim); margin-top:4px;}
+  .ring{ width:38px; height:38px; border-radius:50%; background: conic-gradient(var(--sage) calc(var(--pct)*1%), var(--ink-3) 0); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .ring-inner{ width:30px; height:30px; border-radius:50%; background:var(--ink-2); display:flex; align-items:center; justify-content:center; font-family:'IBM Plex Mono'; font-size:9px; color:var(--mist);}
+
+  .cta{ margin-top:24px; width:100%; padding:16px; border-radius:16px; border:none; cursor:pointer; background:linear-gradient(120deg, var(--coral), var(--gold)); color:#2A1000; font-family:'Space Grotesk'; font-weight:700; font-size:15px; }
+  .cta:active{ transform:scale(0.98); }
+  .cta.ghost{ background:var(--ink-2); color:var(--mist); border:1px solid var(--line); font-weight:500; }
+  .hint{ margin-top:12px; font-size:12px; color:var(--mist-dim); text-align:center; line-height:1.5; }
+
+  .manage-topic{ background:var(--ink-2); border:1px solid var(--line); border-radius:16px; padding:14px 16px; margin-bottom:10px; }
+  .manage-topic-head{ display:flex; align-items:center; justify-content:space-between; }
+  .del-btn{ background:none; border:none; color:var(--alarm); font-size:13px; cursor:pointer; padding:4px; }
+  .word-edit-row{ display:flex; gap:8px; align-items:center; padding:8px 0; border-top:1px solid var(--line); }
+  .word-edit-row input{ flex:1; min-width:0; }
+  .word-edit-row .box-tag{ font-family:'IBM Plex Mono'; font-size:10px; color:var(--mist-dim); width:38px; text-align:center; }
+
+  input, textarea{
+    background:var(--ink-3); border:1px solid var(--line); border-radius:10px; color:var(--mist);
+    padding:9px 11px; font-size:13px; font-family:'Inter'; outline:none;
+  }
+  input:focus, textarea:focus{ border-color: var(--coral); }
+  textarea{ width:100%; resize:vertical; min-height:70px; font-family:'IBM Plex Mono'; font-size:12px; margin-top:8px; }
+
+  .add-row{ display:flex; gap:8px; margin-top:10px; }
+  .add-row input{ flex:1; min-width:0; }
+  .small-btn{ padding:9px 14px; border-radius:10px; border:1px solid var(--line); background:var(--ink-3); color:var(--mist); font-size:13px; cursor:pointer; white-space:nowrap; }
+
+  .ring-screen{ margin: -20px -20px calc(-1 * (env(safe-area-inset-bottom) + 24px)); padding: calc(env(safe-area-inset-top) + 36px) 20px calc(env(safe-area-inset-bottom) + 24px); min-height:100vh; background: linear-gradient(180deg,#1A0E12 0%, var(--ink) 45%); display:flex; flex-direction:column; }
+  .ring-screen.pulse{ animation: pulseBg 0.9s ease-in-out infinite; }
+  @keyframes pulseBg{ 0%,100%{ background: linear-gradient(180deg,#2A0F14 0%, var(--ink) 45%);} 50%{ background: linear-gradient(180deg,#3D0F16 0%, var(--ink) 45%);} }
+  .alarm-tag{ font-family:'IBM Plex Mono'; font-size:11px; letter-spacing:0.1em; color:var(--alarm); text-transform:uppercase; text-align:center;}
+  .alarm-time{ font-family:'IBM Plex Mono'; font-size:32px; color:var(--mist); text-align:center; margin-top:4px; }
+  .dial-wrap{ display:flex; justify-content:center; margin: 20px 0 8px; }
+  .dial-label{ text-align:center; font-family:'IBM Plex Mono'; font-size:11px; color:var(--mist-dim); }
+  .qcard{ margin-top:18px; background:var(--ink-2); border:1px solid var(--line); border-radius:20px; padding:22px; }
+  .qcard.shake{ animation: shake 0.4s; border-color: var(--alarm); }
+  @keyframes shake{ 0%,100%{transform:translateX(0);} 20%{transform:translateX(-8px);} 40%{transform:translateX(8px);} 60%{transform:translateX(-6px);} 80%{transform:translateX(6px);} }
+  .qcard-label{ font-size:11px; letter-spacing:0.06em; text-transform:uppercase; color:var(--mist-dim); font-weight:600;}
+  .qterm{ font-family:'Space Grotesk'; font-weight:700; font-size:30px; color:var(--mist); margin-top:8px; }
+  .opts{ margin-top:18px; display:flex; flex-direction:column; gap:10px; }
+  .opt{ padding:14px 16px; border-radius:14px; border:1px solid var(--line); background:var(--ink-3); color:var(--mist); font-size:14px; text-align:left; cursor:pointer; width:100%; }
+  .opt:active{ transform:scale(0.98); }
+  .opt.correct{ border-color:var(--sage); background:rgba(95,217,164,0.14); color:var(--sage); }
+  .opt.wrong{ border-color:var(--alarm); background:rgba(255,71,87,0.14); color:#FF9FA6; }
+  .toast{ margin-top:14px; text-align:center; font-family:'IBM Plex Mono'; font-size:12px; min-height:16px; }
+  .toast.ok{ color:var(--sage); }
+  .toast.bad{ color:var(--alarm); }
+
+  .success-screen{ padding-top:40px; display:flex; flex-direction:column; align-items:center; text-align:center; }
+  .check{ width:64px; height:64px; border-radius:50%; background:rgba(95,217,164,0.15); border:1px solid var(--sage); display:flex; align-items:center; justify-content:center; font-size:28px; color:var(--sage); font-family:'Space Grotesk'; }
+  .success-title{ font-family:'Space Grotesk'; font-weight:700; font-size:22px; color:var(--mist); margin-top:18px; }
+  .success-sub{ font-size:13px; color:var(--mist-dim); margin-top:6px; line-height:1.5; }
+  .stat-row{ display:flex; gap:10px; margin-top:22px; width:100%; }
+  .stat{ flex:1; background:var(--ink-2); border:1px solid var(--line); border-radius:14px; padding:14px 10px; }
+  .stat-num{ font-family:'IBM Plex Mono'; font-size:20px; color:var(--mist); }
+  .stat-lbl{ font-size:11px; color:var(--mist-dim); margin-top:2px; }
+  .word-list{ width:100%; margin-top:22px; text-align:left; }
+  .word-row{ display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--line); font-size:13px; }
+  .word-row .term{ color:var(--mist); font-family:'IBM Plex Mono'; }
+  .word-row .meaning{ color:var(--mist-dim); }
+  .banner{ margin-top:20px; width:100%; padding:14px; border-radius:14px; background:rgba(255,184,77,0.12); border:1px solid var(--gold); color:var(--gold); font-size:13px; line-height:1.5; }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+const STORE_KEY = "tu-day-state-v1";
+
+function defaultTopics(){
+  return [
+    { name: "Giao tiếp công sở", words: [
+      {t:"deadline", m:"hạn chót", box:1},
+      {t:"feedback", m:"phản hồi", box:0},
+      {t:"negotiate", m:"đàm phán", box:0},
+      {t:"collaborate", m:"hợp tác", box:2},
+      {t:"prioritize", m:"ưu tiên", box:1},
+      {t:"milestone", m:"cột mốc", box:0},
+    ]},
+    { name: "IELTS học thuật", words: [
+      {t:"phenomenon", m:"hiện tượng", box:0},
+      {t:"correlate", m:"có tương quan", box:0},
+      {t:"substantial", m:"đáng kể", box:1},
+    ]},
+  ];
+}
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return { topics: defaultTopics(), alarmHour: 6, alarmMin: 30, currentTopic: 0 };
+}
+
+let data = loadState();
+let state = {
+  view: "setup",
+  queue: [], queueStart: 0,
+  masteredThisSession: [],
+  wrongCount: 0,
+  lastAnswer: null,
+  topicJustCompleted: null,
+  shake:false, wrongPulse:false,
+  importOpenFor: null,
+};
+
+function persist(){
+  localStorage.setItem(STORE_KEY, JSON.stringify(data));
+}
+
+function pct(words){
+  if(words.length===0) return 0;
+  return Math.round(words.filter(w=>w.box>=3).length/words.length*100);
+}
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function buildQueue(topicIdx){
+  const active = data.topics[topicIdx].words.filter(w=>w.box<3);
+  return shuffle(active.map(w=>w));
+}
+function distractors(topicIdx, correctWord){
+  const pool = data.topics[topicIdx].words.filter(w=>w.t!==correctWord.t).map(w=>w.m);
+  return shuffle(pool).slice(0,3);
+}
+
+function render(){
+  const app = document.getElementById('app');
+  if(state.view === 'setup') app.innerHTML = renderSetup();
+  else if(state.view === 'manage') app.innerHTML = renderManage();
+  else if(state.view === 'ringing') app.innerHTML = renderRinging();
+  else app.innerHTML = renderSuccess();
+  bindEvents();
+}
+
+function renderSetup(){
+  const timeStr = String(data.alarmHour).padStart(2,'0')+':'+String(data.alarmMin).padStart(2,'0');
+  const topics = data.topics.map((topic, i)=>{
+    const p = pct(topic.words);
+    return `<div class="topic ${i===data.currentTopic?'active':''}" data-topic="${i}">
+      <div>
+        <div class="topic-name">${escapeHtml(topic.name)}</div>
+        <div class="topic-meta">${topic.words.length} từ · ${topic.words.filter(w=>w.box>=3).length} đã thuộc</div>
+      </div>
+      <div class="ring" style="--pct:${p}"><div class="ring-inner">${p}%</div></div>
+    </div>`;
+  }).join('') || `<div class="hint">Chưa có chủ đề nào. Vào "Quản lý từ vựng" để thêm.</div>`;
+
+  return `
+    <div class="topbar">
+      <div>
+        <div class="wordmark">Từ<span>Dậy</span></div>
+        <div class="sub">Học từ vựng ngay khi chuông reo</div>
+      </div>
+      <button class="icon-btn" id="manage-btn" aria-label="Quản lý từ vựng">✎</button>
+    </div>
+
+    <div class="time-card">
+      <div>
+        <div class="section-label" style="margin:0 0 6px;">Báo thức hằng ngày</div>
+        <div class="time-big">${timeStr}</div>
+      </div>
+      <div class="time-stepper">
+        <button class="step-btn" data-adj="1">+</button>
+        <button class="step-btn" data-adj="-1">−</button>
+      </div>
+    </div>
+
+    <div class="section-label">Chủ đề (chạm để chọn)</div>
+    ${topics}
+
+    <button class="cta" id="ring-btn" ${data.topics.length===0?'disabled':''}>Mô phỏng chuông reo lúc ${timeStr}</button>
+    <div class="hint">Chuông sẽ không tắt cho đến khi trả lời đúng hết các từ trong hàng đợi ôn tập.</div>
+  `;
+}
+
+function renderManage(){
+  const topics = data.topics.map((topic, ti)=>{
+    const words = topic.words.map((w, wi)=>`
+      <div class="word-edit-row">
+        <input type="text" value="${escapeAttr(w.t)}" data-edit-term="${ti}:${wi}" placeholder="từ">
+        <input type="text" value="${escapeAttr(w.m)}" data-edit-meaning="${ti}:${wi}" placeholder="nghĩa">
+        <span class="box-tag">${w.box>=3?'thuộc':'box '+w.box}</span>
+        <button class="del-btn" data-del-word="${ti}:${wi}">✕</button>
+      </div>
+    `).join('');
+
+    return `
+      <div class="manage-topic">
+        <div class="manage-topic-head">
+          <input type="text" value="${escapeAttr(topic.name)}" data-rename-topic="${ti}" style="font-family:'Space Grotesk'; font-weight:500; font-size:14px; flex:1;">
+          <button class="del-btn" data-del-topic="${ti}">Xoá chủ đề</button>
+        </div>
+        ${words}
+        <div class="add-row">
+          <input type="text" placeholder="từ mới" id="new-term-${ti}">
+          <input type="text" placeholder="nghĩa" id="new-meaning-${ti}">
+          <button class="small-btn" data-add-word="${ti}">Thêm</button>
+        </div>
+        <button class="small-btn" style="margin-top:8px; width:100%;" data-toggle-import="${ti}">Nhập nhanh nhiều từ</button>
+        ${state.importOpenFor === ti ? `
+          <textarea id="import-area-${ti}" placeholder="mỗi dòng 1 từ, cách nhau bằng dấu gạch ngang:&#10;apple - quả táo&#10;banana - quả chuối"></textarea>
+          <button class="small-btn" style="margin-top:8px; width:100%;" data-import="${ti}">Nhập vào chủ đề</button>
+        ` : ''}
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="topbar">
+      <div class="wordmark">Quản lý từ vựng</div>
+      <button class="icon-btn" id="back-setup-btn" aria-label="Quay lại">←</button>
+    </div>
+
+    <div class="section-label">Thêm chủ đề mới</div>
+    <div class="add-row">
+      <input type="text" placeholder="tên chủ đề" id="new-topic-name">
+      <button class="small-btn" id="add-topic-btn">Tạo</button>
+    </div>
+
+    <div class="section-label">Chủ đề hiện có</div>
+    ${topics || '<div class="hint">Chưa có chủ đề nào.</div>'}
+  `;
+}
+
+function renderRinging(){
+  const total = state.queueStart;
+  const remaining = state.queue.length;
+  const done = total - remaining;
+  const dialPct = total>0 ? Math.round(done/total*100) : 100;
+  const current = state.queue[0];
+  if(!current){ return renderSuccess(); }
+
+  const opts = current._options || (current._options = shuffle([current.m, ...distractors(data.currentTopic, current)]));
+  let optsHtml = opts.map(o=>{
+    let cls = 'opt';
+    if(state.lastAnswer){
+      if(o === current.m) cls += ' correct';
+      else if(o === state.lastAnswer.picked && !state.lastAnswer.ok) cls += ' wrong';
+    }
+    return `<button class="${cls}" data-opt="${encodeURIComponent(o)}">${escapeHtml(o)}</button>`;
+  }).join('');
+
+  const toast = state.lastAnswer
+    ? (state.lastAnswer.ok ? '<div class="toast ok">Chính xác — box '+state.lastAnswer.newBox+'</div>' : '<div class="toast bad">Sai rồi. Chuông vẫn kêu, từ này sẽ quay lại sau.</div>')
+    : '<div class="toast"></div>';
+
+  return `
+    <div class="ring-screen ${state.wrongPulse?'pulse':''}">
+      <div class="alarm-tag">Báo thức đang reo</div>
+      <div class="alarm-time">${String(data.alarmHour).padStart(2,'0')}:${String(data.alarmMin).padStart(2,'0')}</div>
+      <div class="dial-wrap">
+        <div class="ring" style="--pct:${dialPct}; width:84px; height:84px;">
+          <div class="ring-inner" style="width:70px; height:70px; font-size:13px;">${done}/${total}</div>
+        </div>
+      </div>
+      <div class="dial-label">còn ${remaining} từ để tắt chuông</div>
+      <div class="qcard ${state.shake?'shake':''}">
+        <div class="qcard-label">Nghĩa của từ này là gì?</div>
+        <div class="qterm">${escapeHtml(current.t)}</div>
+        <div class="opts">${optsHtml}</div>
+        ${toast}
+      </div>
+    </div>
+  `;
+}
+
+function renderSuccess(){
+  const topic = data.topics[data.currentTopic];
+  const masteredNow = state.masteredThisSession;
+  const banner = state.topicJustCompleted !== null && data.topics.length > 1
+    ? `<div class="banner">Chủ đề "${escapeHtml(data.topics[state.topicJustCompleted].name)}" đã hoàn thành 100%! Lần sau chuông sẽ tự chuyển sang "${escapeHtml(data.topics[data.currentTopic].name)}".</div>`
+    : (state.topicJustCompleted !== null ? `<div class="banner">Chủ đề "${escapeHtml(topic.name)}" đã hoàn thành 100%! Thêm chủ đề mới trong "Quản lý từ vựng" để tiếp tục học.</div>` : '');
+
+  return `
+    <div class="success-screen">
+      <div class="check">✓</div>
+      <div class="success-title">Chuông đã tắt</div>
+      <div class="success-sub">Bạn đã trả lời đúng hết từ trong hàng đợi hôm nay.</div>
+      <div class="stat-row">
+        <div class="stat"><div class="stat-num">${state.queueStart}</div><div class="stat-lbl">từ đã ôn</div></div>
+        <div class="stat"><div class="stat-num">${masteredNow.length}</div><div class="stat-lbl">vừa thuộc</div></div>
+        <div class="stat"><div class="stat-num">${state.wrongCount}</div><div class="stat-lbl">lần trả lời sai</div></div>
+      </div>
+      ${banner}
+      <div class="word-list">
+        <div class="section-label" style="margin-top:0;">Trạng thái từ trong "${escapeHtml(topic.name)}"</div>
+        ${topic.words.map(w=>`<div class="word-row"><span class="term">${escapeHtml(w.t)}</span><span class="meaning">${w.box>=3?'đã thuộc':'box '+w.box}</span></div>`).join('')}
+      </div>
+      <button class="cta ghost" id="back-btn" style="margin-top:26px;">Quay lại màn hình chính</button>
+    </div>
+  `;
+}
+
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function escapeAttr(s){ return escapeHtml(s); }
+
+function bindEvents(){
+  const ringBtn = document.getElementById('ring-btn');
+  if(ringBtn) ringBtn.onclick = startRinging;
+
+  const manageBtn = document.getElementById('manage-btn');
+  if(manageBtn) manageBtn.onclick = ()=>{ state.view='manage'; render(); };
+  const backSetupBtn = document.getElementById('back-setup-btn');
+  if(backSetupBtn) backSetupBtn.onclick = ()=>{ state.view='setup'; state.importOpenFor=null; render(); };
+
+  document.querySelectorAll('[data-adj]').forEach(b=>{
+    b.onclick = ()=>{
+      const d = parseInt(b.dataset.adj,10);
+      let total = data.alarmHour*60 + data.alarmMin + d*5;
+      total = ((total % 1440)+1440)%1440;
+      data.alarmHour = Math.floor(total/60); data.alarmMin = total%60;
+      persist(); render();
+    };
+  });
+
+  document.querySelectorAll('[data-topic]').forEach(el=>{
+    el.onclick = ()=>{ data.currentTopic = parseInt(el.dataset.topic,10); persist(); render(); };
+  });
+
+  document.querySelectorAll('[data-opt]').forEach(el=>{
+    el.onclick = ()=> handleAnswer(decodeURIComponent(el.dataset.opt));
+  });
+
+  const backBtn = document.getElementById('back-btn');
+  if(backBtn) backBtn.onclick = ()=>{ state.view='setup'; state.lastAnswer=null; state.topicJustCompleted=null; render(); };
+
+  const addTopicBtn = document.getElementById('add-topic-btn');
+  if(addTopicBtn) addTopicBtn.onclick = ()=>{
+    const inp = document.getElementById('new-topic-name');
+    const name = inp.value.trim();
+    if(!name) return;
+    data.topics.push({name, words:[]});
+    persist(); render();
+  };
+
+  document.querySelectorAll('[data-del-topic]').forEach(el=>{
+    el.onclick = ()=>{
+      const idx = parseInt(el.dataset.delTopic,10);
+      data.topics.splice(idx,1);
+      if(data.currentTopic >= data.topics.length) data.currentTopic = Math.max(0, data.topics.length-1);
+      persist(); render();
+    };
+  });
+
+  document.querySelectorAll('[data-rename-topic]').forEach(el=>{
+    el.onchange = ()=>{
+      const idx = parseInt(el.dataset.renameTopic,10);
+      data.topics[idx].name = el.value.trim() || data.topics[idx].name;
+      persist();
+    };
+  });
+
+  document.querySelectorAll('[data-add-word]').forEach(el=>{
+    el.onclick = ()=>{
+      const ti = parseInt(el.dataset.addWord,10);
+      const termInp = document.getElementById('new-term-'+ti);
+      const meanInp = document.getElementById('new-meaning-'+ti);
+      const t = termInp.value.trim(), m = meanInp.value.trim();
+      if(!t || !m) return;
+      data.topics[ti].words.push({t, m, box:0});
+      persist(); render();
+    };
+  });
+
+  document.querySelectorAll('[data-del-word]').forEach(el=>{
+    el.onclick = ()=>{
+      const [ti,wi] = el.dataset.delWord.split(':').map(Number);
+      data.topics[ti].words.splice(wi,1);
+      persist(); render();
+    };
+  });
+
+  document.querySelectorAll('[data-edit-term]').forEach(el=>{
+    el.onchange = ()=>{
+      const [ti,wi] = el.dataset.editTerm.split(':').map(Number);
+      data.topics[ti].words[wi].t = el.value.trim();
+      persist();
+    };
+  });
+  document.querySelectorAll('[data-edit-meaning]').forEach(el=>{
+    el.onchange = ()=>{
+      const [ti,wi] = el.dataset.editMeaning.split(':').map(Number);
+      data.topics[ti].words[wi].m = el.value.trim();
+      persist();
+    };
+  });
+
+  document.querySelectorAll('[data-toggle-import]').forEach(el=>{
+    el.onclick = ()=>{
+      const ti = parseInt(el.dataset.toggleImport,10);
+      state.importOpenFor = state.importOpenFor === ti ? null : ti;
+      render();
+    };
+  });
+  document.querySelectorAll('[data-import]').forEach(el=>{
+    el.onclick = ()=>{
+      const ti = parseInt(el.dataset.import,10);
+      const area = document.getElementById('import-area-'+ti);
+      const lines = area.value.split('\n').map(l=>l.trim()).filter(Boolean);
+      let added = 0;
+      lines.forEach(line=>{
+        const parts = line.split('-');
+        if(parts.length>=2){
+          const t = parts[0].trim();
+          const m = parts.slice(1).join('-').trim();
+          if(t && m){ data.topics[ti].words.push({t,m,box:0}); added++; }
+        }
+      });
+      state.importOpenFor = null;
+      persist(); render();
+    };
+  });
+}
+
+function startRinging(){
+  state.queue = buildQueue(data.currentTopic);
+  state.queueStart = state.queue.length;
+  state.masteredThisSession = [];
+  state.wrongCount = 0;
+  state.lastAnswer = null;
+  state.shake = false;
+  state.wrongPulse = false;
+  state.topicJustCompleted = null;
+  state.view = state.queueStart === 0 ? 'success' : 'ringing';
+  render();
+}
+
+function handleAnswer(picked){
+  if(state.lastAnswer) return;
+  const current = state.queue[0];
+  const ok = picked === current.m;
+
+  if(ok){
+    current.box = Math.min(3, current.box + 1);
+    if(current.box === 3) state.masteredThisSession.push(current.t);
+    state.lastAnswer = {ok:true, picked, newBox: current.box};
+  } else {
+    current.box = Math.max(0, current.box - 1);
+    state.wrongCount++;
+    state.lastAnswer = {ok:false, picked};
+    state.shake = true;
+    state.wrongPulse = true;
+  }
+  persist();
+  render();
+
+  setTimeout(()=>{
+    state.shake = false; state.wrongPulse = false;
+    const finished = state.queue.shift();
+    if(!state.lastAnswer.ok){
+      const reinsertAt = Math.min(state.queue.length, 2 + Math.floor(Math.random()*2));
+      finished._options = null;
+      state.queue.splice(reinsertAt, 0, finished);
+    }
+    state.lastAnswer = null;
+
+    if(state.queue.length === 0){
+      const topic = data.topics[data.currentTopic];
+      if(topic.words.length>0 && topic.words.every(w=>w.box>=3) && data.topics.length>1){
+        state.topicJustCompleted = data.currentTopic;
+        data.currentTopic = (data.currentTopic + 1) % data.topics.length;
+      } else if(topic.words.length>0 && topic.words.every(w=>w.box>=3)){
+        state.topicJustCompleted = data.currentTopic;
+      }
+      persist();
+      state.view = 'success';
+    }
+    render();
+  }, 900);
+}
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  });
+}
+
+render();
+</script>
+</body>
+</html>

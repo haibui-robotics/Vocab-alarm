@@ -1,0 +1,14 @@
+{
+  "name": "Từ Dậy",
+  "short_name": "Từ Dậy",
+  "description": "Học từ vựng bằng báo thức - chuông không tắt cho đến khi trả lời đúng",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#10132A",
+  "theme_color": "#10132A",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
