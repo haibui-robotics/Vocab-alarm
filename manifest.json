@@ -1,6 +1,6 @@
 {
-  "name": "Từ Dậy",
-  "short_name": "Từ Dậy",
+  "name": "Vocab Alarm",
+  "short_name": "Vocab Alarm",
   "description": "Học từ vựng bằng báo thức - chuông không tắt cho đến khi trả lời đúng",
   "start_url": "./index.html",
   "display": "standalone",

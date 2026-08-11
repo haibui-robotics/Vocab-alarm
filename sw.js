@@ -1,4 +1,4 @@
-const CACHE = "tu-day-v1";
+const CACHE = "vocab-alarm-v3";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {

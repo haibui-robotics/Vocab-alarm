@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#10132A">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>Từ Dậy</title>
+<title>Vocab Alarm</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
@@ -31,15 +31,30 @@
   .topbar{ display:flex; align-items:center; justify-content:space-between; }
   .icon-btn{ width:36px; height:36px; border-radius:10px; border:1px solid var(--line); background:var(--ink-2); color:var(--mist); font-size:16px; display:flex; align-items:center; justify-content:center; cursor:pointer; }
 
-  .time-card{ margin-top:22px; background:var(--ink-2); border:1px solid var(--line); border-radius:20px; padding:20px; display:flex; align-items:center; justify-content:space-between; }
-  .time-big{ font-family:'IBM Plex Mono'; font-weight:500; font-size:40px; color:var(--mist); letter-spacing:-0.02em; }
-  .time-stepper{ display:flex; flex-direction:column; gap:6px; }
-  .step-btn{ width:30px; height:30px; border-radius:9px; border:1px solid var(--line); background:var(--ink-3); color:var(--mist); font-size:14px; cursor:pointer; }
-  .step-btn:active{ transform:scale(0.94); }
-
   .section-label{ margin: 22px 0 10px; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:var(--mist-dim); font-weight:600;}
-  .topic{ background:var(--ink-2); border:1px solid var(--line); border-radius:16px; padding:14px 16px; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; }
-  .topic.active{ border-color: var(--coral); }
+  .section-row{ display:flex; align-items:baseline; justify-content:space-between; }
+
+  .alarm-card{ background:var(--ink-2); border:1px solid var(--line); border-radius:16px; padding:14px 16px; margin-bottom:10px; }
+  .alarm-card.disabled{ opacity:0.5; }
+  .alarm-head{ display:flex; align-items:center; justify-content:space-between; }
+  .alarm-time{ font-family:'IBM Plex Mono'; font-weight:500; font-size:28px; color:var(--mist); letter-spacing:-0.02em; }
+  .alarm-topic{ font-size:13px; color:var(--mist-dim); margin-top:2px; }
+  .alarm-topic.missing{ color:var(--alarm); }
+  .alarm-actions{ display:flex; align-items:center; gap:10px; margin-top:12px; }
+
+  .switch{ position:relative; width:42px; height:24px; flex-shrink:0; }
+  .switch input{ opacity:0; width:0; height:0; }
+  .switch-track{ position:absolute; inset:0; background:var(--ink-3); border:1px solid var(--line); border-radius:999px; cursor:pointer; transition:background 0.15s; }
+  .switch input:checked + .switch-track{ background:var(--coral); border-color:var(--coral); }
+  .switch-thumb{ position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:var(--mist); transition:transform 0.15s; pointer-events:none; }
+  .switch input:checked ~ .switch-thumb{ transform:translateX(18px); }
+
+  .icon-sm-btn{ background:none; border:none; color:var(--mist-dim); font-size:13px; cursor:pointer; padding:4px 6px; }
+  .icon-sm-btn.danger{ color:var(--alarm); }
+  .try-btn{ flex:1; padding:9px; border-radius:10px; border:1px solid var(--line); background:var(--ink-3); color:var(--mist); font-size:13px; cursor:pointer; }
+  .try-btn:disabled{ opacity:0.4; }
+
+  .topic{ background:var(--ink-2); border:1px solid var(--line); border-radius:16px; padding:14px 16px; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; }
   .topic-name{ font-family:'Space Grotesk'; font-size:15px; color:var(--mist); font-weight:500;}
   .topic-meta{ font-family:'IBM Plex Mono'; font-size:11px; color:var(--mist-dim); margin-top:4px;}
   .ring{ width:38px; height:38px; border-radius:50%; background: conic-gradient(var(--sage) calc(var(--pct)*1%), var(--ink-3) 0); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
@@ -48,7 +63,11 @@
   .cta{ margin-top:24px; width:100%; padding:16px; border-radius:16px; border:none; cursor:pointer; background:linear-gradient(120deg, var(--coral), var(--gold)); color:#2A1000; font-family:'Space Grotesk'; font-weight:700; font-size:15px; }
   .cta:active{ transform:scale(0.98); }
   .cta.ghost{ background:var(--ink-2); color:var(--mist); border:1px solid var(--line); font-weight:500; }
+  .cta.danger-outline{ background:var(--ink-2); color:var(--alarm); border:1px solid var(--alarm); font-weight:500; }
   .hint{ margin-top:12px; font-size:12px; color:var(--mist-dim); text-align:center; line-height:1.5; }
+
+  .field-label{ font-size:12px; color:var(--mist-dim); margin: 18px 0 6px; display:block; }
+  .time-input-lg{ font-family:'IBM Plex Mono'; font-size:34px; padding:14px; width:100%; text-align:center; }
 
   .manage-topic{ background:var(--ink-2); border:1px solid var(--line); border-radius:16px; padding:14px 16px; margin-bottom:10px; }
   .manage-topic-head{ display:flex; align-items:center; justify-content:space-between; }
@@ -57,12 +76,13 @@
   .word-edit-row input{ flex:1; min-width:0; }
   .word-edit-row .box-tag{ font-family:'IBM Plex Mono'; font-size:10px; color:var(--mist-dim); width:38px; text-align:center; }
 
-  input, textarea{
+  input, textarea, select{
     background:var(--ink-3); border:1px solid var(--line); border-radius:10px; color:var(--mist);
-    padding:9px 11px; font-size:13px; font-family:'Inter'; outline:none;
+    padding:9px 11px; font-size:13px; font-family:'Inter'; outline:none; width:100%;
   }
-  input:focus, textarea:focus{ border-color: var(--coral); }
-  textarea{ width:100%; resize:vertical; min-height:70px; font-family:'IBM Plex Mono'; font-size:12px; margin-top:8px; }
+  input:focus, textarea:focus, select:focus{ border-color: var(--coral); }
+  textarea{ resize:vertical; min-height:70px; font-family:'IBM Plex Mono'; font-size:12px; margin-top:8px; }
+  select{ appearance:none; -webkit-appearance:none; }
 
   .add-row{ display:flex; gap:8px; margin-top:10px; }
   .add-row input{ flex:1; min-width:0; }
@@ -72,7 +92,7 @@
   .ring-screen.pulse{ animation: pulseBg 0.9s ease-in-out infinite; }
   @keyframes pulseBg{ 0%,100%{ background: linear-gradient(180deg,#2A0F14 0%, var(--ink) 45%);} 50%{ background: linear-gradient(180deg,#3D0F16 0%, var(--ink) 45%);} }
   .alarm-tag{ font-family:'IBM Plex Mono'; font-size:11px; letter-spacing:0.1em; color:var(--alarm); text-transform:uppercase; text-align:center;}
-  .alarm-time{ font-family:'IBM Plex Mono'; font-size:32px; color:var(--mist); text-align:center; margin-top:4px; }
+  .alarm-time-big{ font-family:'IBM Plex Mono'; font-size:32px; color:var(--mist); text-align:center; margin-top:4px; }
   .dial-wrap{ display:flex; justify-content:center; margin: 20px 0 8px; }
   .dial-label{ text-align:center; font-family:'IBM Plex Mono'; font-size:11px; color:var(--mist-dim); }
   .qcard{ margin-top:18px; background:var(--ink-2); border:1px solid var(--line); border-radius:20px; padding:22px; }
@@ -112,7 +132,7 @@ const STORE_KEY = "tu-day-state-v1";
 
 function defaultTopics(){
   return [
-    { name: "Giao tiếp công sở", words: [
+    { id:1, name: "Giao tiếp công sở", words: [
       {t:"deadline", m:"hạn chót", box:1},
       {t:"feedback", m:"phản hồi", box:0},
       {t:"negotiate", m:"đàm phán", box:0},
@@ -120,7 +140,7 @@ function defaultTopics(){
       {t:"prioritize", m:"ưu tiên", box:1},
       {t:"milestone", m:"cột mốc", box:0},
     ]},
-    { name: "IELTS học thuật", words: [
+    { id:2, name: "IELTS học thuật", words: [
       {t:"phenomenon", m:"hiện tượng", box:0},
       {t:"correlate", m:"có tương quan", box:0},
       {t:"substantial", m:"đáng kể", box:1},
@@ -129,16 +149,38 @@ function defaultTopics(){
 }
 
 function loadState(){
+  let d = null;
   try{
     const raw = localStorage.getItem(STORE_KEY);
-    if(raw) return JSON.parse(raw);
+    if(raw) d = JSON.parse(raw);
   }catch(e){}
-  return { topics: defaultTopics(), alarmHour: 6, alarmMin: 30, currentTopic: 0 };
+
+  if(!d){
+    const topics = defaultTopics();
+    return {
+      topics,
+      alarms: [{ id:1, hour:6, min:30, topicId: topics[0].id, enabled:true, lastTriggeredDate:null }],
+      nextTopicId: 3, nextAlarmId: 2,
+    };
+  }
+
+  if(!Array.isArray(d.topics)) d.topics = defaultTopics();
+  d.topics.forEach((t,i)=>{ if(t.id===undefined) t.id = i+1; });
+  if(!d.nextTopicId) d.nextTopicId = Math.max(0,...d.topics.map(t=>t.id)) + 1;
+
+  if(!Array.isArray(d.alarms)){
+    const fallbackTopicId = d.topics[d.currentTopic||0] ? d.topics[d.currentTopic||0].id : (d.topics[0]?d.topics[0].id:null);
+    d.alarms = [{ id:1, hour: d.alarmHour!==undefined?d.alarmHour:6, min: d.alarmMin!==undefined?d.alarmMin:30, topicId: fallbackTopicId, enabled:true, lastTriggeredDate: d.lastTriggeredDate||null }];
+  }
+  if(!d.nextAlarmId) d.nextAlarmId = Math.max(0,...d.alarms.map(a=>a.id)) + 1;
+
+  return d;
 }
 
 let data = loadState();
 let state = {
   view: "setup",
+  activeTopicId: null,
   queue: [], queueStart: 0,
   masteredThisSession: [],
   wrongCount: 0,
@@ -146,77 +188,113 @@ let state = {
   topicJustCompleted: null,
   shake:false, wrongPulse:false,
   importOpenFor: null,
+  editingAlarmId: null,
 };
 
-function persist(){
-  localStorage.setItem(STORE_KEY, JSON.stringify(data));
-}
-
-function pct(words){
-  if(words.length===0) return 0;
-  return Math.round(words.filter(w=>w.box>=3).length/words.length*100);
-}
-function shuffle(arr){
-  const a = arr.slice();
-  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
-  return a;
-}
-function buildQueue(topicIdx){
-  const active = data.topics[topicIdx].words.filter(w=>w.box<3);
-  return shuffle(active.map(w=>w));
-}
-function distractors(topicIdx, correctWord){
-  const pool = data.topics[topicIdx].words.filter(w=>w.t!==correctWord.t).map(w=>w.m);
-  return shuffle(pool).slice(0,3);
-}
+function persist(){ localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
+function topicById(id){ return data.topics.find(t=>t.id===id); }
+function pct(words){ if(words.length===0) return 0; return Math.round(words.filter(w=>w.box>=3).length/words.length*100); }
+function shuffle(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function buildQueue(topicId){ const topic=topicById(topicId); if(!topic) return []; return shuffle(topic.words.filter(w=>w.box<3)); }
+function distractors(topicId, correctWord){ const topic=topicById(topicId); const pool = topic.words.filter(w=>w.t!==correctWord.t).map(w=>w.m); return shuffle(pool).slice(0,3); }
+function fmtTime(h,m){ return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0'); }
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function escapeAttr(s){ return escapeHtml(s); }
 
 function render(){
   const app = document.getElementById('app');
   if(state.view === 'setup') app.innerHTML = renderSetup();
   else if(state.view === 'manage') app.innerHTML = renderManage();
+  else if(state.view === 'alarm-form') app.innerHTML = renderAlarmForm();
   else if(state.view === 'ringing') app.innerHTML = renderRinging();
   else app.innerHTML = renderSuccess();
   bindEvents();
 }
 
+function notifBtnHtml(){
+  if(!('Notification' in window)) return '';
+  if(Notification.permission === 'granted') return '';
+  return `<button class="cta ghost" id="notif-btn" style="margin-top:16px;">Bật thông báo nhắc giờ báo thức</button>`;
+}
+
 function renderSetup(){
-  const timeStr = String(data.alarmHour).padStart(2,'0')+':'+String(data.alarmMin).padStart(2,'0');
-  const topics = data.topics.map((topic, i)=>{
+  const sortedAlarms = data.alarms.slice().sort((a,b)=> (a.hour*60+a.min) - (b.hour*60+b.min));
+  const alarmsHtml = sortedAlarms.map(a=>{
+    const topic = topicById(a.topicId);
+    return `
+      <div class="alarm-card ${a.enabled?'':'disabled'}">
+        <div class="alarm-head">
+          <div>
+            <div class="alarm-time">${fmtTime(a.hour,a.min)}</div>
+            <div class="alarm-topic ${topic?'':'missing'}">${topic?escapeHtml(topic.name):'Chưa gán chủ đề'}</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" ${a.enabled?'checked':''} data-toggle-alarm="${a.id}">
+            <div class="switch-track"></div>
+            <div class="switch-thumb"></div>
+          </label>
+        </div>
+        <div class="alarm-actions">
+          <button class="try-btn" data-try-alarm="${a.id}" ${topic?'':'disabled'}>Thử chuông này</button>
+          <button class="icon-sm-btn" data-edit-alarm="${a.id}">Sửa</button>
+          <button class="icon-sm-btn danger" data-del-alarm="${a.id}">Xoá</button>
+        </div>
+      </div>
+    `;
+  }).join('') || `<div class="hint">Chưa có khung giờ nào. Bấm "Thêm khung giờ" bên dưới.</div>`;
+
+  const topics = data.topics.map(topic=>{
     const p = pct(topic.words);
-    return `<div class="topic ${i===data.currentTopic?'active':''}" data-topic="${i}">
+    return `<div class="topic">
       <div>
         <div class="topic-name">${escapeHtml(topic.name)}</div>
         <div class="topic-meta">${topic.words.length} từ · ${topic.words.filter(w=>w.box>=3).length} đã thuộc</div>
       </div>
       <div class="ring" style="--pct:${p}"><div class="ring-inner">${p}%</div></div>
     </div>`;
-  }).join('') || `<div class="hint">Chưa có chủ đề nào. Vào "Quản lý từ vựng" để thêm.</div>`;
+  }).join('') || `<div class="hint">Chưa có chủ đề nào.</div>`;
 
   return `
     <div class="topbar">
       <div>
-        <div class="wordmark">Từ<span>Dậy</span></div>
+        <div class="wordmark">Vocab<span>Alarm</span></div>
         <div class="sub">Học từ vựng ngay khi chuông reo</div>
       </div>
       <button class="icon-btn" id="manage-btn" aria-label="Quản lý từ vựng">✎</button>
     </div>
 
-    <div class="time-card">
-      <div>
-        <div class="section-label" style="margin:0 0 6px;">Báo thức hằng ngày</div>
-        <div class="time-big">${timeStr}</div>
-      </div>
-      <div class="time-stepper">
-        <button class="step-btn" data-adj="1">+</button>
-        <button class="step-btn" data-adj="-1">−</button>
-      </div>
-    </div>
+    ${notifBtnHtml()}
 
-    <div class="section-label">Chủ đề (chạm để chọn)</div>
+    <div class="section-label">Các khung giờ báo thức</div>
+    ${alarmsHtml}
+    <button class="cta ghost" id="add-alarm-btn">+ Thêm khung giờ</button>
+
+    <div class="section-label">Chủ đề</div>
     ${topics}
 
-    <button class="cta" id="ring-btn" ${data.topics.length===0?'disabled':''}>Mô phỏng chuông reo lúc ${timeStr}</button>
-    <div class="hint">Chuông sẽ không tắt cho đến khi trả lời đúng hết các từ trong hàng đợi ôn tập.</div>
+    <div class="hint">Mỗi khung giờ tự kích hoạt khi app đang mở và trùng giờ. Chuông không tắt cho đến khi trả lời đúng hết từ trong hàng đợi của chủ đề gắn với khung giờ đó.</div>
+  `;
+}
+
+function renderAlarmForm(){
+  const isNew = state.editingAlarmId === null;
+  const alarm = isNew ? {hour:6, min:30, topicId: data.topics[0]?data.topics[0].id:null} : data.alarms.find(a=>a.id===state.editingAlarmId);
+  const options = data.topics.map(t=>`<option value="${t.id}" ${t.id===alarm.topicId?'selected':''}>${escapeHtml(t.name)}</option>`).join('') || `<option value="">Chưa có chủ đề</option>`;
+
+  return `
+    <div class="topbar">
+      <div class="wordmark">${isNew?'Thêm khung giờ':'Sửa khung giờ'}</div>
+      <button class="icon-btn" id="cancel-alarm-btn" aria-label="Huỷ">←</button>
+    </div>
+
+    <label class="field-label">Giờ báo thức</label>
+    <input type="time" class="time-input-lg" id="alarm-time-input" value="${fmtTime(alarm.hour,alarm.min)}">
+
+    <label class="field-label">Chủ đề áp dụng</label>
+    <select id="alarm-topic-select">${options}</select>
+
+    <button class="cta" id="save-alarm-btn">Lưu khung giờ</button>
+    ${!isNew ? '<button class="cta danger-outline" id="delete-alarm-btn">Xoá khung giờ này</button>' : ''}
   `;
 }
 
@@ -277,7 +355,7 @@ function renderRinging(){
   const current = state.queue[0];
   if(!current){ return renderSuccess(); }
 
-  const opts = current._options || (current._options = shuffle([current.m, ...distractors(data.currentTopic, current)]));
+  const opts = current._options || (current._options = shuffle([current.m, ...distractors(state.activeTopicId, current)]));
   let optsHtml = opts.map(o=>{
     let cls = 'opt';
     if(state.lastAnswer){
@@ -291,10 +369,11 @@ function renderRinging(){
     ? (state.lastAnswer.ok ? '<div class="toast ok">Chính xác — box '+state.lastAnswer.newBox+'</div>' : '<div class="toast bad">Sai rồi. Chuông vẫn kêu, từ này sẽ quay lại sau.</div>')
     : '<div class="toast"></div>';
 
+  const now = new Date();
   return `
     <div class="ring-screen ${state.wrongPulse?'pulse':''}">
       <div class="alarm-tag">Báo thức đang reo</div>
-      <div class="alarm-time">${String(data.alarmHour).padStart(2,'0')}:${String(data.alarmMin).padStart(2,'0')}</div>
+      <div class="alarm-time-big">${fmtTime(now.getHours(), now.getMinutes())}</div>
       <div class="dial-wrap">
         <div class="ring" style="--pct:${dialPct}; width:84px; height:84px;">
           <div class="ring-inner" style="width:70px; height:70px; font-size:13px;">${done}/${total}</div>
@@ -312,11 +391,11 @@ function renderRinging(){
 }
 
 function renderSuccess(){
-  const topic = data.topics[data.currentTopic];
+  const topic = topicById(state.activeTopicId);
   const masteredNow = state.masteredThisSession;
-  const banner = state.topicJustCompleted !== null && data.topics.length > 1
-    ? `<div class="banner">Chủ đề "${escapeHtml(data.topics[state.topicJustCompleted].name)}" đã hoàn thành 100%! Lần sau chuông sẽ tự chuyển sang "${escapeHtml(data.topics[data.currentTopic].name)}".</div>`
-    : (state.topicJustCompleted !== null ? `<div class="banner">Chủ đề "${escapeHtml(topic.name)}" đã hoàn thành 100%! Thêm chủ đề mới trong "Quản lý từ vựng" để tiếp tục học.</div>` : '');
+  const banner = state.topicJustCompleted !== null
+    ? `<div class="banner">Chủ đề "${escapeHtml(topic?topic.name:'')}" đã hoàn thành 100%! Vào "Quản lý từ vựng" để thêm từ mới, hoặc sửa khung giờ này để gán sang chủ đề khác.</div>`
+    : '';
 
   return `
     <div class="success-screen">
@@ -329,62 +408,103 @@ function renderSuccess(){
         <div class="stat"><div class="stat-num">${state.wrongCount}</div><div class="stat-lbl">lần trả lời sai</div></div>
       </div>
       ${banner}
+      ${topic?`
       <div class="word-list">
         <div class="section-label" style="margin-top:0;">Trạng thái từ trong "${escapeHtml(topic.name)}"</div>
         ${topic.words.map(w=>`<div class="word-row"><span class="term">${escapeHtml(w.t)}</span><span class="meaning">${w.box>=3?'đã thuộc':'box '+w.box}</span></div>`).join('')}
-      </div>
+      </div>` : ''}
       <button class="cta ghost" id="back-btn" style="margin-top:26px;">Quay lại màn hình chính</button>
     </div>
   `;
 }
 
-function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-function escapeAttr(s){ return escapeHtml(s); }
-
 function bindEvents(){
-  const ringBtn = document.getElementById('ring-btn');
-  if(ringBtn) ringBtn.onclick = startRinging;
-
   const manageBtn = document.getElementById('manage-btn');
   if(manageBtn) manageBtn.onclick = ()=>{ state.view='manage'; render(); };
+
+  const notifBtn = document.getElementById('notif-btn');
+  if(notifBtn) notifBtn.onclick = ()=>{ Notification.requestPermission().then(()=> render()); };
+
   const backSetupBtn = document.getElementById('back-setup-btn');
   if(backSetupBtn) backSetupBtn.onclick = ()=>{ state.view='setup'; state.importOpenFor=null; render(); };
 
-  document.querySelectorAll('[data-adj]').forEach(b=>{
-    b.onclick = ()=>{
-      const d = parseInt(b.dataset.adj,10);
-      let total = data.alarmHour*60 + data.alarmMin + d*5;
-      total = ((total % 1440)+1440)%1440;
-      data.alarmHour = Math.floor(total/60); data.alarmMin = total%60;
+  const addAlarmBtn = document.getElementById('add-alarm-btn');
+  if(addAlarmBtn) addAlarmBtn.onclick = ()=>{ state.editingAlarmId = null; state.view='alarm-form'; render(); };
+
+  document.querySelectorAll('[data-toggle-alarm]').forEach(el=>{
+    el.onchange = ()=>{
+      const id = parseInt(el.dataset.toggleAlarm,10);
+      const a = data.alarms.find(x=>x.id===id);
+      if(a){ a.enabled = el.checked; persist(); }
+    };
+  });
+
+  document.querySelectorAll('[data-try-alarm]').forEach(el=>{
+    el.onclick = ()=>{
+      const id = parseInt(el.dataset.tryAlarm,10);
+      const a = data.alarms.find(x=>x.id===id);
+      if(a && a.topicId) startRinging(a.topicId);
+    };
+  });
+
+  document.querySelectorAll('[data-edit-alarm]').forEach(el=>{
+    el.onclick = ()=>{ state.editingAlarmId = parseInt(el.dataset.editAlarm,10); state.view='alarm-form'; render(); };
+  });
+
+  document.querySelectorAll('[data-del-alarm]').forEach(el=>{
+    el.onclick = ()=>{
+      const id = parseInt(el.dataset.delAlarm,10);
+      data.alarms = data.alarms.filter(a=>a.id!==id);
       persist(); render();
     };
   });
 
-  document.querySelectorAll('[data-topic]').forEach(el=>{
-    el.onclick = ()=>{ data.currentTopic = parseInt(el.dataset.topic,10); persist(); render(); };
-  });
+  const cancelAlarmBtn = document.getElementById('cancel-alarm-btn');
+  if(cancelAlarmBtn) cancelAlarmBtn.onclick = ()=>{ state.view='setup'; render(); };
+
+  const saveAlarmBtn = document.getElementById('save-alarm-btn');
+  if(saveAlarmBtn) saveAlarmBtn.onclick = ()=>{
+    const timeVal = document.getElementById('alarm-time-input').value;
+    const topicId = parseInt(document.getElementById('alarm-topic-select').value,10) || null;
+    if(!timeVal){ return; }
+    const [h,m] = timeVal.split(':').map(Number);
+    if(state.editingAlarmId === null){
+      data.alarms.push({ id: data.nextAlarmId++, hour:h, min:m, topicId, enabled:true, lastTriggeredDate:null });
+    } else {
+      const a = data.alarms.find(x=>x.id===state.editingAlarmId);
+      if(a){ a.hour=h; a.min=m; a.topicId=topicId; }
+    }
+    persist(); state.view='setup'; render();
+  };
+
+  const deleteAlarmBtn = document.getElementById('delete-alarm-btn');
+  if(deleteAlarmBtn) deleteAlarmBtn.onclick = ()=>{
+    data.alarms = data.alarms.filter(a=>a.id!==state.editingAlarmId);
+    persist(); state.view='setup'; render();
+  };
 
   document.querySelectorAll('[data-opt]').forEach(el=>{
     el.onclick = ()=> handleAnswer(decodeURIComponent(el.dataset.opt));
   });
 
   const backBtn = document.getElementById('back-btn');
-  if(backBtn) backBtn.onclick = ()=>{ state.view='setup'; state.lastAnswer=null; state.topicJustCompleted=null; render(); };
+  if(backBtn) backBtn.onclick = ()=>{ stopSiren(); state.view='setup'; state.lastAnswer=null; state.topicJustCompleted=null; render(); };
 
   const addTopicBtn = document.getElementById('add-topic-btn');
   if(addTopicBtn) addTopicBtn.onclick = ()=>{
     const inp = document.getElementById('new-topic-name');
     const name = inp.value.trim();
     if(!name) return;
-    data.topics.push({name, words:[]});
+    data.topics.push({id: data.nextTopicId++, name, words:[]});
     persist(); render();
   };
 
   document.querySelectorAll('[data-del-topic]').forEach(el=>{
     el.onclick = ()=>{
       const idx = parseInt(el.dataset.delTopic,10);
+      const deletedId = data.topics[idx].id;
       data.topics.splice(idx,1);
-      if(data.currentTopic >= data.topics.length) data.currentTopic = Math.max(0, data.topics.length-1);
+      data.alarms.forEach(a=>{ if(a.topicId===deletedId){ a.topicId=null; a.enabled=false; } });
       persist(); render();
     };
   });
@@ -433,24 +553,18 @@ function bindEvents(){
   });
 
   document.querySelectorAll('[data-toggle-import]').forEach(el=>{
-    el.onclick = ()=>{
-      const ti = parseInt(el.dataset.toggleImport,10);
-      state.importOpenFor = state.importOpenFor === ti ? null : ti;
-      render();
-    };
+    el.onclick = ()=>{ const ti = parseInt(el.dataset.toggleImport,10); state.importOpenFor = state.importOpenFor===ti?null:ti; render(); };
   });
   document.querySelectorAll('[data-import]').forEach(el=>{
     el.onclick = ()=>{
       const ti = parseInt(el.dataset.import,10);
       const area = document.getElementById('import-area-'+ti);
       const lines = area.value.split('\n').map(l=>l.trim()).filter(Boolean);
-      let added = 0;
       lines.forEach(line=>{
         const parts = line.split('-');
         if(parts.length>=2){
-          const t = parts[0].trim();
-          const m = parts.slice(1).join('-').trim();
-          if(t && m){ data.topics[ti].words.push({t,m,box:0}); added++; }
+          const t = parts[0].trim(); const m = parts.slice(1).join('-').trim();
+          if(t && m) data.topics[ti].words.push({t,m,box:0});
         }
       });
       state.importOpenFor = null;
@@ -459,8 +573,29 @@ function bindEvents(){
   });
 }
 
-function startRinging(){
-  state.queue = buildQueue(data.currentTopic);
+let audioCtx=null, oscillator=null, gainNode=null, sirenTimer=null;
+function startSiren(){
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    oscillator = audioCtx.createOscillator();
+    gainNode = audioCtx.createGain();
+    oscillator.type='sine'; gainNode.gain.value=0.18; oscillator.frequency.value=700;
+    oscillator.connect(gainNode); gainNode.connect(audioCtx.destination);
+    oscillator.start();
+    let up=true;
+    sirenTimer = setInterval(()=>{ if(!oscillator) return; oscillator.frequency.setTargetAtTime(up?920:640, audioCtx.currentTime, 0.04); up=!up; }, 450);
+  }catch(e){}
+}
+function stopSiren(){
+  if(sirenTimer){ clearInterval(sirenTimer); sirenTimer=null; }
+  if(oscillator){ try{oscillator.stop();}catch(e){} try{oscillator.disconnect();}catch(e){} oscillator=null; }
+  if(gainNode){ try{gainNode.disconnect();}catch(e){} gainNode=null; }
+}
+
+function startRinging(topicId){
+  state.activeTopicId = topicId;
+  state.queue = buildQueue(topicId);
   state.queueStart = state.queue.length;
   state.masteredThisSession = [];
   state.wrongCount = 0;
@@ -468,7 +603,8 @@ function startRinging(){
   state.shake = false;
   state.wrongPulse = false;
   state.topicJustCompleted = null;
-  state.view = state.queueStart === 0 ? 'success' : 'ringing';
+  state.view = state.queueStart===0 ? 'success' : 'ringing';
+  if(state.view==='ringing') startSiren(); else stopSiren();
   render();
 }
 
@@ -476,23 +612,20 @@ function handleAnswer(picked){
   if(state.lastAnswer) return;
   const current = state.queue[0];
   const ok = picked === current.m;
-
   if(ok){
-    current.box = Math.min(3, current.box + 1);
-    if(current.box === 3) state.masteredThisSession.push(current.t);
+    current.box = Math.min(3, current.box+1);
+    if(current.box===3) state.masteredThisSession.push(current.t);
     state.lastAnswer = {ok:true, picked, newBox: current.box};
   } else {
-    current.box = Math.max(0, current.box - 1);
+    current.box = Math.max(0, current.box-1);
     state.wrongCount++;
     state.lastAnswer = {ok:false, picked};
-    state.shake = true;
-    state.wrongPulse = true;
+    state.shake = true; state.wrongPulse = true;
   }
-  persist();
-  render();
+  persist(); render();
 
   setTimeout(()=>{
-    state.shake = false; state.wrongPulse = false;
+    state.shake=false; state.wrongPulse=false;
     const finished = state.queue.shift();
     if(!state.lastAnswer.ok){
       const reinsertAt = Math.min(state.queue.length, 2 + Math.floor(Math.random()*2));
@@ -502,24 +635,40 @@ function handleAnswer(picked){
     state.lastAnswer = null;
 
     if(state.queue.length === 0){
-      const topic = data.topics[data.currentTopic];
-      if(topic.words.length>0 && topic.words.every(w=>w.box>=3) && data.topics.length>1){
-        state.topicJustCompleted = data.currentTopic;
-        data.currentTopic = (data.currentTopic + 1) % data.topics.length;
-      } else if(topic.words.length>0 && topic.words.every(w=>w.box>=3)){
-        state.topicJustCompleted = data.currentTopic;
+      stopSiren();
+      const topic = topicById(state.activeTopicId);
+      if(topic && topic.words.length>0 && topic.words.every(w=>w.box>=3)){
+        state.topicJustCompleted = state.activeTopicId;
       }
-      persist();
       state.view = 'success';
     }
     render();
   }, 900);
 }
 
+function checkAutoAlarm(){
+  if(state.view !== 'setup') return;
+  const now = new Date();
+  const todayStr = now.toDateString();
+  for(const a of data.alarms){
+    if(!a.enabled || !a.topicId) continue;
+    if(a.lastTriggeredDate === todayStr) continue;
+    if(now.getHours()===a.hour && now.getMinutes()===a.min){
+      a.lastTriggeredDate = todayStr;
+      persist();
+      if('Notification' in window && Notification.permission==='granted'){
+        const topic = topicById(a.topicId);
+        try{ new Notification('Vocab Alarm', {body:`Đến giờ ôn "${topic?topic.name:''}" — mở app để tắt chuông!`}); }catch(e){}
+      }
+      startRinging(a.topicId);
+      break;
+    }
+  }
+}
+setInterval(checkAutoAlarm, 20000);
+
 if('serviceWorker' in navigator){
-  window.addEventListener('load', ()=>{
-    navigator.serviceWorker.register('./sw.js').catch(()=>{});
-  });
+  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('./sw.js').catch(()=>{}); });
 }
 
 render();
