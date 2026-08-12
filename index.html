@@ -127,6 +127,14 @@
 <body>
 <div class="app" id="app"></div>
 
+<script src="./vendor/xlsx.full.min.js"></script>
+<script src="./vendor/pdf.min.js"></script>
+<script>
+  if(window.pdfjsLib){
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "./vendor/pdf.worker.min.js";
+  }
+</script>
+
 <script>
 const STORE_KEY = "tu-day-state-v1";
 
@@ -189,6 +197,11 @@ let state = {
   shake:false, wrongPulse:false,
   importOpenFor: null,
   editingAlarmId: null,
+  pdfDraft: {},
+  pdfStatus: {},
+  sheetStatus: '',
+  sheetPreview: null,
+  sheetPendingData: null,
 };
 
 function persist(){ localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
@@ -303,6 +316,7 @@ function renderManage(){
     const words = topic.words.map((w, wi)=>`
       <div class="word-edit-row">
         <input type="text" value="${escapeAttr(w.t)}" data-edit-term="${ti}:${wi}" placeholder="từ">
+        <input type="text" value="${escapeAttr(w.r||'')}" data-edit-reading="${ti}:${wi}" placeholder="cách đọc" style="max-width:90px;">
         <input type="text" value="${escapeAttr(w.m)}" data-edit-meaning="${ti}:${wi}" placeholder="nghĩa">
         <span class="box-tag">${w.box>=3?'thuộc':'box '+w.box}</span>
         <button class="del-btn" data-del-word="${ti}:${wi}">✕</button>
@@ -318,12 +332,19 @@ function renderManage(){
         ${words}
         <div class="add-row">
           <input type="text" placeholder="từ mới" id="new-term-${ti}">
+          <input type="text" placeholder="cách đọc" id="new-reading-${ti}" style="max-width:90px;">
           <input type="text" placeholder="nghĩa" id="new-meaning-${ti}">
           <button class="small-btn" data-add-word="${ti}">Thêm</button>
         </div>
-        <button class="small-btn" style="margin-top:8px; width:100%;" data-toggle-import="${ti}">Nhập nhanh nhiều từ</button>
+        <div class="add-row">
+          <button class="small-btn" style="flex:1;" data-toggle-import="${ti}">Nhập nhanh nhiều từ</button>
+          <button class="small-btn" style="flex:1;" data-pdf-btn="${ti}">Nạp từ file PDF</button>
+        </div>
+        <input type="file" accept="application/pdf" data-pdf-input="${ti}" style="display:none;">
+        ${state.pdfStatus[ti] ? `<div class="hint" style="margin-top:8px;">${escapeHtml(state.pdfStatus[ti])}</div>` : ''}
         ${state.importOpenFor === ti ? `
-          <textarea id="import-area-${ti}" placeholder="mỗi dòng 1 từ, cách nhau bằng dấu gạch ngang:&#10;apple - quả táo&#10;banana - quả chuối"></textarea>
+          <textarea id="import-area-${ti}" placeholder="mỗi dòng 1 từ, cách nhau bằng dấu gạch ngang:&#10;apple - quả táo&#10;banana - quả chuối">${escapeHtml(state.pdfDraft[ti] || '')}</textarea>
+          <div class="hint" style="text-align:left; margin-top:6px;">Kiểm tra lại từng dòng trước khi nhập — PDF trích xuất tự động có thể lẫn lỗi định dạng, sửa trực tiếp trong ô trên.</div>
           <button class="small-btn" style="margin-top:8px; width:100%;" data-import="${ti}">Nhập vào chủ đề</button>
         ` : ''}
       </div>
@@ -334,6 +355,26 @@ function renderManage(){
     <div class="topbar">
       <div class="wordmark">Quản lý từ vựng</div>
       <button class="icon-btn" id="back-setup-btn" aria-label="Quay lại">←</button>
+    </div>
+
+    <div class="section-label">Nhập từ file Excel / CSV</div>
+    <div class="manage-topic">
+      <div class="hint" style="text-align:left; margin:0 0 10px;">Điền vào template mẫu (cột: Chủ đề, Từ, Cách đọc, Nghĩa) rồi nhập lại — hỗ trợ trộn nhiều chủ đề, nhiều ngôn ngữ (Anh, Nhật...) trong cùng 1 file.</div>
+      <div class="add-row">
+        <a class="small-btn" style="flex:1; text-align:center; text-decoration:none;" href="./vocab-template.xlsx" download>Tải template mẫu</a>
+        <button class="small-btn" style="flex:1;" id="sheet-import-btn">Chọn file để nhập</button>
+      </div>
+      <input type="file" accept=".csv,.xlsx,.xls" id="sheet-import-input" style="display:none;">
+      ${state.sheetStatus ? `<div class="hint" style="margin-top:8px;">${escapeHtml(state.sheetStatus)}</div>` : ''}
+      ${state.sheetPreview ? `
+        <div class="word-list" style="margin-top:12px;">
+          ${state.sheetPreview.map(p=>`<div class="word-row"><span class="term">${escapeHtml(p.name)}</span><span class="meaning">${p.count} từ${p.isNew?' (chủ đề mới)':''}</span></div>`).join('')}
+        </div>
+        <div class="add-row" style="margin-top:10px;">
+          <button class="small-btn" style="flex:1;" id="sheet-cancel-btn">Huỷ</button>
+          <button class="cta" style="flex:1; margin-top:0;" id="sheet-confirm-btn">Xác nhận nhập</button>
+        </div>
+      ` : ''}
     </div>
 
     <div class="section-label">Thêm chủ đề mới</div>
@@ -383,6 +424,7 @@ function renderRinging(){
       <div class="qcard ${state.shake?'shake':''}">
         <div class="qcard-label">Nghĩa của từ này là gì?</div>
         <div class="qterm">${escapeHtml(current.t)}</div>
+        ${current.r ? `<div style="font-family:'IBM Plex Mono'; font-size:13px; color:var(--mist-dim); margin-top:2px;">${escapeHtml(current.r)}</div>` : ''}
         <div class="opts">${optsHtml}</div>
         ${toast}
       </div>
@@ -411,11 +453,137 @@ function renderSuccess(){
       ${topic?`
       <div class="word-list">
         <div class="section-label" style="margin-top:0;">Trạng thái từ trong "${escapeHtml(topic.name)}"</div>
-        ${topic.words.map(w=>`<div class="word-row"><span class="term">${escapeHtml(w.t)}</span><span class="meaning">${w.box>=3?'đã thuộc':'box '+w.box}</span></div>`).join('')}
+        ${topic.words.map(w=>`<div class="word-row"><span class="term">${escapeHtml(w.t)}${w.r?' <span style="color:var(--mist-dim); font-size:11px;">('+escapeHtml(w.r)+')</span>':''}</span><span class="meaning">${w.box>=3?'đã thuộc':'box '+w.box}</span></div>`).join('')}
       </div>` : ''}
       <button class="cta ghost" id="back-btn" style="margin-top:26px;">Quay lại màn hình chính</button>
     </div>
   `;
+}
+
+function extractLinesFromTextContent(items){
+  // group text items into rows by their vertical position, then sort each row left-to-right
+  const rows = [];
+  items.forEach(it=>{
+    const y = Math.round(it.transform[5]);
+    let row = rows.find(r=>Math.abs(r.y - y) <= 2);
+    if(!row){ row = {y, items:[]}; rows.push(row); }
+    row.items.push(it);
+  });
+  rows.sort((a,b)=> b.y - a.y);
+  return rows.map(r=>{
+    r.items.sort((a,b)=> a.transform[4] - b.transform[4]);
+    return r.items.map(it=>it.str).join(' ').replace(/\s+/g,' ').trim();
+  }).filter(Boolean);
+}
+
+function guessTermMeaningLine(line){
+  const seps = [' - ', ' – ', ' — ', ':', '\t', '  '];
+  for(const sep of seps){
+    const idx = line.indexOf(sep);
+    if(idx > 0 && idx < line.length - sep.length){
+      const left = line.slice(0, idx).trim();
+      const right = line.slice(idx + sep.length).trim();
+      if(left && right && left.length < 40) return `${left} - ${right}`;
+    }
+  }
+  return line;
+}
+
+async function handleSheetFile(file){
+  state.sheetStatus = "Đang đọc file…";
+  state.sheetPreview = null;
+  render();
+  try{
+    let wb;
+    if(/\.csv$/i.test(file.name)){
+      const text = await file.text();
+      wb = XLSX.read(text, {type:'string'});
+    } else {
+      const buf = await file.arrayBuffer();
+      wb = XLSX.read(buf, {type:'array'});
+    }
+    const sheet = wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(sheet, {header:1, defval:''});
+
+    // detect header row (first row containing text) then skip it
+    let startIdx = 0;
+    if(rows.length && rows[0].some(c=>String(c).trim())){
+      const first = rows[0].map(c=>String(c).toLowerCase());
+      if(first.some(c=>c.includes('chủ đề') || c.includes('từ') || c.includes('nghĩa') || c.includes('topic') || c.includes('word'))){
+        startIdx = 1;
+      }
+    }
+
+    const grouped = {}; // topicName -> [{t,r,m}]
+    for(let i=startIdx; i<rows.length; i++){
+      const row = rows[i];
+      if(!row || row.every(c=>String(c).trim()==='')) continue;
+      const topicName = String(row[0]||'').trim() || 'Nhập từ file';
+      const t = String(row[1]||'').trim();
+      const r = String(row[2]||'').trim();
+      const m = String(row[3]||'').trim();
+      if(!t || !m) continue;
+      if(!grouped[topicName]) grouped[topicName] = [];
+      grouped[topicName].push({t, r, m, box:0});
+    }
+
+    const topicNames = Object.keys(grouped);
+    if(topicNames.length === 0){
+      state.sheetStatus = "Không tìm thấy dòng từ vựng hợp lệ nào. Kiểm tra lại file có đủ cột Từ và Nghĩa không.";
+      render();
+      return;
+    }
+
+    state.sheetPendingData = grouped;
+    state.sheetPreview = topicNames.map(name=>{
+      const existing = data.topics.find(t=>t.name === name);
+      return { name, count: grouped[name].length, isNew: !existing };
+    });
+    state.sheetStatus = `Đọc được ${topicNames.length} chủ đề, tổng ${topicNames.reduce((s,n)=>s+grouped[n].length,0)} từ. Xem lại danh sách bên dưới rồi xác nhận.`;
+  }catch(e){
+    state.sheetStatus = "Không đọc được file này. Kiểm tra định dạng .xlsx/.csv và đúng thứ tự cột như template.";
+  }
+  render();
+}
+
+function confirmSheetImport(){
+  const grouped = state.sheetPendingData;
+  if(!grouped) return;
+  Object.keys(grouped).forEach(name=>{
+    let topic = data.topics.find(t=>t.name === name);
+    if(!topic){
+      topic = { id: data.nextTopicId++, name, words: [] };
+      data.topics.push(topic);
+    }
+    topic.words.push(...grouped[name]);
+  });
+  state.sheetPendingData = null;
+  state.sheetPreview = null;
+  state.sheetStatus = "Đã nhập xong.";
+  persist();
+  render();
+}
+
+async function extractPdfToDraft(ti, file){
+  state.pdfStatus[ti] = "Đang đọc PDF…";
+  render();
+  try{
+    const buf = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({data: buf}).promise;
+    let allLines = [];
+    for(let p=1; p<=pdf.numPages; p++){
+      const page = await pdf.getPage(p);
+      const content = await page.getTextContent();
+      allLines = allLines.concat(extractLinesFromTextContent(content.items));
+    }
+    const formatted = allLines.map(guessTermMeaningLine).join('\n');
+    state.pdfDraft[ti] = formatted;
+    state.pdfStatus[ti] = `Đã đọc ${pdf.numPages} trang, ${allLines.length} dòng — kiểm tra lại bên dưới rồi bấm "Nhập vào chủ đề".`;
+    state.importOpenFor = ti;
+  }catch(e){
+    state.pdfStatus[ti] = "Không đọc được file này. Thử PDF khác hoặc dán tay vào ô nhập nhanh.";
+  }
+  render();
 }
 
 function bindEvents(){
@@ -521,10 +689,11 @@ function bindEvents(){
     el.onclick = ()=>{
       const ti = parseInt(el.dataset.addWord,10);
       const termInp = document.getElementById('new-term-'+ti);
+      const readInp = document.getElementById('new-reading-'+ti);
       const meanInp = document.getElementById('new-meaning-'+ti);
-      const t = termInp.value.trim(), m = meanInp.value.trim();
+      const t = termInp.value.trim(), r = readInp.value.trim(), m = meanInp.value.trim();
       if(!t || !m) return;
-      data.topics[ti].words.push({t, m, box:0});
+      data.topics[ti].words.push({t, r, m, box:0});
       persist(); render();
     };
   });
@@ -544,6 +713,13 @@ function bindEvents(){
       persist();
     };
   });
+  document.querySelectorAll('[data-edit-reading]').forEach(el=>{
+    el.onchange = ()=>{
+      const [ti,wi] = el.dataset.editReading.split(':').map(Number);
+      data.topics[ti].words[wi].r = el.value.trim();
+      persist();
+    };
+  });
   document.querySelectorAll('[data-edit-meaning]').forEach(el=>{
     el.onchange = ()=>{
       const [ti,wi] = el.dataset.editMeaning.split(':').map(Number);
@@ -555,6 +731,33 @@ function bindEvents(){
   document.querySelectorAll('[data-toggle-import]').forEach(el=>{
     el.onclick = ()=>{ const ti = parseInt(el.dataset.toggleImport,10); state.importOpenFor = state.importOpenFor===ti?null:ti; render(); };
   });
+
+  document.querySelectorAll('[data-pdf-btn]').forEach(el=>{
+    el.onclick = ()=>{
+      const ti = parseInt(el.dataset.pdfBtn,10);
+      const input = document.querySelector(`[data-pdf-input="${ti}"]`);
+      if(input) input.click();
+    };
+  });
+  document.querySelectorAll('[data-pdf-input]').forEach(el=>{
+    el.onchange = ()=>{
+      const ti = parseInt(el.dataset.pdfInput,10);
+      const file = el.files[0];
+      if(file) extractPdfToDraft(ti, file);
+    };
+  });
+
+  const sheetBtn = document.getElementById('sheet-import-btn');
+  if(sheetBtn) sheetBtn.onclick = ()=> document.getElementById('sheet-import-input').click();
+  const sheetInput = document.getElementById('sheet-import-input');
+  if(sheetInput) sheetInput.onchange = ()=>{
+    const file = sheetInput.files[0];
+    if(file) handleSheetFile(file);
+  };
+  const sheetConfirmBtn = document.getElementById('sheet-confirm-btn');
+  if(sheetConfirmBtn) sheetConfirmBtn.onclick = confirmSheetImport;
+  const sheetCancelBtn = document.getElementById('sheet-cancel-btn');
+  if(sheetCancelBtn) sheetCancelBtn.onclick = ()=>{ state.sheetPreview=null; state.sheetPendingData=null; state.sheetStatus=''; render(); };
   document.querySelectorAll('[data-import]').forEach(el=>{
     el.onclick = ()=>{
       const ti = parseInt(el.dataset.import,10);
@@ -568,6 +771,8 @@ function bindEvents(){
         }
       });
       state.importOpenFor = null;
+      state.pdfDraft[ti] = '';
+      state.pdfStatus[ti] = '';
       persist(); render();
     };
   });

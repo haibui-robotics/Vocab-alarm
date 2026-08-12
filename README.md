@@ -1,1 +1,82 @@
-# Vocab-alarm
+# Vocab Alarm — hướng dẫn sử dụng đầy đủ
+
+## Cập nhật app đã cài (nếu bạn đã upload bản trước lên GitHub)
+
+1. Vào lại repo trên GitHub → bấm dấu "+" cạnh nút "<> Code" → "Upload files".
+2. Giải nén file zip mới nếu chưa giải nén. Kéo thả **toàn bộ nội dung bên trong thư mục đã giải nén** (bao gồm cả thư mục con `vendor/` chứa 2 file `pdf.min.js` và `pdf.worker.min.js`) vào ô upload — GitHub sẽ giữ đúng cấu trúc thư mục. Các file trùng tên sẽ tự ghi đè.
+3. Bấm "Commit changes".
+4. Trên iPhone, tắt hẳn app Vocab Alarm rồi mở lại — app sẽ tự tải bản mới nhờ service worker.
+
+Không mất dữ liệu từ vựng hay khung giờ báo thức đã lưu.
+
+## 1. Thêm / chỉnh bộ từ vựng
+
+Mở app → bấm icon bút **✎** ở góc trên bên phải màn hình chính.
+
+- **Thêm chủ đề mới**: gõ tên vào ô trên cùng → bấm "Tạo".
+- **Thêm từng từ**: trong mỗi chủ đề, gõ "từ mới" + "nghĩa" ở ô cuối → bấm "Thêm".
+- **Sửa từ có sẵn**: gõ trực tiếp vào ô từ/nghĩa trong danh sách, app tự lưu khi bạn rời khỏi ô đó.
+- **Xoá từ**: bấm dấu ✕ cạnh từ đó.
+- **Xoá cả chủ đề**: bấm "Xoá chủ đề" ở đầu khối chủ đề đó.
+
+### Nhập nhanh nhiều từ (dán tay)
+
+Bấm **"Nhập nhanh nhiều từ"**, dán danh sách theo định dạng mỗi dòng một từ:
+```
+apple - quả táo
+banana - quả chuối
+negotiate - đàm phán
+```
+rồi bấm "Nhập vào chủ đề".
+
+### Nhập từ file Excel / CSV (khuyên dùng — dễ và chính xác nhất)
+
+Đây là cách đơn giản và đáng tin cậy nhất, thay thế cho việc đọc PDF vốn hay bị lỗi định dạng.
+
+1. Ở đầu màn hình "Quản lý từ vựng", bấm **"Tải template mẫu"** để tải file `vocab-template.xlsx` về máy.
+2. Mở bằng Excel, Numbers, hoặc Google Sheets. File có sẵn ví dụ mẫu và 1 sheet "Hướng dẫn" giải thích từng cột. 4 cột gồm:
+   - **Chủ đề**: tên chủ đề — có thể trộn nhiều chủ đề khác nhau trong cùng 1 file, kể cả tách riêng theo ngôn ngữ (ví dụ "Tiếng Anh - Công việc" và "Tiếng Nhật - N5").
+   - **Từ**: từ vựng (tiếng Anh, tiếng Nhật, hay bất kỳ ngôn ngữ nào).
+   - **Cách đọc**: không bắt buộc — hữu ích cho tiếng Nhật (ghi romaji hoặc hiragana để nhớ cách đọc kanji), để trống nếu không cần như với tiếng Anh.
+   - **Nghĩa**: nghĩa tiếng Việt — bắt buộc.
+3. Xoá các dòng ví dụ, điền bộ từ của bạn, giữ nguyên dòng tiêu đề. Lưu file dạng `.xlsx`, hoặc "Save As" sang `.csv` nếu muốn.
+4. Quay lại app, bấm **"Chọn file để nhập"**, chọn file vừa lưu.
+5. App hiện danh sách xem trước (bao nhiêu từ, chủ đề nào là mới) — kiểm tra rồi bấm **"Xác nhận nhập"**. Nếu chủ đề đã tồn tại, các từ mới sẽ được thêm vào chủ đề đó; nếu chưa có, app tự tạo chủ đề mới.
+
+Cách đọc (romaji/hiragana) sẽ hiện nhỏ bên dưới từ khi làm quiz và trong danh sách quản lý, tiện cho việc học tiếng Nhật.
+
+### Nạp từ vựng từ file PDF (dự phòng, khi không có sẵn file Excel/CSV)
+
+Bấm **"Nạp từ file PDF"** trong khối chủ đề tương ứng, chọn file PDF trên máy (hoặc từ iCloud/Files app). App sẽ tự đọc toàn bộ văn bản trong PDF ngay trên máy bạn (không gửi lên server nào, không cần mạng sau khi đã cài) và cố gắng tách mỗi dòng thành "từ - nghĩa" nếu PDF có định dạng kiểu bảng hoặc danh sách rõ ràng (ví dụ: `apple - quả táo`, `apple: quả táo`, hoặc hai cột cách nhau bằng tab/nhiều khoảng trắng).
+
+Sau khi đọc xong, nội dung sẽ tự điền vào ô văn bản để bạn **xem lại và sửa tay trước khi nhập** — việc trích xuất tự động từ PDF không phải lúc nào cũng chính xác 100% (đặc biệt với PDF ảnh/scan không có lớp văn bản, hoặc bảng nhiều cột phức tạp), nên hãy kiểm tra kỹ từng dòng, xoá dòng thừa hoặc gõ lại nếu bị tách sai, rồi mới bấm "Nhập vào chủ đề".
+
+Lưu ý: PDF dạng ảnh scan (không chọn/copy được chữ) sẽ không đọc được chữ, vì tính năng này chỉ trích xuất văn bản có sẵn, không có OCR nhận diện chữ trong ảnh.
+
+## 2. Thiết lập nhiều khung giờ báo thức
+
+Ở màn hình chính, mục "Các khung giờ báo thức":
+- Bấm **"+ Thêm khung giờ"** để tạo một khung giờ mới — sẽ mở giao diện chọn giờ kiểu bánh xe cuộn quen thuộc của iPhone (chạm vào ô giờ), chọn chủ đề từ vựng áp dụng cho khung giờ đó, rồi bấm "Lưu khung giờ".
+- Mỗi khung giờ hiển thị thành 1 thẻ riêng: giờ, tên chủ đề, nút bật/tắt (switch cam), nút "Sửa", nút "Xoá", và nút "Thử chuông này" để mô phỏng ngay không cần chờ đúng giờ.
+- Tắt switch để tạm dừng một khung giờ mà không cần xoá hẳn.
+- Có thể tạo bao nhiêu khung giờ tuỳ ý — sáng, trưa, tối... mỗi khung giờ gắn với một chủ đề từ vựng khác nhau nếu muốn.
+- Bấm **"Bật thông báo nhắc giờ báo thức"** một lần để cho phép app gửi thông báo — Safari sẽ hỏi xin quyền, bấm Allow.
+
+App tự kiểm tra giờ mỗi 20 giây khi đang mở — đến đúng giờ của bất kỳ khung giờ nào đang bật, chuông sẽ tự kêu (có âm thanh còi thật) và hiện câu hỏi từ vựng của chủ đề gắn với khung giờ đó, không tắt được cho đến khi trả lời đúng hết.
+
+## 3. Giới hạn quan trọng cần biết
+
+iOS chỉ cho app **đang mở** tự kiểm tra giờ và kêu chuông — nếu bạn tắt hẳn app hoặc khoá màn hình lâu, hệ thống có thể tạm dừng app và chuông sẽ không tự kêu đúng giờ. Đây là giới hạn của Apple với mọi web app, không phải lỗi của app này.
+
+Cách khắc phục thực tế cho nhu cầu cá nhân, kết hợp 2 lớp:
+1. Vẫn đặt báo thức bằng app **Đồng hồ (Clock)** có sẵn của iPhone — để chắc chắn có tiếng chuông đánh thức bạn dậy.
+2. Dùng app **Phím tắt (Shortcuts)** có sẵn, tạo một Automation **"Thời gian trong ngày"** cho mỗi khung giờ báo thức bạn đặt trong app, hành động **"Mở URL"** trỏ tới link Vocab Alarm của bạn. Khi tắt chuông Đồng hồ xong, Shortcuts sẽ tự mở app Vocab Alarm ngay sau đó để bạn làm bài từ vựng đúng chủ đề của khung giờ đó.
+
+Cách này không hoàn hảo 100% như app native, nhưng đủ dùng chắc chắn cho mục đích cá nhân.
+
+## 4. Cơ chế ghi nhớ (để bạn hiểu vì sao từ biến mất)
+
+Mỗi từ có "box" từ 0 đến 3:
+- Trả lời đúng: box tăng 1. Đạt box 3 → từ được đánh dấu "đã thuộc", không xuất hiện lại trong các lần chuông reo sau.
+- Trả lời sai: box giảm 1 (tối thiểu 0), từ đó sẽ được hỏi lại sau vài câu trong cùng lượt chuông reo đó — chuông không tắt được cho đến khi bạn trả lời đúng.
+- Khi tất cả từ trong một chủ đề đạt box 3, app tự chuyển sang chủ đề tiếp theo cho lượt chuông reo sau.
