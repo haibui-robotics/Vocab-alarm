@@ -64,7 +64,32 @@ Lưu ý: PDF dạng ảnh scan (không chọn/copy được chữ) sẽ không �
 
 App tự kiểm tra giờ mỗi 20 giây khi đang mở — đến đúng giờ của bất kỳ khung giờ nào đang bật, chuông sẽ tự kêu (có âm thanh còi thật) và hiện câu hỏi từ vựng của chủ đề gắn với khung giờ đó, không tắt được cho đến khi trả lời đúng hết.
 
-## 3. Giới hạn quan trọng cần biết
+## 3. Đồng bộ dữ liệu giữa nhiều thiết bị
+
+App dùng chính tài khoản GitHub của bạn để lưu 1 kho dữ liệu riêng tư (gọi là Gist) làm nơi trung chuyển — không cần Firebase hay server nào khác.
+
+Bấm icon đám mây **☁** ở góc trên bên phải màn hình chính (bên cạnh icon bút ✎) để vào màn hình "Đồng bộ thiết bị".
+
+**Trên máy đầu tiên (máy có dữ liệu gốc):**
+1. Vào GitHub → bấm ảnh đại diện góc trên phải → **Settings** → **Developer settings** (cuối menu bên trái) → **Personal access tokens** → **Tokens (classic)** → **Generate new token (classic)**.
+2. Đặt tên tuỳ ý, tick vào ô quyền **gist**, bấm **Generate token**.
+3. Copy chuỗi bắt đầu bằng `ghp_` (chỉ hiện 1 lần, nhớ copy ngay).
+4. Dán vào ô Token trong app → bấm **"Tạo kho dữ liệu mới"**. App sẽ tạo 1 Gist riêng tư chứa dữ liệu hiện tại và hiện ra **Gist ID**.
+5. Copy Gist ID này để dùng ở bước tiếp theo trên máy khác.
+
+**Trên các máy tiếp theo:**
+1. Làm bước 1-3 ở trên để lấy Token (có thể dùng chung 1 token cho nhiều máy, hoặc tạo token riêng — đều được).
+2. Dán Token + dán Gist ID đã copy từ máy đầu tiên → bấm **"Kết nối vào kho có sẵn"**. Dữ liệu từ máy đầu sẽ được tải về, ghi đè dữ liệu hiện có trên máy này.
+
+Sau khi kết nối, app tự động:
+- Đẩy dữ liệu lên kho mỗi khi bạn thêm/sửa từ vựng hoặc đổi báo thức.
+- Kiểm tra kho mỗi 30 giây trong lúc app đang mở, tự tải về nếu máy khác vừa cập nhật gì mới hơn.
+
+Cơ chế đồng bộ theo kiểu "ai cập nhật sau cùng thắng" (last write wins) — nếu bạn sửa từ vựng gần như cùng lúc trên 2 máy, bản cập nhật sau sẽ ghi đè bản trước, không tự động gộp.
+
+Token này chỉ có quyền với Gist, không đụng được vào các repo/code khác của bạn — an toàn để lưu trong app trên máy cá nhân.
+
+## 4. Giới hạn quan trọng cần biết
 
 iOS chỉ cho app **đang mở** tự kiểm tra giờ và kêu chuông — nếu bạn tắt hẳn app hoặc khoá màn hình lâu, hệ thống có thể tạm dừng app và chuông sẽ không tự kêu đúng giờ. Đây là giới hạn của Apple với mọi web app, không phải lỗi của app này.
 
@@ -74,7 +99,7 @@ Cách khắc phục thực tế cho nhu cầu cá nhân, kết hợp 2 lớp:
 
 Cách này không hoàn hảo 100% như app native, nhưng đủ dùng chắc chắn cho mục đích cá nhân.
 
-## 4. Cơ chế ghi nhớ (để bạn hiểu vì sao từ biến mất)
+## 5. Cơ chế ghi nhớ (để bạn hiểu vì sao từ biến mất)
 
 Mỗi từ có "box" từ 0 đến 3:
 - Trả lời đúng: box tăng 1. Đạt box 3 → từ được đánh dấu "đã thuộc", không xuất hiện lại trong các lần chuông reo sau.
