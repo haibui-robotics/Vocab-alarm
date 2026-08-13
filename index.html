@@ -976,6 +976,16 @@ function bindEvents(){
 }
 
 let audioCtx=null, oscillator=null, gainNode=null, sirenTimer=null;
+
+function primeAudio(){
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+  }catch(e){}
+}
+document.addEventListener('touchstart', primeAudio, {once:true});
+document.addEventListener('click', primeAudio, {once:true});
+
 function startSiren(){
   try{
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
@@ -1052,10 +1062,14 @@ function checkAutoAlarm(){
   if(state.view !== 'setup') return;
   const now = new Date();
   const todayStr = now.toDateString();
+  const nowMinutes = now.getHours()*60 + now.getMinutes();
   for(const a of data.alarms){
     if(!a.enabled || !a.topicId) continue;
     if(a.lastTriggeredDate === todayStr) continue;
-    if(now.getHours()===a.hour && now.getMinutes()===a.min){
+    const alarmMinutes = a.hour*60 + a.min;
+    // trigger if current time is at/after the alarm time, within a 20-minute grace window
+    // (covers the app being backgrounded/suspended by iOS right at the exact minute)
+    if(nowMinutes >= alarmMinutes && nowMinutes <= alarmMinutes + 20){
       a.lastTriggeredDate = todayStr;
       persist();
       if('Notification' in window && Notification.permission==='granted'){
@@ -1067,7 +1081,8 @@ function checkAutoAlarm(){
     }
   }
 }
-setInterval(checkAutoAlarm, 20000);
+setInterval(checkAutoAlarm, 15000);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) checkAutoAlarm(); });
 
 if('serviceWorker' in navigator){
   window.addEventListener('load', ()=>{ navigator.serviceWorker.register('./sw.js').catch(()=>{}); });

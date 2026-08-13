@@ -91,7 +91,9 @@ Token này chỉ có quyền với Gist, không đụng được vào các repo/
 
 ## 4. Giới hạn quan trọng cần biết
 
-iOS chỉ cho app **đang mở** tự kiểm tra giờ và kêu chuông — nếu bạn tắt hẳn app hoặc khoá màn hình lâu, hệ thống có thể tạm dừng app và chuông sẽ không tự kêu đúng giờ. Đây là giới hạn của Apple với mọi web app, không phải lỗi của app này.
+iOS chỉ cho app **đang mở, đang ở màn hình trước mặt** tự kiểm tra giờ và kêu chuông — ngay khi bạn chuyển sang app khác (Facebook, nhắn tin...) hoặc tắt màn hình, iOS **tạm dừng hoàn toàn** việc chạy code của app, nên bộ đếm giờ bên trong ngừng chạy cho đến khi bạn mở lại app. Đây là giới hạn của Apple áp dụng cho **mọi** web app, không có cách nào bật app chạy ngầm thật sự nếu không viết app native. Bản cập nhật này đã nới khung kiểm tra giờ rộng hơn (trong vòng 20 phút sau giờ hẹn, thay vì phải đúng chính xác từng phút) và tự kiểm tra ngay khi bạn mở lại app, để giảm khả năng bị lỡ mất giờ báo do app bị tạm dừng đúng lúc đó — nhưng không loại bỏ được hoàn toàn giới hạn nền tảng này.
+
+Về **âm thanh**: bản cập nhật này đã "mở khoá" quyền phát âm thanh ngay từ lần đầu bạn chạm vào app (do trình duyệt chặn phát âm thanh tự động nếu không có thao tác chạm trước đó), nên chuông tự kích hoạt giờ sẽ phát ra tiếng bình thường miễn là bạn đã từng chạm vào app ít nhất 1 lần sau khi mở nó trong phiên đó.
 
 Cách khắc phục thực tế cho nhu cầu cá nhân, kết hợp 2 lớp:
 1. Vẫn đặt báo thức bằng app **Đồng hồ (Clock)** có sẵn của iPhone — để chắc chắn có tiếng chuông đánh thức bạn dậy.
