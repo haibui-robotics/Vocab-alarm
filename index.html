@@ -423,7 +423,7 @@ function renderSync(){
     </div>
 
     <div class="hint" style="text-align:left; margin-top:14px; line-height:1.6;">
-      Dùng 1 kho dữ liệu riêng tư (Gist) trên chính tài khoản GitHub của bạn để giữ từ vựng và khung giờ giống nhau trên mọi máy. Làm bước 1-2 một lần trên máy đầu tiên, sau đó chỉ cần nhập lại đúng 2 mã này trên các máy còn lại.
+      Dùng 1 kho dữ liệu riêng tư (Gist) trên chính tài khoản GitHub của bạn để giữ <b>bộ từ vựng</b> giống nhau trên mọi máy. Khung giờ báo thức <b>không</b> đồng bộ — mỗi máy tự đặt giờ riêng, không bị máy khác ghi đè. Làm bước 1-2 một lần trên máy đầu tiên, sau đó chỉ cần nhập lại đúng 2 mã này trên các máy còn lại.
     </div>
 
     <div class="section-label">Bước 1 — Personal Access Token</div>
@@ -463,7 +463,7 @@ async function createGist(){
       body: JSON.stringify({
         description: 'Vocab Alarm sync data - đừng xoá gist này',
         public: false,
-        files: { 'vocab-alarm-data.json': { content: JSON.stringify(data) } }
+        files: { 'vocab-alarm-data.json': { content: JSON.stringify({topics: data.topics, nextTopicId: data.nextTopicId, updatedAt: data.updatedAt}) } }
       })
     });
     const json = await res.json();
@@ -491,12 +491,13 @@ async function connectExisting(){
   render();
   const remote = await pullFromGist();
   if(remote){
-    data = remote;
-    if(!data.updatedAt) data.updatedAt = Date.now();
+    data.topics = remote.topics;
+    data.nextTopicId = remote.nextTopicId;
+    data.updatedAt = remote.updatedAt;
     persistRaw();
     sync.enabled = true;
     saveSyncConfig();
-    state.syncStatus = 'Kết nối thành công — đã tải dữ liệu về máy này.';
+    state.syncStatus = 'Kết nối thành công — đã tải bộ từ vựng về máy này (báo thức riêng của máy này được giữ nguyên).';
   } else {
     state.syncStatus = 'Không kết nối được — kiểm tra lại Token và Gist ID.';
   }
@@ -523,7 +524,7 @@ async function pushToGist(){
     await fetch('https://api.github.com/gists/'+sync.gistId, {
       method:'PATCH',
       headers:{ 'Authorization':'token '+sync.token, 'Content-Type':'application/json' },
-      body: JSON.stringify({ files: { 'vocab-alarm-data.json': { content: JSON.stringify(data) } } })
+      body: JSON.stringify({ files: { 'vocab-alarm-data.json': { content: JSON.stringify({topics: data.topics, nextTopicId: data.nextTopicId, updatedAt: data.updatedAt}) } } })
     });
     state.syncStatus = 'Đã đồng bộ lúc ' + new Date().toLocaleTimeString('vi-VN');
   }catch(e){
@@ -537,9 +538,11 @@ async function syncNow(){
   render();
   const remote = await pullFromGist();
   if(remote && (remote.updatedAt||0) > (data.updatedAt||0)){
-    data = remote;
+    data.topics = remote.topics;
+    data.nextTopicId = remote.nextTopicId;
+    data.updatedAt = remote.updatedAt;
     persistRaw();
-    state.syncStatus = 'Đã lấy bản mới nhất từ máy khác.';
+    state.syncStatus = 'Đã lấy bộ từ vựng mới nhất từ máy khác.';
   } else {
     await pushToGist();
     state.syncStatus = 'Đã đẩy dữ liệu máy này lên kho.';
@@ -553,7 +556,9 @@ async function autoSyncCheck(){
   const remote = await pullFromGist();
   if(!remote) return;
   if((remote.updatedAt||0) > (data.updatedAt||0)){
-    data = remote;
+    data.topics = remote.topics;
+    data.nextTopicId = remote.nextTopicId;
+    data.updatedAt = remote.updatedAt;
     persistRaw();
     render();
   } else if((data.updatedAt||0) > (remote.updatedAt||0)){
