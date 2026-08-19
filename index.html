@@ -122,6 +122,11 @@
   .word-row .term{ color:var(--mist); font-family:'IBM Plex Mono'; }
   .word-row .meaning{ color:var(--mist-dim); }
   .banner{ margin-top:20px; width:100%; padding:14px; border-radius:14px; background:rgba(255,184,77,0.12); border:1px solid var(--gold); color:var(--gold); font-size:13px; line-height:1.5; }
+
+  .type-answer-wrap{ margin-top:18px; }
+  .type-answer-input{ font-size:16px; padding:14px 16px; border-radius:14px; text-align:center; }
+  .type-answer-input.correct-input{ border-color:var(--sage); background:rgba(95,217,164,0.14); color:var(--sage); }
+  .type-answer-input.wrong-input{ border-color:var(--alarm); background:rgba(255,71,87,0.14); color:#FF9FA6; }
 </style>
 </head>
 <body>
@@ -198,6 +203,8 @@ let sync = loadSyncConfig();
 
 let state = {
   view: "setup",
+  mode: "alarm", // "alarm" = triggered by a scheduled alarm (locked, siren, can't leave until done)
+                 // "practice" = free practice, no siren, can exit anytime
   activeTopicId: null,
   queue: [], queueStart: 0,
   masteredThisSession: [],
@@ -231,7 +238,12 @@ function persistRaw(){ localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
 function topicById(id){ return data.topics.find(t=>t.id===id); }
 function pct(words){ if(words.length===0) return 0; return Math.round(words.filter(w=>w.box>=3).length/words.length*100); }
 function shuffle(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
-function buildQueue(topicId){ const topic=topicById(topicId); if(!topic) return []; return shuffle(topic.words.filter(w=>w.box<3)); }
+function buildQueue(topicId){
+  const topic=topicById(topicId); if(!topic) return [];
+  const eligible = topic.words.filter(w=>w.box<3);
+  eligible.forEach(w=>{ w._qtype=null; w._options=null; }); // decide fresh based on current box
+  return shuffle(eligible);
+}
 function distractors(topicId, correctWord){ const topic=topicById(topicId); const pool = topic.words.filter(w=>w.t!==correctWord.t).map(w=>w.m); return shuffle(pool).slice(0,3); }
 function fmtTime(h,m){ return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0'); }
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
@@ -282,12 +294,16 @@ function renderSetup(){
 
   const topics = data.topics.map(topic=>{
     const p = pct(topic.words);
+    const hasWords = topic.words.length>0;
     return `<div class="topic">
       <div>
         <div class="topic-name">${escapeHtml(topic.name)}</div>
         <div class="topic-meta">${topic.words.length} từ · ${topic.words.filter(w=>w.box>=3).length} đã thuộc</div>
       </div>
-      <div class="ring" style="--pct:${p}"><div class="ring-inner">${p}%</div></div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button class="try-btn" style="flex:none; padding:8px 12px;" data-practice-topic="${topic.id}" ${hasWords?'':'disabled'}>▶ Luyện tập</button>
+        <div class="ring" style="--pct:${p}"><div class="ring-inner">${p}%</div></div>
+      </div>
     </div>`;
   }).join('') || `<div class="hint">Chưa có chủ đề nào.</div>`;
 
@@ -312,7 +328,7 @@ function renderSetup(){
     <div class="section-label">Chủ đề</div>
     ${topics}
 
-    <div class="hint">Mỗi khung giờ tự kích hoạt khi app đang mở và trùng giờ. Chuông không tắt cho đến khi trả lời đúng hết từ trong hàng đợi của chủ đề gắn với khung giờ đó.</div>
+    <div class="hint">Mỗi khung giờ tự kích hoạt khi app đang mở và trùng giờ, dù bạn đang ở màn hình nào. Chuông không tắt cho đến khi trả lời đúng hết từ trong hàng đợi. Từ ở box thấp sẽ hỏi trắc nghiệm, từ ở box cao (gần thuộc) sẽ bắt gõ tay để luyện chắc hơn. Bấm "▶ Luyện tập" trên chủ đề bất kỳ để ôn tự do, không cần chờ đến giờ và có thể thoát bất cứ lúc nào.</div>
   `;
 }
 
@@ -567,6 +583,17 @@ async function autoSyncCheck(){
 }
 setInterval(autoSyncCheck, 30000);
 
+// Box 0-1: multiple choice (easier). Box 2+ (closer to "mastered"): type the answer yourself —
+// harder, no options to lean on. Decided once per word per appearance in the queue so it doesn't
+// flip mid-question on re-render.
+function questionTypeFor(word){
+  if(!word._qtype) word._qtype = word.box >= 2 ? 'type' : 'mc';
+  return word._qtype;
+}
+function normalizeAnswer(s){
+  return String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
+}
+
 function renderRinging(){
   const total = state.queueStart;
   const remaining = state.queue.length;
@@ -575,36 +602,61 @@ function renderRinging(){
   const current = state.queue[0];
   if(!current){ return renderSuccess(); }
 
-  const opts = current._options || (current._options = shuffle([current.m, ...distractors(state.activeTopicId, current)]));
-  let optsHtml = opts.map(o=>{
-    let cls = 'opt';
-    if(state.lastAnswer){
-      if(o === current.m) cls += ' correct';
-      else if(o === state.lastAnswer.picked && !state.lastAnswer.ok) cls += ' wrong';
-    }
-    return `<button class="${cls}" data-opt="${encodeURIComponent(o)}">${escapeHtml(o)}</button>`;
-  }).join('');
+  const isPractice = state.mode === 'practice';
+  const qtype = questionTypeFor(current);
+
+  let bodyHtml;
+  if(qtype === 'mc'){
+    const opts = current._options || (current._options = shuffle([current.m, ...distractors(state.activeTopicId, current)]));
+    bodyHtml = `<div class="opts">${opts.map(o=>{
+      let cls = 'opt';
+      if(state.lastAnswer){
+        if(o === current.m) cls += ' correct';
+        else if(o === state.lastAnswer.picked && !state.lastAnswer.ok) cls += ' wrong';
+      }
+      return `<button class="${cls}" data-opt="${encodeURIComponent(o)}">${escapeHtml(o)}</button>`;
+    }).join('')}</div>`;
+  } else {
+    const answered = !!state.lastAnswer;
+    const wrongTyped = answered && !state.lastAnswer.ok;
+    bodyHtml = `
+      <div class="type-answer-wrap">
+        <input type="text" id="type-answer-input" class="type-answer-input ${wrongTyped?'wrong-input':''} ${answered && state.lastAnswer.ok?'correct-input':''}"
+          placeholder="Gõ nghĩa của từ…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+          value="${answered ? escapeAttr(state.lastAnswer.picked) : escapeAttr(state.typedValue||'')}" ${answered?'disabled':''}>
+        ${!answered ? `<button class="cta" id="type-submit-btn" style="margin-top:10px;">Kiểm tra</button>` : ''}
+        ${wrongTyped ? `<div class="hint" style="text-align:left; margin-top:8px;">Đáp án đúng: <b style="color:var(--sage);">${escapeHtml(current.m)}</b></div>` : ''}
+      </div>
+    `;
+  }
 
   const toast = state.lastAnswer
-    ? (state.lastAnswer.ok ? '<div class="toast ok">Chính xác — box '+state.lastAnswer.newBox+'</div>' : '<div class="toast bad">Sai rồi. Chuông vẫn kêu, từ này sẽ quay lại sau.</div>')
+    ? (state.lastAnswer.ok ? '<div class="toast ok">Chính xác — box '+state.lastAnswer.newBox+'</div>' : '<div class="toast bad">Sai rồi. '+(isPractice?'Từ này sẽ quay lại sau.':'Chuông vẫn kêu, từ này sẽ quay lại sau.')+'</div>')
     : '<div class="toast"></div>';
 
   const now = new Date();
   return `
-    <div class="ring-screen ${state.wrongPulse?'pulse':''}">
-      <div class="alarm-tag">Báo thức đang reo</div>
-      <div class="alarm-time-big">${fmtTime(now.getHours(), now.getMinutes())}</div>
+    <div class="ring-screen ${(state.wrongPulse && !isPractice)?'pulse':''}">
+      ${isPractice ? `
+        <div class="topbar" style="margin-bottom:-4px;">
+          <div class="alarm-tag" style="text-align:left;">Đang luyện tập</div>
+          <button class="icon-btn" id="exit-practice-btn" aria-label="Thoát">✕</button>
+        </div>
+      ` : `
+        <div class="alarm-tag">Báo thức đang reo</div>
+        <div class="alarm-time-big">${fmtTime(now.getHours(), now.getMinutes())}</div>
+      `}
       <div class="dial-wrap">
         <div class="ring" style="--pct:${dialPct}; width:84px; height:84px;">
           <div class="ring-inner" style="width:70px; height:70px; font-size:13px;">${done}/${total}</div>
         </div>
       </div>
-      <div class="dial-label">còn ${remaining} từ để tắt chuông</div>
+      <div class="dial-label">${isPractice ? `còn ${remaining} từ` : `còn ${remaining} từ để tắt chuông`}</div>
       <div class="qcard ${state.shake?'shake':''}">
-        <div class="qcard-label">Nghĩa của từ này là gì?</div>
+        <div class="qcard-label">${qtype==='mc' ? 'Nghĩa của từ này là gì?' : 'Gõ nghĩa của từ này (đã lên box cao — luyện gõ cho chắc):'}</div>
         <div class="qterm">${escapeHtml(current.t)}</div>
         ${current.r ? `<div style="font-family:'IBM Plex Mono'; font-size:13px; color:var(--mist-dim); margin-top:2px;">${escapeHtml(current.r)}</div>` : ''}
-        <div class="opts">${optsHtml}</div>
+        ${bodyHtml}
         ${toast}
       </div>
     </div>
@@ -804,11 +856,18 @@ function bindEvents(){
     };
   });
 
+  document.querySelectorAll('[data-practice-topic]').forEach(el=>{
+    el.onclick = ()=>{
+      const id = parseInt(el.dataset.practiceTopic,10);
+      startRinging(id, 'practice');
+    };
+  });
+
   document.querySelectorAll('[data-try-alarm]').forEach(el=>{
     el.onclick = ()=>{
       const id = parseInt(el.dataset.tryAlarm,10);
       const a = data.alarms.find(x=>x.id===id);
-      if(a && a.topicId) startRinging(a.topicId);
+      if(a && a.topicId) startRinging(a.topicId, 'alarm');
     };
   });
 
@@ -852,8 +911,23 @@ function bindEvents(){
     el.onclick = ()=> handleAnswer(decodeURIComponent(el.dataset.opt));
   });
 
+  const typeInput = document.getElementById('type-answer-input');
+  if(typeInput){
+    typeInput.focus();
+    typeInput.oninput = ()=>{ state.typedValue = typeInput.value; };
+    typeInput.onkeydown = (e)=>{ if(e.key==='Enter'){ e.preventDefault(); handleAnswer(typeInput.value); } };
+  }
+  const typeSubmitBtn = document.getElementById('type-submit-btn');
+  if(typeSubmitBtn) typeSubmitBtn.onclick = ()=>{
+    const inp = document.getElementById('type-answer-input');
+    handleAnswer(inp ? inp.value : '');
+  };
+
+  const exitPracticeBtn = document.getElementById('exit-practice-btn');
+  if(exitPracticeBtn) exitPracticeBtn.onclick = exitPractice;
+
   const backBtn = document.getElementById('back-btn');
-  if(backBtn) backBtn.onclick = ()=>{ stopSiren(); state.view='setup'; state.lastAnswer=null; state.topicJustCompleted=null; render(); };
+  if(backBtn) backBtn.onclick = ()=>{ stopSiren(); state.view='setup'; state.lastAnswer=null; state.topicJustCompleted=null; state.mode='alarm'; render(); };
 
   const addTopicBtn = document.getElementById('add-topic-btn');
   if(addTopicBtn) addTopicBtn.onclick = ()=>{
@@ -975,7 +1049,7 @@ function bindEvents(){
   });
 }
 
-let audioCtx=null, oscillator=null, gainNode=null, sirenTimer=null;
+let audioCtx=null, oscillator=null, oscillator2=null, gainNode=null, gainNode2=null, limiterNode=null, sirenTimer=null;
 
 function primeAudio(){
   try{
@@ -986,26 +1060,63 @@ function primeAudio(){
 document.addEventListener('touchstart', primeAudio, {once:true});
 document.addEventListener('click', primeAudio, {once:true});
 
+// Louder, more piercing two-tone siren (classic "beep-BEEP" alarm clock sound) instead of the
+// previous single soft sine sweep. A compressor/limiter node is inserted before the speakers so
+// the two combined oscillators can run at much higher gain without clipping/distorting.
 function startSiren(){
   try{
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
     if(audioCtx.state==='suspended') audioCtx.resume();
+
+    limiterNode = audioCtx.createDynamicsCompressor();
+    limiterNode.threshold.value = -12;
+    limiterNode.knee.value = 6;
+    limiterNode.ratio.value = 16;
+    limiterNode.attack.value = 0.003;
+    limiterNode.release.value = 0.1;
+    limiterNode.connect(audioCtx.destination);
+
+    // Main tone: sawtooth sweeping between two pitches — much harsher/louder-sounding than a sine.
     oscillator = audioCtx.createOscillator();
     gainNode = audioCtx.createGain();
-    oscillator.type='sine'; gainNode.gain.value=0.18; oscillator.frequency.value=700;
-    oscillator.connect(gainNode); gainNode.connect(audioCtx.destination);
+    oscillator.type = 'sawtooth';
+    gainNode.gain.value = 0.55;
+    oscillator.frequency.value = 700;
+    oscillator.connect(gainNode); gainNode.connect(limiterNode);
     oscillator.start();
-    let up=true;
-    sirenTimer = setInterval(()=>{ if(!oscillator) return; oscillator.frequency.setTargetAtTime(up?920:640, audioCtx.currentTime, 0.04); up=!up; }, 450);
+
+    // Second tone, a fifth above, pulsing on/off in counter-rhythm to the main sweep — adds the
+    // layered "siren" texture and extra perceived loudness.
+    oscillator2 = audioCtx.createOscillator();
+    gainNode2 = audioCtx.createGain();
+    oscillator2.type = 'square';
+    gainNode2.gain.value = 0.0;
+    oscillator2.frequency.value = 1050;
+    oscillator2.connect(gainNode2); gainNode2.connect(limiterNode);
+    oscillator2.start();
+
+    let up = true;
+    sirenTimer = setInterval(()=>{
+      if(!oscillator || !oscillator2) return;
+      const t = audioCtx.currentTime;
+      oscillator.frequency.setTargetAtTime(up?1000:650, t, 0.03);
+      oscillator2.frequency.setTargetAtTime(up?1500:975, t, 0.03);
+      gainNode2.gain.setTargetAtTime(up?0.35:0.0, t, 0.02);
+      up = !up;
+    }, 260);
   }catch(e){}
 }
 function stopSiren(){
   if(sirenTimer){ clearInterval(sirenTimer); sirenTimer=null; }
   if(oscillator){ try{oscillator.stop();}catch(e){} try{oscillator.disconnect();}catch(e){} oscillator=null; }
+  if(oscillator2){ try{oscillator2.stop();}catch(e){} try{oscillator2.disconnect();}catch(e){} oscillator2=null; }
   if(gainNode){ try{gainNode.disconnect();}catch(e){} gainNode=null; }
+  if(gainNode2){ try{gainNode2.disconnect();}catch(e){} gainNode2=null; }
+  if(limiterNode){ try{limiterNode.disconnect();}catch(e){} limiterNode=null; }
 }
 
-function startRinging(topicId){
+function startRinging(topicId, mode){
+  state.mode = mode || 'alarm';
   state.activeTopicId = topicId;
   state.queue = buildQueue(topicId);
   state.queueStart = state.queue.length;
@@ -1015,15 +1126,25 @@ function startRinging(topicId){
   state.shake = false;
   state.wrongPulse = false;
   state.topicJustCompleted = null;
+  state.typedValue = '';
   state.view = state.queueStart===0 ? 'success' : 'ringing';
-  if(state.view==='ringing') startSiren(); else stopSiren();
+  if(state.view==='ringing' && state.mode==='alarm') startSiren(); else stopSiren();
+  render();
+}
+
+function exitPractice(){
+  stopSiren();
+  state.view = 'setup';
+  state.lastAnswer = null;
+  state.mode = 'alarm';
   render();
 }
 
 function handleAnswer(picked){
   if(state.lastAnswer) return;
   const current = state.queue[0];
-  const ok = picked === current.m;
+  const qtype = questionTypeFor(current);
+  const ok = qtype==='type' ? normalizeAnswer(picked)===normalizeAnswer(current.m) : picked === current.m;
   if(ok){
     current.box = Math.min(3, current.box+1);
     if(current.box===3) state.masteredThisSession.push(current.t);
@@ -1042,9 +1163,11 @@ function handleAnswer(picked){
     if(!state.lastAnswer.ok){
       const reinsertAt = Math.min(state.queue.length, 2 + Math.floor(Math.random()*2));
       finished._options = null;
+      finished._qtype = null;
       state.queue.splice(reinsertAt, 0, finished);
     }
     state.lastAnswer = null;
+    state.typedValue = '';
 
     if(state.queue.length === 0){
       stopSiren();
@@ -1059,7 +1182,11 @@ function handleAnswer(picked){
 }
 
 function checkAutoAlarm(){
-  if(state.view !== 'setup') return;
+  // Only skip the check while a bell is already ringing (alarm OR practice quiz in progress).
+  // Previously this bailed out unless the user happened to be sitting on the setup screen,
+  // which meant an alarm silently missed its window if you were in "Quản lý từ vựng"/"Đồng bộ"/
+  // editing an alarm at the trigger time. Now it checks regardless of which screen you're on.
+  if(state.view === 'ringing') return;
   const now = new Date();
   const todayStr = now.toDateString();
   const nowMinutes = now.getHours()*60 + now.getMinutes();
@@ -1076,19 +1203,24 @@ function checkAutoAlarm(){
         const topic = topicById(a.topicId);
         try{ new Notification('Vocab Alarm', {body:`Đến giờ ôn "${topic?topic.name:''}" — mở app để tắt chuông!`}); }catch(e){}
       }
-      startRinging(a.topicId);
+      startRinging(a.topicId, 'alarm');
       break;
     }
   }
 }
-setInterval(checkAutoAlarm, 15000);
+// Poll every 10s (was 15s) for tighter timing, and check immediately on load/foreground/tab focus —
+// don't wait for the first interval tick to fire.
+setInterval(checkAutoAlarm, 10000);
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) checkAutoAlarm(); });
+window.addEventListener('focus', checkAutoAlarm);
+window.addEventListener('pageshow', checkAutoAlarm);
 
 if('serviceWorker' in navigator){
   window.addEventListener('load', ()=>{ navigator.serviceWorker.register('./sw.js').catch(()=>{}); });
 }
 
 render();
+checkAutoAlarm();
 </script>
 </body>
 </html>

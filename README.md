@@ -1,5 +1,17 @@
 # Vocab Alarm — hướng dẫn sử dụng đầy đủ
 
+## Có gì mới trong bản này
+
+- **Sửa lỗi chuông không kêu đúng giờ**: trước đây app chỉ tự kiểm tra giờ khi bạn đang đứng ở màn hình chính — nếu đúng lúc đó bạn đang ở màn "Quản lý từ vựng" hoặc "Đồng bộ", chuông sẽ bị lỡ. Giờ app kiểm tra giờ dù bạn đang ở màn nào (trừ lúc chuông đang reo), kiểm tra ngay khi mở lại app/quay lại tab, và quét mỗi 10 giây thay vì 15 giây.
+- **Sửa lỗi thư viện đọc PDF/Excel không tải được**: các file thư viện giờ đã đúng vị trí trong thư mục `vendor/` khớp với đường dẫn app đang gọi tới.
+- **Chuông to và gắt hơn**: đổi từ 1 tông sine nhẹ sang 2 tông sawtooth/square xen kẽ kiểu "tít... TÍT" của đồng hồ báo thức thật, âm lượng tăng đáng kể (có giới hạn để không bị vỡ tiếng).
+- **Trộn hình thức câu hỏi theo độ khó**: từ ở box 0-1 vẫn hỏi trắc nghiệm 4 đáp án; từ ở box 2 (sắp thuộc, chỉ còn 1 lần đúng nữa là hoàn thành) chuyển sang **gõ tay** nghĩa của từ — không còn đáp án để đoán, buộc phải nhớ thật.
+- **Tách 2 chế độ luyện tập**: 
+  - **Báo thức** (như cũ): tự kêu đúng giờ đã đặt, có còi, phải trả lời đúng hết mới tắt được.
+  - **Luyện tập tự do** (mới): bấm nút "▶ Luyện tập" trên bất kỳ chủ đề nào ở màn hình chính, làm bài y hệt (cùng cơ chế box, cùng trộn trắc nghiệm/gõ tay) nhưng không có còi, không khoá màn hình — thoát bất cứ lúc nào bằng nút ✕.
+
+Nhớ làm theo mục "Cập nhật app đã cài" bên dưới để đưa bản này lên GitHub và tải lại trên điện thoại.
+
 ## Cập nhật app đã cài (nếu bạn đã upload bản trước lên GitHub)
 
 1. Vào lại repo trên GitHub → bấm dấu "+" cạnh nút "<> Code" → "Upload files".
@@ -101,9 +113,18 @@ Cách khắc phục thực tế cho nhu cầu cá nhân, kết hợp 2 lớp:
 
 Cách này không hoàn hảo 100% như app native, nhưng đủ dùng chắc chắn cho mục đích cá nhân.
 
+Lưu ý về bản cập nhật chuông to hơn: âm lượng thực tế phát ra vẫn bị giới hạn bởi **nút chỉnh âm lượng vật lý của máy** và chế độ rung/im lặng — app chỉ có thể tăng âm lượng tối đa trong giới hạn mà hệ điều hành cho phép trình duyệt, không thể vượt qua nút gạt im lặng của iPhone.
+
+Về việc app tự kiểm tra giờ ở mọi màn hình: điều này giảm khả năng bị lỡ chuông khi bạn đang thao tác trong app (sửa từ vựng, vào màn đồng bộ...), nhưng **không** loại bỏ giới hạn nền tảng đã nêu ở trên — nếu bạn rời hẳn sang app khác hoặc tắt màn hình, iOS vẫn tạm dừng code của app như cũ.
+
 ## 5. Cơ chế ghi nhớ (để bạn hiểu vì sao từ biến mất)
 
 Mỗi từ có "box" từ 0 đến 3:
 - Trả lời đúng: box tăng 1. Đạt box 3 → từ được đánh dấu "đã thuộc", không xuất hiện lại trong các lần chuông reo sau.
 - Trả lời sai: box giảm 1 (tối thiểu 0), từ đó sẽ được hỏi lại sau vài câu trong cùng lượt chuông reo đó — chuông không tắt được cho đến khi bạn trả lời đúng.
 - Khi tất cả từ trong một chủ đề đạt box 3, app tự chuyển sang chủ đề tiếp theo cho lượt chuông reo sau.
+
+Hình thức câu hỏi cũng đổi theo box để tăng dần độ khó:
+- Box 0-1: trắc nghiệm 4 đáp án (dễ, dùng để làm quen từ mới).
+- Box 2: phải **gõ tay** nghĩa của từ (không có đáp án gợi ý) — đây là lần kiểm tra cuối trước khi từ được đánh dấu "đã thuộc", nên buộc phải nhớ chắc chứ không đoán mò. Gõ đúng (không phân biệt hoa/thường, thừa khoảng trắng đầu-cuối) mới tính là đúng.
+- Nếu trả lời sai ở box 2, từ tụt về box 1 và lần hỏi lại kế tiếp sẽ quay về trắc nghiệm.
