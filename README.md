@@ -9,6 +9,8 @@
 - **Tách 2 chế độ luyện tập**: 
   - **Báo thức** (như cũ): tự kêu đúng giờ đã đặt, có còi, phải trả lời đúng hết mới tắt được.
   - **Luyện tập tự do** (mới): bấm nút "▶ Luyện tập" trên bất kỳ chủ đề nào ở màn hình chính, làm bài y hệt (cùng cơ chế box, cùng trộn trắc nghiệm/gõ tay) nhưng không có còi, không khoá màn hình — thoát bất cứ lúc nào bằng nút ✕.
+- **Tự động ôn lại từ đã thuộc sau 1 tuần**: trước đây từ đạt box 3 bị loại vĩnh viễn khỏi hàng đợi, dễ bị quên theo thời gian vì không bao giờ được hỏi lại. Giờ nếu 1 từ đã thuộc quá 7 ngày mà chưa được ôn, nó tự lùi về box 2 và quay lại hàng đợi ở lượt chuông/luyện tập tiếp theo.
+- **Sửa lỗi trắc nghiệm bị trùng đáp án**: trước đây nếu 2 từ khác nhau trong cùng chủ đề có nghĩa trùng hoặc gần trùng nhau, 4 đáp án trắc nghiệm có thể bị lặp (kể cả lặp với đáp án đúng). Giờ đáp án nhiễu được lọc trùng theo nghĩa (không phân biệt hoa/thường, khoảng trắng thừa) trước khi chọn ngẫu nhiên.
 
 Nhớ làm theo mục "Cập nhật app đã cài" bên dưới để đưa bản này lên GitHub và tải lại trên điện thoại.
 
@@ -120,11 +122,12 @@ Về việc app tự kiểm tra giờ ở mọi màn hình: điều này giảm 
 ## 5. Cơ chế ghi nhớ (để bạn hiểu vì sao từ biến mất)
 
 Mỗi từ có "box" từ 0 đến 3:
-- Trả lời đúng: box tăng 1. Đạt box 3 → từ được đánh dấu "đã thuộc", không xuất hiện lại trong các lần chuông reo sau.
+- Trả lời đúng: box tăng 1. Đạt box 3 → từ được đánh dấu "đã thuộc", tạm thời không xuất hiện lại trong các lần chuông reo sau.
 - Trả lời sai: box giảm 1 (tối thiểu 0), từ đó sẽ được hỏi lại sau vài câu trong cùng lượt chuông reo đó — chuông không tắt được cho đến khi bạn trả lời đúng.
 - Khi tất cả từ trong một chủ đề đạt box 3, app tự chuyển sang chủ đề tiếp theo cho lượt chuông reo sau.
+- **Ôn lại sau 1 tuần**: một từ ở box 3 nếu quá 7 ngày kể từ lúc đạt "đã thuộc" mà chưa được hỏi lại, sẽ tự động lùi về box 2 và xuất hiện lại trong hàng đợi ở lượt chuông/luyện tập gần nhất — để không bị quên hẳn theo thời gian.
 
 Hình thức câu hỏi cũng đổi theo box để tăng dần độ khó:
-- Box 0-1: trắc nghiệm 4 đáp án (dễ, dùng để làm quen từ mới).
+- Box 0-1: trắc nghiệm 4 đáp án (dễ, dùng để làm quen từ mới). Đáp án nhiễu được lọc để không trùng nghĩa với nhau hay với đáp án đúng.
 - Box 2: phải **gõ tay** nghĩa của từ (không có đáp án gợi ý) — đây là lần kiểm tra cuối trước khi từ được đánh dấu "đã thuộc", nên buộc phải nhớ chắc chứ không đoán mò. Gõ đúng (không phân biệt hoa/thường, thừa khoảng trắng đầu-cuối) mới tính là đúng.
 - Nếu trả lời sai ở box 2, từ tụt về box 1 và lần hỏi lại kế tiếp sẽ quay về trắc nghiệm.

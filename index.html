@@ -179,6 +179,13 @@ function loadState(){
 
   if(!Array.isArray(d.topics)) d.topics = defaultTopics();
   d.topics.forEach((t,i)=>{ if(t.id===undefined) t.id = i+1; });
+  d.topics.forEach(t=>{
+    t.words.forEach(w=>{
+      // Từ đã "đã thuộc" (box 3) từ bản cũ chưa có mốc thời gian -> gán mốc là bây giờ,
+      // để không bị đẩy vào ôn lại ngay lập tức khi mở app sau khi cập nhật.
+      if(w.box>=3 && !w.masteredAt) w.masteredAt = Date.now();
+    });
+  });
   if(!d.nextTopicId) d.nextTopicId = Math.max(0,...d.topics.map(t=>t.id)) + 1;
 
   if(!Array.isArray(d.alarms)){
@@ -238,13 +245,41 @@ function persistRaw(){ localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
 function topicById(id){ return data.topics.find(t=>t.id===id); }
 function pct(words){ if(words.length===0) return 0; return Math.round(words.filter(w=>w.box>=3).length/words.length*100); }
 function shuffle(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+const REVIEW_AFTER_MS = 7 * 24 * 60 * 60 * 1000; // 1 tuần — sau chừng này, từ "đã thuộc" tự quay lại hàng đợi để ôn
+
 function buildQueue(topicId){
   const topic=topicById(topicId); if(!topic) return [];
+  const now = Date.now();
+  let changed = false;
+  topic.words.forEach(w=>{
+    // Từ đã đạt box 3 nhưng đã hơn 1 tuần chưa được ôn lại -> lùi về box 2 để nó
+    // xuất hiện lại trong hàng đợi (chống quên theo thời gian, kiểu spaced repetition).
+    if(w.box>=3 && w.masteredAt && (now - w.masteredAt) >= REVIEW_AFTER_MS){
+      w.box = 2;
+      w.masteredAt = null;
+      changed = true;
+    }
+  });
+  if(changed) persist();
   const eligible = topic.words.filter(w=>w.box<3);
   eligible.forEach(w=>{ w._qtype=null; w._options=null; }); // decide fresh based on current box
   return shuffle(eligible);
 }
-function distractors(topicId, correctWord){ const topic=topicById(topicId); const pool = topic.words.filter(w=>w.t!==correctWord.t).map(w=>w.m); return shuffle(pool).slice(0,3); }
+function distractors(topicId, correctWord){
+  const topic=topicById(topicId);
+  // Loại trùng nghĩa (kể cả khi 2 từ khác nhau nhưng cùng 1 nghĩa) để 4 đáp án không bị lặp
+  // hoặc lỡ có 2 đáp án "đúng" cùng lúc — so sánh sau khi chuẩn hoá (trim + không phân biệt hoa/thường).
+  const seen = new Set([normalizeAnswer(correctWord.m)]);
+  const pool = [];
+  topic.words.forEach(w=>{
+    if(w.t===correctWord.t) return;
+    const norm = normalizeAnswer(w.m);
+    if(seen.has(norm)) return;
+    seen.add(norm);
+    pool.push(w.m);
+  });
+  return shuffle(pool).slice(0,3);
+}
 function fmtTime(h,m){ return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0'); }
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function escapeAttr(s){ return escapeHtml(s); }
@@ -1147,7 +1182,7 @@ function handleAnswer(picked){
   const ok = qtype==='type' ? normalizeAnswer(picked)===normalizeAnswer(current.m) : picked === current.m;
   if(ok){
     current.box = Math.min(3, current.box+1);
-    if(current.box===3) state.masteredThisSession.push(current.t);
+    if(current.box===3){ state.masteredThisSession.push(current.t); current.masteredAt = Date.now(); }
     state.lastAnswer = {ok:true, picked, newBox: current.box};
   } else {
     current.box = Math.max(0, current.box-1);
