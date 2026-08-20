@@ -13,6 +13,7 @@
 - **Sửa lỗi trắc nghiệm bị trùng đáp án**: trước đây nếu 2 từ khác nhau trong cùng chủ đề có nghĩa trùng hoặc gần trùng nhau, 4 đáp án trắc nghiệm có thể bị lặp (kể cả lặp với đáp án đúng). Giờ đáp án nhiễu được lọc trùng theo nghĩa (không phân biệt hoa/thường, khoảng trắng thừa) trước khi chọn ngẫu nhiên.
 - **Tiến độ học thuộc (box/%) không còn đồng bộ giữa các máy**: trước đây mỗi lần trả lời câu hỏi, box và % học thuộc bị đẩy lên kho và ghi đè qua lại giữa các máy, nên các máy luôn hiện cùng 1 tiến độ. Giờ đồng bộ chỉ áp dụng cho **nội dung từ vựng** (tên chủ đề, từ, cách đọc, nghĩa) — mỗi máy tự giữ box/% học thuộc riêng của mình. Xem chi tiết ở mục 3 bên dưới.
 - **Thêm chiều hỏi Việt → Anh (luyện nói/phản xạ)**: trước đây app chỉ hỏi 1 chiều — hiện từ tiếng Anh, hỏi nghĩa tiếng Việt. Giờ có thêm chiều ngược lại: app hiện **nghĩa tiếng Việt**, bạn phải **gõ lại đúng cụm tiếng Anh** như đã nhập trong template — phù hợp để luyện phản xạ nói các cụm tiếng Anh thông dụng thay vì chỉ nhận diện nghĩa. Chọn chiều ngay trên nút "▶ Anh → Việt" / "▶ Việt → Anh" ở mỗi chủ đề khi luyện tập tự do, hoặc đặt cố định cho từng khung giờ báo thức ở màn "Sửa khung giờ" (mục "Chiều hỏi").
+- **Giới hạn tối đa 20 từ mỗi lượt**: trước đây nếu 1 chủ đề có vài trăm từ, chuông reo sẽ bắt trả lời đúng hết toàn bộ số từ chưa thuộc mới tắt được — rất mất thời gian. Giờ mỗi lượt chuông hoặc luyện tập chỉ chọn ngẫu nhiên tối đa 20 từ trong số từ chưa thuộc; trả lời hết 20 từ đó là xong, không cần đụng tới cả chủ đề trong 1 lần. Các lượt sau sẽ ngẫu nhiên chọn 20 từ khác, nên qua nhiều lượt vẫn xoay vòng ôn hết cả chủ đề.
 
 Nhớ làm theo mục "Cập nhật app đã cài" bên dưới để đưa bản này lên GitHub và tải lại trên điện thoại.
 
@@ -78,7 +79,7 @@ Lưu ý: PDF dạng ảnh scan (không chọn/copy được chữ) sẽ không �
 - Có thể tạo bao nhiêu khung giờ tuỳ ý — sáng, trưa, tối... mỗi khung giờ gắn với một chủ đề từ vựng khác nhau nếu muốn.
 - Bấm **"Bật thông báo nhắc giờ báo thức"** một lần để cho phép app gửi thông báo — Safari sẽ hỏi xin quyền, bấm Allow.
 
-App tự kiểm tra giờ mỗi 10 giây khi đang mở, dù bạn đang ở màn hình nào — đến đúng giờ của bất kỳ khung giờ nào đang bật, chuông sẽ tự kêu (có âm thanh còi thật) và hiện câu hỏi từ vựng của chủ đề gắn với khung giờ đó theo đúng chiều hỏi đã chọn, không tắt được cho đến khi trả lời đúng hết.
+App tự kiểm tra giờ mỗi 10 giây khi đang mở, dù bạn đang ở màn hình nào — đến đúng giờ của bất kỳ khung giờ nào đang bật, chuông sẽ tự kêu (có âm thanh còi thật) và hiện câu hỏi từ vựng của chủ đề gắn với khung giờ đó theo đúng chiều hỏi đã chọn. Mỗi lượt chỉ hỏi tối đa 20 từ (ngẫu nhiên trong số từ chưa thuộc, dù chủ đề có nhiều hơn) — chuông không tắt được cho đến khi trả lời đúng hết 20 từ đó.
 
 ## 3. Đồng bộ dữ liệu giữa nhiều thiết bị
 

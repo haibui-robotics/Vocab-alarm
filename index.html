@@ -259,6 +259,7 @@ function topicById(id){ return data.topics.find(t=>t.id===id); }
 function pct(words){ if(words.length===0) return 0; return Math.round(words.filter(w=>w.box>=3).length/words.length*100); }
 function shuffle(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 const REVIEW_AFTER_MS = 7 * 24 * 60 * 60 * 1000; // 1 tuần — sau chừng này, từ "đã thuộc" tự quay lại hàng đợi để ôn
+const MAX_QUEUE_SIZE = 20; // tối đa số từ hỏi trong 1 lượt chuông/luyện tập, dù chủ đề có nhiều từ hơn
 
 function buildQueue(topicId){
   const topic=topicById(topicId); if(!topic) return [];
@@ -275,8 +276,11 @@ function buildQueue(topicId){
   });
   if(changed) persistLocal();
   const eligible = topic.words.filter(w=>w.box<3);
-  eligible.forEach(w=>{ w._qtype=null; w._options=null; }); // decide fresh based on current box
-  return shuffle(eligible);
+  // Chủ đề có hàng trăm từ vẫn chỉ hỏi tối đa MAX_QUEUE_SIZE từ mỗi lượt — chọn ngẫu nhiên nên
+  // các lượt khác nhau sẽ dần xoay vòng qua hết các từ thay vì dồn hết vào 1 lần.
+  const picked = shuffle(eligible).slice(0, MAX_QUEUE_SIZE);
+  picked.forEach(w=>{ w._qtype=null; w._options=null; }); // decide fresh based on current box
+  return picked;
 }
 function distractors(topicId, correctWord){
   const topic=topicById(topicId);
@@ -379,7 +383,7 @@ function renderSetup(){
     <div class="section-label">Chủ đề</div>
     ${topics}
 
-    <div class="hint">Mỗi khung giờ tự kích hoạt khi app đang mở và trùng giờ, dù bạn đang ở màn hình nào. Chuông không tắt cho đến khi trả lời đúng hết từ trong hàng đợi. Bấm "▶ Anh → Việt" để học nghĩa, hoặc "▶ Việt → Anh" để luyện phản xạ nói — app hiện nghĩa tiếng Việt, bạn gõ lại đúng cụm tiếng Anh đã nhập. Cả 2 đều không cần chờ đến giờ và có thể thoát bất cứ lúc nào. Đặt chiều hỏi riêng cho từng khung giờ báo thức ở màn "Sửa khung giờ".</div>
+    <div class="hint">Mỗi khung giờ tự kích hoạt khi app đang mở và trùng giờ, dù bạn đang ở màn hình nào. Mỗi lượt chuông/luyện tập hỏi tối đa 20 từ (chọn ngẫu nhiên trong số từ chưa thuộc), dù chủ đề có nhiều từ hơn — trả lời hết 20 từ đó là tắt được chuông, không cần học hết cả chủ đề trong 1 lần. Bấm "▶ Anh → Việt" để học nghĩa, hoặc "▶ Việt → Anh" để luyện phản xạ nói — app hiện nghĩa tiếng Việt, bạn gõ lại đúng cụm tiếng Anh đã nhập. Cả 2 đều không cần chờ đến giờ và có thể thoát bất cứ lúc nào. Đặt chiều hỏi riêng cho từng khung giờ báo thức ở màn "Sửa khung giờ".</div>
   `;
 }
 
