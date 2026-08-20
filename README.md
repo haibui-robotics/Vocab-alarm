@@ -11,6 +11,7 @@
   - **Luyện tập tự do** (mới): bấm nút "▶ Luyện tập" trên bất kỳ chủ đề nào ở màn hình chính, làm bài y hệt (cùng cơ chế box, cùng trộn trắc nghiệm/gõ tay) nhưng không có còi, không khoá màn hình — thoát bất cứ lúc nào bằng nút ✕.
 - **Tự động ôn lại từ đã thuộc sau 1 tuần**: trước đây từ đạt box 3 bị loại vĩnh viễn khỏi hàng đợi, dễ bị quên theo thời gian vì không bao giờ được hỏi lại. Giờ nếu 1 từ đã thuộc quá 7 ngày mà chưa được ôn, nó tự lùi về box 2 và quay lại hàng đợi ở lượt chuông/luyện tập tiếp theo.
 - **Sửa lỗi trắc nghiệm bị trùng đáp án**: trước đây nếu 2 từ khác nhau trong cùng chủ đề có nghĩa trùng hoặc gần trùng nhau, 4 đáp án trắc nghiệm có thể bị lặp (kể cả lặp với đáp án đúng). Giờ đáp án nhiễu được lọc trùng theo nghĩa (không phân biệt hoa/thường, khoảng trắng thừa) trước khi chọn ngẫu nhiên.
+- **Tiến độ học thuộc (box/%) không còn đồng bộ giữa các máy**: trước đây mỗi lần trả lời câu hỏi, box và % học thuộc bị đẩy lên kho và ghi đè qua lại giữa các máy, nên các máy luôn hiện cùng 1 tiến độ. Giờ đồng bộ chỉ áp dụng cho **nội dung từ vựng** (tên chủ đề, từ, cách đọc, nghĩa) — mỗi máy tự giữ box/% học thuộc riêng của mình. Xem chi tiết ở mục 3 bên dưới.
 
 Nhớ làm theo mục "Cập nhật app đã cài" bên dưới để đưa bản này lên GitHub và tải lại trên điện thoại.
 
@@ -82,6 +83,10 @@ App tự kiểm tra giờ mỗi 20 giây khi đang mở — đến đúng giờ 
 
 App dùng chính tài khoản GitHub của bạn để lưu 1 kho dữ liệu riêng tư (gọi là Gist) làm nơi trung chuyển — không cần Firebase hay server nào khác.
 
+**Đồng bộ chỉ áp dụng cho nội dung từ vựng** (tên chủ đề, từ, cách đọc, nghĩa) — thêm/sửa/xoá từ hoặc chủ đề trên máy này sẽ xuất hiện trên các máy khác. **Box (0-3) và % học thuộc của từng từ là riêng của từng máy, không đồng bộ** — vì mỗi máy phản ánh việc bạn thực sự đã ôn tập bao nhiêu lần trên chính máy đó; tự đồng bộ tiến độ dễ gây nhầm lẫn (trả lời đúng trên điện thoại lại làm "thuộc" luôn trên máy tính bảng dù chưa từng làm bài ở đó). Báo thức (khung giờ) cũng luôn là riêng của từng máy, không đồng bộ, như trước.
+
+Khi 2 máy có cùng 1 từ (khớp theo id nội bộ của từ), sửa nghĩa/cách đọc trên máy A sẽ cập nhật sang máy B nhưng **giữ nguyên box đang có trên máy B**. Nếu máy khác thêm từ mới, từ đó xuất hiện trên máy này ở box 0 (vì máy này chưa từng học nó).
+
 Bấm icon đám mây **☁** ở góc trên bên phải màn hình chính (bên cạnh icon bút ✎) để vào màn hình "Đồng bộ thiết bị".
 
 **Trên máy đầu tiên (máy có dữ liệu gốc):**
@@ -93,13 +98,13 @@ Bấm icon đám mây **☁** ở góc trên bên phải màn hình chính (bên
 
 **Trên các máy tiếp theo:**
 1. Làm bước 1-3 ở trên để lấy Token (có thể dùng chung 1 token cho nhiều máy, hoặc tạo token riêng — đều được).
-2. Dán Token + dán Gist ID đã copy từ máy đầu tiên → bấm **"Kết nối vào kho có sẵn"**. Dữ liệu từ máy đầu sẽ được tải về, ghi đè dữ liệu hiện có trên máy này.
+2. Dán Token + dán Gist ID đã copy từ máy đầu tiên → bấm **"Kết nối vào kho có sẵn"**. Nội dung từ vựng từ máy đầu sẽ được tải về và gộp vào máy này; box/% học thuộc đang có sẵn trên máy này (nếu có) được giữ nguyên, không bị ghi đè.
 
 Sau khi kết nối, app tự động:
-- Đẩy dữ liệu lên kho mỗi khi bạn thêm/sửa từ vựng hoặc đổi báo thức.
-- Kiểm tra kho mỗi 30 giây trong lúc app đang mở, tự tải về nếu máy khác vừa cập nhật gì mới hơn.
+- Đẩy nội dung từ vựng lên kho mỗi khi bạn thêm/sửa/xoá từ hoặc chủ đề (không đẩy box/% học thuộc, không đẩy báo thức).
+- Kiểm tra kho mỗi 30 giây trong lúc app đang mở, tự gộp về nếu máy khác vừa cập nhật nội dung mới hơn.
 
-Cơ chế đồng bộ theo kiểu "ai cập nhật sau cùng thắng" (last write wins) — nếu bạn sửa từ vựng gần như cùng lúc trên 2 máy, bản cập nhật sau sẽ ghi đè bản trước, không tự động gộp.
+Vì chỉ nội dung (tên chủ đề/từ/nghĩa) mới đồng bộ và được gộp theo từng từ, việc sửa từ vựng gần như cùng lúc trên 2 máy hiếm khi mất dữ liệu của nhau — trừ trường hợp cùng 1 từ bị sửa khác nhau trên 2 máy cùng lúc thì bản cập nhật sau sẽ thắng cho riêng từ đó.
 
 Token này chỉ có quyền với Gist, không đụng được vào các repo/code khác của bạn — an toàn để lưu trong app trên máy cá nhân.
 

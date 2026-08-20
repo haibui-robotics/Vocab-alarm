@@ -146,17 +146,17 @@ const STORE_KEY = "tu-day-state-v1";
 function defaultTopics(){
   return [
     { id:1, name: "Giao tiếp công sở", words: [
-      {t:"deadline", m:"hạn chót", box:1},
-      {t:"feedback", m:"phản hồi", box:0},
-      {t:"negotiate", m:"đàm phán", box:0},
-      {t:"collaborate", m:"hợp tác", box:2},
-      {t:"prioritize", m:"ưu tiên", box:1},
-      {t:"milestone", m:"cột mốc", box:0},
+      {id:genId(), t:"deadline", m:"hạn chót", box:1},
+      {id:genId(), t:"feedback", m:"phản hồi", box:0},
+      {id:genId(), t:"negotiate", m:"đàm phán", box:0},
+      {id:genId(), t:"collaborate", m:"hợp tác", box:2},
+      {id:genId(), t:"prioritize", m:"ưu tiên", box:1},
+      {id:genId(), t:"milestone", m:"cột mốc", box:0},
     ]},
     { id:2, name: "IELTS học thuật", words: [
-      {t:"phenomenon", m:"hiện tượng", box:0},
-      {t:"correlate", m:"có tương quan", box:0},
-      {t:"substantial", m:"đáng kể", box:1},
+      {id:genId(), t:"phenomenon", m:"hiện tượng", box:0},
+      {id:genId(), t:"correlate", m:"có tương quan", box:0},
+      {id:genId(), t:"substantial", m:"đáng kể", box:1},
     ]},
   ];
 }
@@ -181,6 +181,7 @@ function loadState(){
   d.topics.forEach((t,i)=>{ if(t.id===undefined) t.id = i+1; });
   d.topics.forEach(t=>{
     t.words.forEach(w=>{
+      if(!w.id) w.id = genId();
       // Từ đã "đã thuộc" (box 3) từ bản cũ chưa có mốc thời gian -> gán mốc là bây giờ,
       // để không bị đẩy vào ôn lại ngay lập tức khi mở app sau khi cập nhật.
       if(w.box>=3 && !w.masteredAt) w.masteredAt = Date.now();
@@ -236,10 +237,20 @@ function scheduleAutoPush(){
   pushTimer = setTimeout(()=> pushToGist(), 2000);
 }
 
+function genId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+
+// persist(): use for CONTENT changes (topics/words: add/edit/delete/import/rename) — saves locally
+// AND schedules a push to the sync gist, since content is meant to sync across devices.
 function persist(){
   data.updatedAt = Date.now();
   localStorage.setItem(STORE_KEY, JSON.stringify(data));
   scheduleAutoPush();
+}
+// persistLocal(): use for PROGRESS changes (box level / mastery / alarms) — saves locally only,
+// never pushed to the gist and never pulled from it. Mỗi máy tự giữ tiến độ học thuộc riêng,
+// chỉ có nội dung từ vựng (từ/cách đọc/nghĩa/chủ đề) mới được đồng bộ giữa các máy.
+function persistLocal(){
+  localStorage.setItem(STORE_KEY, JSON.stringify(data));
 }
 function persistRaw(){ localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
 function topicById(id){ return data.topics.find(t=>t.id===id); }
@@ -260,7 +271,7 @@ function buildQueue(topicId){
       changed = true;
     }
   });
-  if(changed) persist();
+  if(changed) persistLocal();
   const eligible = topic.words.filter(w=>w.box<3);
   eligible.forEach(w=>{ w._qtype=null; w._options=null; }); // decide fresh based on current box
   return shuffle(eligible);
@@ -501,6 +512,55 @@ function renderSync(){
   `;
 }
 
+// Chỉ đóng gói NỘI DUNG từ vựng (tên chủ đề, từ, cách đọc, nghĩa) để đẩy lên kho —
+// KHÔNG bao gồm box/masteredAt, vì tiến độ học thuộc là của riêng từng máy, không đồng bộ.
+function contentSnapshot(){
+  return {
+    topics: data.topics.map(t=>({
+      id: t.id,
+      name: t.name,
+      words: t.words.map(w=>({ id:w.id, t:w.t, r:w.r||'', m:w.m }))
+    })),
+    nextTopicId: data.nextTopicId,
+    updatedAt: data.updatedAt,
+  };
+}
+
+// Gộp nội dung từ kho về máy này: cập nhật tên chủ đề/từ/nghĩa theo kho, nhưng LUÔN giữ nguyên
+// box và masteredAt đang có trên chính máy này (khớp theo id ổn định của từng từ). Từ mới xuất
+// hiện lần đầu (do máy khác thêm) bắt đầu từ box 0 trên máy này — vì máy này chưa từng học nó.
+// Chủ đề/từ chỉ có ở máy này (mới thêm, chưa kịp đẩy lên) vẫn được giữ lại nguyên vẹn.
+function mergeRemoteContent(remote){
+  if(!remote || !Array.isArray(remote.topics)) return;
+  const localTopicById = {};
+  data.topics.forEach(t=>{ localTopicById[t.id] = t; });
+
+  const mergedTopics = remote.topics.map(rt=>{
+    const lt = localTopicById[rt.id];
+    const localWordById = {};
+    if(lt) lt.words.forEach(w=>{ if(w.id) localWordById[w.id] = w; });
+    const words = (rt.words||[]).map(rw=>{
+      const lw = rw.id ? localWordById[rw.id] : null;
+      return {
+        id: rw.id || genId(),
+        t: rw.t, r: rw.r||'', m: rw.m,
+        box: lw ? lw.box : 0,
+        masteredAt: lw ? (lw.masteredAt||null) : null,
+      };
+    });
+    return { id: rt.id, name: rt.name, words };
+  });
+
+  // Giữ lại chủ đề chỉ tồn tại cục bộ (chưa xuất hiện bên kho, ví dụ vừa thêm lúc offline)
+  const remoteIds = new Set(remote.topics.map(t=>t.id));
+  data.topics.forEach(lt=>{ if(!remoteIds.has(lt.id)) mergedTopics.push(lt); });
+
+  data.topics = mergedTopics;
+  data.nextTopicId = Math.max(data.nextTopicId||1, remote.nextTopicId||1);
+  data.updatedAt = Math.max(data.updatedAt||0, remote.updatedAt||0);
+  persistRaw();
+}
+
 async function createGist(){
   const tokenInp = document.getElementById('sync-token');
   if(tokenInp) sync.token = tokenInp.value.trim();
@@ -514,7 +574,7 @@ async function createGist(){
       body: JSON.stringify({
         description: 'Vocab Alarm sync data - đừng xoá gist này',
         public: false,
-        files: { 'vocab-alarm-data.json': { content: JSON.stringify({topics: data.topics, nextTopicId: data.nextTopicId, updatedAt: data.updatedAt}) } }
+        files: { 'vocab-alarm-data.json': { content: JSON.stringify(contentSnapshot()) } }
       })
     });
     const json = await res.json();
@@ -542,13 +602,10 @@ async function connectExisting(){
   render();
   const remote = await pullFromGist();
   if(remote){
-    data.topics = remote.topics;
-    data.nextTopicId = remote.nextTopicId;
-    data.updatedAt = remote.updatedAt;
-    persistRaw();
+    mergeRemoteContent(remote);
     sync.enabled = true;
     saveSyncConfig();
-    state.syncStatus = 'Kết nối thành công — đã tải bộ từ vựng về máy này (báo thức riêng của máy này được giữ nguyên).';
+    state.syncStatus = 'Kết nối thành công — đã tải bộ từ vựng về máy này (tiến độ học thuộc và báo thức riêng của máy này được giữ nguyên).';
   } else {
     state.syncStatus = 'Không kết nối được — kiểm tra lại Token và Gist ID.';
   }
@@ -575,7 +632,7 @@ async function pushToGist(){
     await fetch('https://api.github.com/gists/'+sync.gistId, {
       method:'PATCH',
       headers:{ 'Authorization':'token '+sync.token, 'Content-Type':'application/json' },
-      body: JSON.stringify({ files: { 'vocab-alarm-data.json': { content: JSON.stringify({topics: data.topics, nextTopicId: data.nextTopicId, updatedAt: data.updatedAt}) } } })
+      body: JSON.stringify({ files: { 'vocab-alarm-data.json': { content: JSON.stringify(contentSnapshot()) } } })
     });
     state.syncStatus = 'Đã đồng bộ lúc ' + new Date().toLocaleTimeString('vi-VN');
   }catch(e){
@@ -588,15 +645,12 @@ async function syncNow(){
   state.syncStatus = 'Đang đồng bộ…';
   render();
   const remote = await pullFromGist();
-  if(remote && (remote.updatedAt||0) > (data.updatedAt||0)){
-    data.topics = remote.topics;
-    data.nextTopicId = remote.nextTopicId;
-    data.updatedAt = remote.updatedAt;
-    persistRaw();
-    state.syncStatus = 'Đã lấy bộ từ vựng mới nhất từ máy khác.';
-  } else {
+  if(remote){
+    mergeRemoteContent(remote);
     await pushToGist();
-    state.syncStatus = 'Đã đẩy dữ liệu máy này lên kho.';
+    state.syncStatus = 'Đã đồng bộ xong — nội dung từ vựng khớp với các máy khác, tiến độ học thuộc của máy này được giữ nguyên.';
+  } else {
+    state.syncStatus = 'Không tải được từ kho — kiểm tra mạng.';
   }
   render();
 }
@@ -607,13 +661,8 @@ async function autoSyncCheck(){
   const remote = await pullFromGist();
   if(!remote) return;
   if((remote.updatedAt||0) > (data.updatedAt||0)){
-    data.topics = remote.topics;
-    data.nextTopicId = remote.nextTopicId;
-    data.updatedAt = remote.updatedAt;
-    persistRaw();
+    mergeRemoteContent(remote);
     render();
-  } else if((data.updatedAt||0) > (remote.updatedAt||0)){
-    pushToGist();
   }
 }
 setInterval(autoSyncCheck, 30000);
@@ -790,7 +839,7 @@ async function handleSheetFile(file){
       const m = String(row[3]||'').trim();
       if(!t || !m) continue;
       if(!grouped[topicName]) grouped[topicName] = [];
-      grouped[topicName].push({t, r, m, box:0});
+      grouped[topicName].push({id:genId(), t, r, m, box:0});
     }
 
     const topicNames = Object.keys(grouped);
@@ -887,7 +936,7 @@ function bindEvents(){
     el.onchange = ()=>{
       const id = parseInt(el.dataset.toggleAlarm,10);
       const a = data.alarms.find(x=>x.id===id);
-      if(a){ a.enabled = el.checked; persist(); }
+      if(a){ a.enabled = el.checked; persistLocal(); }
     };
   });
 
@@ -914,7 +963,7 @@ function bindEvents(){
     el.onclick = ()=>{
       const id = parseInt(el.dataset.delAlarm,10);
       data.alarms = data.alarms.filter(a=>a.id!==id);
-      persist(); render();
+      persistLocal(); render();
     };
   });
 
@@ -933,13 +982,13 @@ function bindEvents(){
       const a = data.alarms.find(x=>x.id===state.editingAlarmId);
       if(a){ a.hour=h; a.min=m; a.topicId=topicId; }
     }
-    persist(); state.view='setup'; render();
+    persistLocal(); state.view='setup'; render();
   };
 
   const deleteAlarmBtn = document.getElementById('delete-alarm-btn');
   if(deleteAlarmBtn) deleteAlarmBtn.onclick = ()=>{
     data.alarms = data.alarms.filter(a=>a.id!==state.editingAlarmId);
-    persist(); state.view='setup'; render();
+    persistLocal(); state.view='setup'; render();
   };
 
   document.querySelectorAll('[data-opt]').forEach(el=>{
@@ -999,7 +1048,7 @@ function bindEvents(){
       const meanInp = document.getElementById('new-meaning-'+ti);
       const t = termInp.value.trim(), r = readInp.value.trim(), m = meanInp.value.trim();
       if(!t || !m) return;
-      data.topics[ti].words.push({t, r, m, box:0});
+      data.topics[ti].words.push({id:genId(), t, r, m, box:0});
       persist(); render();
     };
   });
@@ -1073,7 +1122,7 @@ function bindEvents(){
         const parts = line.split('-');
         if(parts.length>=2){
           const t = parts[0].trim(); const m = parts.slice(1).join('-').trim();
-          if(t && m) data.topics[ti].words.push({t,m,box:0});
+          if(t && m) data.topics[ti].words.push({id:genId(), t,m,box:0});
         }
       });
       state.importOpenFor = null;
@@ -1190,7 +1239,7 @@ function handleAnswer(picked){
     state.lastAnswer = {ok:false, picked};
     state.shake = true; state.wrongPulse = true;
   }
-  persist(); render();
+  persistLocal(); render();
 
   setTimeout(()=>{
     state.shake=false; state.wrongPulse=false;
@@ -1233,7 +1282,7 @@ function checkAutoAlarm(){
     // (covers the app being backgrounded/suspended by iOS right at the exact minute)
     if(nowMinutes >= alarmMinutes && nowMinutes <= alarmMinutes + 20){
       a.lastTriggeredDate = todayStr;
-      persist();
+      persistLocal();
       if('Notification' in window && Notification.permission==='granted'){
         const topic = topicById(a.topicId);
         try{ new Notification('Vocab Alarm', {body:`Đến giờ ôn "${topic?topic.name:''}" — mở app để tắt chuông!`}); }catch(e){}
