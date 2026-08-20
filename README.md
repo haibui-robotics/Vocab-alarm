@@ -12,6 +12,7 @@
 - **Tự động ôn lại từ đã thuộc sau 1 tuần**: trước đây từ đạt box 3 bị loại vĩnh viễn khỏi hàng đợi, dễ bị quên theo thời gian vì không bao giờ được hỏi lại. Giờ nếu 1 từ đã thuộc quá 7 ngày mà chưa được ôn, nó tự lùi về box 2 và quay lại hàng đợi ở lượt chuông/luyện tập tiếp theo.
 - **Sửa lỗi trắc nghiệm bị trùng đáp án**: trước đây nếu 2 từ khác nhau trong cùng chủ đề có nghĩa trùng hoặc gần trùng nhau, 4 đáp án trắc nghiệm có thể bị lặp (kể cả lặp với đáp án đúng). Giờ đáp án nhiễu được lọc trùng theo nghĩa (không phân biệt hoa/thường, khoảng trắng thừa) trước khi chọn ngẫu nhiên.
 - **Tiến độ học thuộc (box/%) không còn đồng bộ giữa các máy**: trước đây mỗi lần trả lời câu hỏi, box và % học thuộc bị đẩy lên kho và ghi đè qua lại giữa các máy, nên các máy luôn hiện cùng 1 tiến độ. Giờ đồng bộ chỉ áp dụng cho **nội dung từ vựng** (tên chủ đề, từ, cách đọc, nghĩa) — mỗi máy tự giữ box/% học thuộc riêng của mình. Xem chi tiết ở mục 3 bên dưới.
+- **Thêm chiều hỏi Việt → Anh (luyện nói/phản xạ)**: trước đây app chỉ hỏi 1 chiều — hiện từ tiếng Anh, hỏi nghĩa tiếng Việt. Giờ có thêm chiều ngược lại: app hiện **nghĩa tiếng Việt**, bạn phải **gõ lại đúng cụm tiếng Anh** như đã nhập trong template — phù hợp để luyện phản xạ nói các cụm tiếng Anh thông dụng thay vì chỉ nhận diện nghĩa. Chọn chiều ngay trên nút "▶ Anh → Việt" / "▶ Việt → Anh" ở mỗi chủ đề khi luyện tập tự do, hoặc đặt cố định cho từng khung giờ báo thức ở màn "Sửa khung giờ" (mục "Chiều hỏi").
 
 Nhớ làm theo mục "Cập nhật app đã cài" bên dưới để đưa bản này lên GitHub và tải lại trên điện thoại.
 
@@ -71,13 +72,13 @@ Lưu ý: PDF dạng ảnh scan (không chọn/copy được chữ) sẽ không �
 ## 2. Thiết lập nhiều khung giờ báo thức
 
 Ở màn hình chính, mục "Các khung giờ báo thức":
-- Bấm **"+ Thêm khung giờ"** để tạo một khung giờ mới — sẽ mở giao diện chọn giờ kiểu bánh xe cuộn quen thuộc của iPhone (chạm vào ô giờ), chọn chủ đề từ vựng áp dụng cho khung giờ đó, rồi bấm "Lưu khung giờ".
+- Bấm **"+ Thêm khung giờ"** để tạo một khung giờ mới — sẽ mở giao diện chọn giờ kiểu bánh xe cuộn quen thuộc của iPhone (chạm vào ô giờ), chọn chủ đề từ vựng áp dụng cho khung giờ đó, chọn **Chiều hỏi** (Anh → Việt hoặc Việt → Anh), rồi bấm "Lưu khung giờ".
 - Mỗi khung giờ hiển thị thành 1 thẻ riêng: giờ, tên chủ đề, nút bật/tắt (switch cam), nút "Sửa", nút "Xoá", và nút "Thử chuông này" để mô phỏng ngay không cần chờ đúng giờ.
 - Tắt switch để tạm dừng một khung giờ mà không cần xoá hẳn.
 - Có thể tạo bao nhiêu khung giờ tuỳ ý — sáng, trưa, tối... mỗi khung giờ gắn với một chủ đề từ vựng khác nhau nếu muốn.
 - Bấm **"Bật thông báo nhắc giờ báo thức"** một lần để cho phép app gửi thông báo — Safari sẽ hỏi xin quyền, bấm Allow.
 
-App tự kiểm tra giờ mỗi 20 giây khi đang mở — đến đúng giờ của bất kỳ khung giờ nào đang bật, chuông sẽ tự kêu (có âm thanh còi thật) và hiện câu hỏi từ vựng của chủ đề gắn với khung giờ đó, không tắt được cho đến khi trả lời đúng hết.
+App tự kiểm tra giờ mỗi 10 giây khi đang mở, dù bạn đang ở màn hình nào — đến đúng giờ của bất kỳ khung giờ nào đang bật, chuông sẽ tự kêu (có âm thanh còi thật) và hiện câu hỏi từ vựng của chủ đề gắn với khung giờ đó theo đúng chiều hỏi đã chọn, không tắt được cho đến khi trả lời đúng hết.
 
 ## 3. Đồng bộ dữ liệu giữa nhiều thiết bị
 
