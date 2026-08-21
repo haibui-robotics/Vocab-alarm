@@ -14,6 +14,7 @@
 - **Tiến độ học thuộc (box/%) không còn đồng bộ giữa các máy**: trước đây mỗi lần trả lời câu hỏi, box và % học thuộc bị đẩy lên kho và ghi đè qua lại giữa các máy, nên các máy luôn hiện cùng 1 tiến độ. Giờ đồng bộ chỉ áp dụng cho **nội dung từ vựng** (tên chủ đề, từ, cách đọc, nghĩa) — mỗi máy tự giữ box/% học thuộc riêng của mình. Xem chi tiết ở mục 3 bên dưới.
 - **Thêm chiều hỏi Việt → Anh (luyện nói/phản xạ)**: trước đây app chỉ hỏi 1 chiều — hiện từ tiếng Anh, hỏi nghĩa tiếng Việt. Giờ có thêm chiều ngược lại: app hiện **nghĩa tiếng Việt**, bạn phải **gõ lại đúng cụm tiếng Anh** như đã nhập trong template — phù hợp để luyện phản xạ nói các cụm tiếng Anh thông dụng thay vì chỉ nhận diện nghĩa. Chọn chiều ngay trên nút "▶ Anh → Việt" / "▶ Việt → Anh" ở mỗi chủ đề khi luyện tập tự do, hoặc đặt cố định cho từng khung giờ báo thức ở màn "Sửa khung giờ" (mục "Chiều hỏi").
 - **Giới hạn tối đa 20 từ mỗi lượt**: trước đây nếu 1 chủ đề có vài trăm từ, chuông reo sẽ bắt trả lời đúng hết toàn bộ số từ chưa thuộc mới tắt được — rất mất thời gian. Giờ mỗi lượt chuông hoặc luyện tập chỉ chọn ngẫu nhiên tối đa 20 từ trong số từ chưa thuộc; trả lời hết 20 từ đó là xong, không cần đụng tới cả chủ đề trong 1 lần. Các lượt sau sẽ ngẫu nhiên chọn 20 từ khác, nên qua nhiều lượt vẫn xoay vòng ôn hết cả chủ đề.
+- **Sửa lỗi từ vựng bị lặp khi nhập Excel/CSV nhiều lần**: trước đây mỗi lần bấm "Xác nhận nhập" đều thêm mới toàn bộ các dòng đọc được, kể cả khi trùng với từ đã có sẵn trong chủ đề — nhập lại cùng 1 file (hoặc file có từ trùng) nhiều lần sẽ khiến từ đó xuất hiện lặp lại nhiều bản trong danh sách. Giờ app so khớp theo cột "Từ" (không phân biệt hoa/thường, khoảng trắng thừa) với từ đã có trong chủ đề — nếu trùng, chỉ cập nhật lại cách đọc/nghĩa (giữ nguyên box/tiến độ đang học), không tạo thêm bản ghi mới. Áp dụng cho cả 2 cách nhập: file Excel/CSV và dán tay "Nhập nhanh nhiều từ".
 
 Nhớ làm theo mục "Cập nhật app đã cài" bên dưới để đưa bản này lên GitHub và tải lại trên điện thoại.
 
@@ -58,7 +59,7 @@ rồi bấm "Nhập vào chủ đề".
    - **Nghĩa**: nghĩa tiếng Việt — bắt buộc.
 3. Xoá các dòng ví dụ, điền bộ từ của bạn, giữ nguyên dòng tiêu đề. Lưu file dạng `.xlsx`, hoặc "Save As" sang `.csv` nếu muốn.
 4. Quay lại app, bấm **"Chọn file để nhập"**, chọn file vừa lưu.
-5. App hiện danh sách xem trước (bao nhiêu từ, chủ đề nào là mới) — kiểm tra rồi bấm **"Xác nhận nhập"**. Nếu chủ đề đã tồn tại, các từ mới sẽ được thêm vào chủ đề đó; nếu chưa có, app tự tạo chủ đề mới.
+5. App hiện danh sách xem trước (bao nhiêu từ, chủ đề nào là mới) — kiểm tra rồi bấm **"Xác nhận nhập"**. Nếu chủ đề đã tồn tại, các từ mới sẽ được thêm vào chủ đề đó; nếu chưa có, app tự tạo chủ đề mới. Từ nào trùng với từ đã có sẵn (so theo cột "Từ") sẽ được cập nhật cách đọc/nghĩa thay vì tạo thêm bản ghi mới — nên nhập lại cùng 1 file để cập nhật hoặc bổ sung thêm từ là an toàn, không lo bị nhân đôi.
 
 Cách đọc (romaji/hiragana) sẽ hiện nhỏ bên dưới từ khi làm quiz và trong danh sách quản lý, tiện cho việc học tiếng Nhật.
 

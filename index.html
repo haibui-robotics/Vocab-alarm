@@ -863,7 +863,10 @@ async function handleSheetFile(file){
       const m = String(row[3]||'').trim();
       if(!t || !m) continue;
       if(!grouped[topicName]) grouped[topicName] = [];
-      grouped[topicName].push({id:genId(), t, r, m, box:0});
+      // Nếu chính file này có 2 dòng cùng 1 từ, chỉ giữ dòng cuối cùng thay vì tạo 2 bản ghi trùng.
+      const dupIdx = grouped[topicName].findIndex(w=>normalizeAnswer(w.t)===normalizeAnswer(t));
+      if(dupIdx>=0) grouped[topicName][dupIdx] = {id:grouped[topicName][dupIdx].id, t, r, m, box:0};
+      else grouped[topicName].push({id:genId(), t, r, m, box:0});
     }
 
     const topicNames = Object.keys(grouped);
@@ -878,7 +881,7 @@ async function handleSheetFile(file){
       const existing = data.topics.find(t=>t.name === name);
       return { name, count: grouped[name].length, isNew: !existing };
     });
-    state.sheetStatus = `Đọc được ${topicNames.length} chủ đề, tổng ${topicNames.reduce((s,n)=>s+grouped[n].length,0)} từ. Xem lại danh sách bên dưới rồi xác nhận.`;
+    state.sheetStatus = `Đọc được ${topicNames.length} chủ đề, tổng ${topicNames.reduce((s,n)=>s+grouped[n].length,0)} từ. Từ trùng với từ đã có (cùng cột "Từ") sẽ được cập nhật cách đọc/nghĩa chứ không tạo bản ghi mới. Xem lại danh sách bên dưới rồi xác nhận.`;
   }catch(e){
     state.sheetStatus = "Không đọc được file này. Kiểm tra định dạng .xlsx/.csv và đúng thứ tự cột như template.";
   }
@@ -888,17 +891,31 @@ async function handleSheetFile(file){
 function confirmSheetImport(){
   const grouped = state.sheetPendingData;
   if(!grouped) return;
+  let added = 0, updated = 0;
   Object.keys(grouped).forEach(name=>{
     let topic = data.topics.find(t=>t.name === name);
     if(!topic){
       topic = { id: data.nextTopicId++, name, words: [] };
       data.topics.push(topic);
     }
-    topic.words.push(...grouped[name]);
+    grouped[name].forEach(w=>{
+      // Khớp theo từ (không phân biệt hoa/thường, khoảng trắng thừa) với từ đã có sẵn trong chủ đề —
+      // nếu trùng thì cập nhật cách đọc/nghĩa (giữ nguyên box/tiến độ đang có), không tạo bản ghi mới,
+      // để nhập lại cùng 1 file (hoặc file có từ trùng) nhiều lần không bị nhân đôi từ vựng.
+      const existing = topic.words.find(ew=>normalizeAnswer(ew.t)===normalizeAnswer(w.t));
+      if(existing){
+        existing.r = w.r;
+        existing.m = w.m;
+        updated++;
+      } else {
+        topic.words.push(w);
+        added++;
+      }
+    });
   });
   state.sheetPendingData = null;
   state.sheetPreview = null;
-  state.sheetStatus = "Đã nhập xong.";
+  state.sheetStatus = `Đã nhập xong — thêm mới ${added} từ, cập nhật ${updated} từ đã có sẵn (không tạo trùng lặp).`;
   persist();
   render();
 }
@@ -1144,11 +1161,16 @@ function bindEvents(){
       const ti = parseInt(el.dataset.import,10);
       const area = document.getElementById('import-area-'+ti);
       const lines = area.value.split('\n').map(l=>l.trim()).filter(Boolean);
+      const topic = data.topics[ti];
       lines.forEach(line=>{
         const parts = line.split('-');
         if(parts.length>=2){
           const t = parts[0].trim(); const m = parts.slice(1).join('-').trim();
-          if(t && m) data.topics[ti].words.push({id:genId(), t,m,box:0});
+          if(t && m){
+            const existing = topic.words.find(ew=>normalizeAnswer(ew.t)===normalizeAnswer(t));
+            if(existing) existing.m = m;
+            else topic.words.push({id:genId(), t, m, box:0});
+          }
         }
       });
       state.importOpenFor = null;
