@@ -2,6 +2,10 @@
 
 ## Có gì mới trong bản này
 
+- **Tách hành vi theo chiều học**: chiều **Anh → Việt** giữ nguyên cơ chế mới (gõ sai 2 lần đầu chỉ nhắc "thử lại", sai lần 3 mới gợi ý đáp án, và sai đủ 3 lần thì bỏ qua từ đó, ưu tiên hỏi lại ở lượt sau). Chiều **Việt → Anh** (luyện nói/gõ phản xạ) quay lại đúng hành vi cũ: gõ sai là **hiện luôn đáp án đúng ngay lần đầu** để ép nhớ chính xác cụm tiếng Anh, và từ đó **lặp lại vô hạn đến khi gõ đúng** mới thôi (không bị bỏ qua sau 3 lần).
+
+- **Chuyển câu bằng tay thay vì tự động sau 900ms**: trước đây sau khi trả lời (đúng hoặc sai), app tự chuyển sang từ tiếp theo sau đúng 0.9 giây — quá nhanh để kịp đọc đáp án đúng vừa hiện ra, đặc biệt ở chế độ gõ tay. Giờ sau khi trả lời, app dừng lại và hiện nút **"Tiếp tục →"** — đọc xong đáp án lúc nào thì bấm lúc đó mới chuyển sang từ kế tiếp (hoặc nhấn phím Enter trên bàn phím ngoài nếu có).
+
 - **Sửa lỗi kẹt mãi mãi ở 1 từ nếu cứ trả lời sai**: trước đây từ nào trả lời sai sẽ bị đẩy lùi lại hỏi tiếp trong hàng đợi, và cứ sai mãi thì hàng đợi không bao giờ hết — không thể coi là "hoàn thành" bài tập/tắt được chuông. Giờ nếu 1 từ bị trả lời sai đủ **3 lần** (tính dồn trong cùng lượt, kể cả bị hỏi lại nhiều lần), app sẽ coi như xong lượt này với từ đó (không bắt lặp vô hạn nữa), và đánh dấu để **ưu tiên hỏi lại từ đó đầu tiên** ở lượt chuông/luyện tập kế tiếp của chủ đề này.
 - **Gõ tay: chỉ gợi ý đáp án sau khi sai từ 3 lần trở lên**: trước đây ở chế độ gõ tay (box 2+ hoặc chiều Việt → Anh), hễ gõ sai 1 lần là app hiện luôn đáp án đúng — hơi dễ, và cũng không công bằng vì không phải lúc nào gõ cũng khớp chính xác 100% với từ đã nhập. Giờ 2 lần sai đầu chỉ hiện "Sai rồi, thử lại nhé — gõ sai còn X lần nữa sẽ được gợi ý", đến lần sai thứ 3 trở đi mới hiện đáp án đúng. Bộ đếm này tính dồn cho từng từ trong 1 lượt chuông/luyện tập (kể cả khi từ đó bị đẩy lùi lại hỏi sau), và reset về 0 khi bắt đầu lượt mới.
 

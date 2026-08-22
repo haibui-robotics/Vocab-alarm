@@ -732,7 +732,7 @@ function renderRinging(){
     const answered = !!state.lastAnswer;
     const wrongTyped = answered && !state.lastAnswer.ok;
     const attempts = current._wrongAttempts || 0;
-    const showReveal = wrongTyped && attempts >= 3;
+    const showReveal = wrongTyped && (isReverse || attempts >= 3);
     const remainingTries = 3 - attempts;
     bodyHtml = `
       <div class="type-answer-wrap">
@@ -747,7 +747,7 @@ function renderRinging(){
   }
 
   const attemptsForToast = current._wrongAttempts || 0;
-  const gaveUpForToast = attemptsForToast >= 3;
+  const gaveUpForToast = !isReverse && attemptsForToast >= 3;
   const toast = state.lastAnswer
     ? (state.lastAnswer.ok ? '<div class="toast ok">Chính xác — box '+state.lastAnswer.newBox+'</div>'
       : (gaveUpForToast
@@ -779,6 +779,7 @@ function renderRinging(){
         ${(!isReverse && current.r) ? `<div style="font-family:'IBM Plex Mono'; font-size:13px; color:var(--mist-dim); margin-top:2px;">${escapeHtml(current.r)}</div>` : ''}
         ${bodyHtml}
         ${toast}
+        ${state.lastAnswer ? `<button class="cta" id="continue-btn" style="margin-top:14px;">Tiếp tục →</button>` : ''}
       </div>
     </div>
   `;
@@ -1063,6 +1064,12 @@ function bindEvents(){
     handleAnswer(inp ? inp.value : '');
   };
 
+  const continueBtn = document.getElementById('continue-btn');
+  if(continueBtn) continueBtn.onclick = advanceQueue;
+  document.onkeydown = (state.view==='ringing' && state.lastAnswer)
+    ? (e)=>{ if(e.key==='Enter'){ e.preventDefault(); advanceQueue(); } }
+    : null;
+
   const exitPracticeBtn = document.getElementById('exit-practice-btn');
   if(exitPracticeBtn) exitPracticeBtn.onclick = exitPractice;
 
@@ -1307,37 +1314,40 @@ function handleAnswer(picked){
     state.shake = true; state.wrongPulse = true;
   }
   persistLocal(); render();
+}
 
-  setTimeout(()=>{
-    state.shake=false; state.wrongPulse=false;
-    const finished = state.queue.shift();
-    if(!state.lastAnswer.ok){
-      const gaveUp = (finished._wrongAttempts||0) >= 3;
-      if(gaveUp){
-        // Sai đủ 3 lần: coi như xong lượt này (không bắt lặp mãi mãi), nhưng đánh dấu để
-        // lượt luyện tập/chuông tiếp theo ưu tiên hỏi lại từ này trước.
-        finished.priorityReview = true;
-        finished._wrongAttempts = 0;
-      } else {
-        const reinsertAt = Math.min(state.queue.length, 2 + Math.floor(Math.random()*2));
-        finished._options = null;
-        finished._qtype = null;
-        state.queue.splice(reinsertAt, 0, finished);
-      }
+function advanceQueue(){
+  state.shake=false; state.wrongPulse=false;
+  const isReverse = (state.direction || 'en-vi') === 'vi-en';
+  const finished = state.queue.shift();
+  if(state.lastAnswer && !state.lastAnswer.ok){
+    const gaveUp = !isReverse && (finished._wrongAttempts||0) >= 3;
+    if(gaveUp){
+      // Sai đủ 3 lần (chỉ áp dụng chiều Anh→Việt): coi như xong lượt này (không bắt lặp mãi
+      // mãi), nhưng đánh dấu để lượt luyện tập/chuông tiếp theo ưu tiên hỏi lại từ này trước.
+      finished.priorityReview = true;
+      finished._wrongAttempts = 0;
+    } else {
+      // Chiều Việt→Anh (luyện nói/gõ phản xạ): luôn lặp lại đến khi gõ đúng, không bỏ qua,
+      // để ép nhớ chính xác cụm tiếng Anh đã nhập.
+      const reinsertAt = Math.min(state.queue.length, 2 + Math.floor(Math.random()*2));
+      finished._options = null;
+      finished._qtype = null;
+      state.queue.splice(reinsertAt, 0, finished);
     }
-    state.lastAnswer = null;
-    state.typedValue = '';
+  }
+  state.lastAnswer = null;
+  state.typedValue = '';
 
-    if(state.queue.length === 0){
-      stopSiren();
-      const topic = topicById(state.activeTopicId);
-      if(topic && topic.words.length>0 && topic.words.every(w=>w.box>=3)){
-        state.topicJustCompleted = state.activeTopicId;
-      }
-      state.view = 'success';
+  if(state.queue.length === 0){
+    stopSiren();
+    const topic = topicById(state.activeTopicId);
+    if(topic && topic.words.length>0 && topic.words.every(w=>w.box>=3)){
+      state.topicJustCompleted = state.activeTopicId;
     }
-    render();
-  }, 900);
+    state.view = 'success';
+  }
+  render();
 }
 
 function checkAutoAlarm(){
