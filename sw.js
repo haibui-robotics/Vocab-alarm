@@ -1,4 +1,4 @@
-const CACHE = "vocab-alarm-v14";
+const CACHE = "vocab-alarm-v16";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./vendor/pdf.min.js", "./vendor/pdf.worker.min.js", "./vendor/xlsx.full.min.js", "./vocab-template.xlsx"];
 
 self.addEventListener("install", (e) => {

@@ -2,6 +2,9 @@
 
 ## Có gì mới trong bản này
 
+- **Sửa lỗi kẹt mãi mãi ở 1 từ nếu cứ trả lời sai**: trước đây từ nào trả lời sai sẽ bị đẩy lùi lại hỏi tiếp trong hàng đợi, và cứ sai mãi thì hàng đợi không bao giờ hết — không thể coi là "hoàn thành" bài tập/tắt được chuông. Giờ nếu 1 từ bị trả lời sai đủ **3 lần** (tính dồn trong cùng lượt, kể cả bị hỏi lại nhiều lần), app sẽ coi như xong lượt này với từ đó (không bắt lặp vô hạn nữa), và đánh dấu để **ưu tiên hỏi lại từ đó đầu tiên** ở lượt chuông/luyện tập kế tiếp của chủ đề này.
+- **Gõ tay: chỉ gợi ý đáp án sau khi sai từ 3 lần trở lên**: trước đây ở chế độ gõ tay (box 2+ hoặc chiều Việt → Anh), hễ gõ sai 1 lần là app hiện luôn đáp án đúng — hơi dễ, và cũng không công bằng vì không phải lúc nào gõ cũng khớp chính xác 100% với từ đã nhập. Giờ 2 lần sai đầu chỉ hiện "Sai rồi, thử lại nhé — gõ sai còn X lần nữa sẽ được gợi ý", đến lần sai thứ 3 trở đi mới hiện đáp án đúng. Bộ đếm này tính dồn cho từng từ trong 1 lượt chuông/luyện tập (kể cả khi từ đó bị đẩy lùi lại hỏi sau), và reset về 0 khi bắt đầu lượt mới.
+
 - **Sửa lỗi chuông không kêu đúng giờ**: trước đây app chỉ tự kiểm tra giờ khi bạn đang đứng ở màn hình chính — nếu đúng lúc đó bạn đang ở màn "Quản lý từ vựng" hoặc "Đồng bộ", chuông sẽ bị lỡ. Giờ app kiểm tra giờ dù bạn đang ở màn nào (trừ lúc chuông đang reo), kiểm tra ngay khi mở lại app/quay lại tab, và quét mỗi 10 giây thay vì 15 giây.
 - **Sửa lỗi thư viện đọc PDF/Excel không tải được**: các file thư viện giờ đã đúng vị trí trong thư mục `vendor/` khớp với đường dẫn app đang gọi tới.
 - **Chuông to và gắt hơn**: đổi từ 1 tông sine nhẹ sang 2 tông sawtooth/square xen kẽ kiểu "tít... TÍT" của đồng hồ báo thức thật, âm lượng tăng đáng kể (có giới hạn để không bị vỡ tiếng).

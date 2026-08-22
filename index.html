@@ -278,8 +278,12 @@ function buildQueue(topicId){
   const eligible = topic.words.filter(w=>w.box<3);
   // Chủ đề có hàng trăm từ vẫn chỉ hỏi tối đa MAX_QUEUE_SIZE từ mỗi lượt — chọn ngẫu nhiên nên
   // các lượt khác nhau sẽ dần xoay vòng qua hết các từ thay vì dồn hết vào 1 lần.
-  const picked = shuffle(eligible).slice(0, MAX_QUEUE_SIZE);
-  picked.forEach(w=>{ w._qtype=null; w._options=null; }); // decide fresh based on current box
+  // Từ nào bị "bỏ qua" ở lượt trước (sai đủ 3 lần) được đánh dấu priorityReview -> luôn xếp
+  // vào đầu hàng đợi lượt này, ưu tiên hỏi lại trước các từ khác.
+  const priority = shuffle(eligible.filter(w=>w.priorityReview));
+  const normal = shuffle(eligible.filter(w=>!w.priorityReview));
+  const picked = priority.concat(normal).slice(0, MAX_QUEUE_SIZE);
+  picked.forEach(w=>{ w._qtype=null; w._options=null; w._wrongAttempts=0; w.priorityReview=false; }); // decide fresh based on current box
   return picked;
 }
 function distractors(topicId, correctWord){
@@ -727,19 +731,28 @@ function renderRinging(){
   } else {
     const answered = !!state.lastAnswer;
     const wrongTyped = answered && !state.lastAnswer.ok;
+    const attempts = current._wrongAttempts || 0;
+    const showReveal = wrongTyped && attempts >= 3;
+    const remainingTries = 3 - attempts;
     bodyHtml = `
       <div class="type-answer-wrap">
         <input type="text" id="type-answer-input" class="type-answer-input ${wrongTyped?'wrong-input':''} ${answered && state.lastAnswer.ok?'correct-input':''}"
           placeholder="${isReverse?'Gõ lại cụm tiếng Anh…':'Gõ nghĩa của từ…'}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
           value="${answered ? escapeAttr(state.lastAnswer.picked) : escapeAttr(state.typedValue||'')}" ${answered?'disabled':''}>
         ${!answered ? `<button class="cta" id="type-submit-btn" style="margin-top:10px;">Kiểm tra</button>` : ''}
-        ${wrongTyped ? `<div class="hint" style="text-align:left; margin-top:8px;">Đáp án đúng: <b style="color:var(--sage);">${escapeHtml(answerText)}</b></div>` : ''}
+        ${showReveal ? `<div class="hint" style="text-align:left; margin-top:8px;">Đáp án đúng: <b style="color:var(--sage);">${escapeHtml(answerText)}</b></div>`
+          : (wrongTyped ? `<div class="hint" style="text-align:left; margin-top:8px;">Sai rồi, thử lại nhé — gõ sai ${remainingTries<=0?0:remainingTries} lần nữa sẽ được gợi ý đáp án.</div>` : '')}
       </div>
     `;
   }
 
+  const attemptsForToast = current._wrongAttempts || 0;
+  const gaveUpForToast = attemptsForToast >= 3;
   const toast = state.lastAnswer
-    ? (state.lastAnswer.ok ? '<div class="toast ok">Chính xác — box '+state.lastAnswer.newBox+'</div>' : '<div class="toast bad">Sai rồi. '+(isPractice?'Từ này sẽ quay lại sau.':'Chuông vẫn kêu, từ này sẽ quay lại sau.')+'</div>')
+    ? (state.lastAnswer.ok ? '<div class="toast ok">Chính xác — box '+state.lastAnswer.newBox+'</div>'
+      : (gaveUpForToast
+        ? '<div class="toast bad">Sai đủ 3 lần — bỏ qua từ này, lần luyện tập sau sẽ ưu tiên hỏi lại.</div>'
+        : '<div class="toast bad">Sai rồi. '+(isPractice?'Từ này sẽ quay lại sau.':'Chuông vẫn kêu, từ này sẽ quay lại sau.')+'</div>'))
     : '<div class="toast"></div>';
 
   const now = new Date();
@@ -1284,10 +1297,12 @@ function handleAnswer(picked){
   if(ok){
     current.box = Math.min(3, current.box+1);
     if(current.box===3){ state.masteredThisSession.push(current.t); current.masteredAt = Date.now(); }
+    current._wrongAttempts = 0;
     state.lastAnswer = {ok:true, picked, newBox: current.box};
   } else {
     current.box = Math.max(0, current.box-1);
     state.wrongCount++;
+    current._wrongAttempts = (current._wrongAttempts||0) + 1;
     state.lastAnswer = {ok:false, picked};
     state.shake = true; state.wrongPulse = true;
   }
@@ -1297,10 +1312,18 @@ function handleAnswer(picked){
     state.shake=false; state.wrongPulse=false;
     const finished = state.queue.shift();
     if(!state.lastAnswer.ok){
-      const reinsertAt = Math.min(state.queue.length, 2 + Math.floor(Math.random()*2));
-      finished._options = null;
-      finished._qtype = null;
-      state.queue.splice(reinsertAt, 0, finished);
+      const gaveUp = (finished._wrongAttempts||0) >= 3;
+      if(gaveUp){
+        // Sai đủ 3 lần: coi như xong lượt này (không bắt lặp mãi mãi), nhưng đánh dấu để
+        // lượt luyện tập/chuông tiếp theo ưu tiên hỏi lại từ này trước.
+        finished.priorityReview = true;
+        finished._wrongAttempts = 0;
+      } else {
+        const reinsertAt = Math.min(state.queue.length, 2 + Math.floor(Math.random()*2));
+        finished._options = null;
+        finished._qtype = null;
+        state.queue.splice(reinsertAt, 0, finished);
+      }
     }
     state.lastAnswer = null;
     state.typedValue = '';
