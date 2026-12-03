@@ -1,8 +1,14 @@
-const CACHE = "vocab-alarm-v18";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./vendor/pdf.min.js", "./vendor/pdf.worker.min.js", "./vendor/xlsx.full.min.js", "./vocab-template.xlsx"];
+const CACHE = "vocab-alarm-v21";
+const CORE_ASSETS = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./icon-192.png",
+  "./icon-512.png"
+];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE_ASSETS)));
   self.skipWaiting();
 });
 
@@ -16,7 +22,51 @@ self.addEventListener("activate", (e) => {
 });
 
 self.addEventListener("fetch", (e) => {
+  const req = e.request;
+  if (req.method !== "GET") return;
+
+  const url = new URL(req.url);
+  const isSameOrigin = url.origin === self.location.origin;
+  const isGoogleFont =
+    url.origin === "https://fonts.googleapis.com" ||
+    url.origin === "https://fonts.gstatic.com";
+
+  // Không can thiệp vào các API cross-origin (như GitHub Gist API)
+  if (!isSameOrigin && !isGoogleFont) return;
+
+  // HTML / navigation: Network-first để nhận bản cập nhật ngay, offline thì fallback cache
+  const isHtml =
+    isSameOrigin &&
+    (req.mode === "navigate" ||
+      url.pathname.endsWith("/") ||
+      url.pathname.endsWith("/index.html"));
+
+  if (isHtml) {
+    e.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(req).then((c) => c || caches.match("./index.html")))
+    );
+    return;
+  }
+
+  // Static assets (vendor libs lazy-loaded, icons, template, fonts): Cache-first + runtime cache
   e.respondWith(
-    caches.match(e.request).then((cached) => cached || fetch(e.request))
+    caches.match(req).then((cached) => {
+      if (cached) return cached;
+      return fetch(req).then((res) => {
+        if (res && (res.ok || res.type === "opaque")) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+        }
+        return res;
+      });
+    })
   );
 });

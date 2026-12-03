@@ -2,7 +2,18 @@
 
 ## Có gì mới trong bản này
 
-- **Tách hành vi theo chiều học**: chiều **Anh → Việt** giữ nguyên cơ chế mới (gõ sai 2 lần đầu chỉ nhắc "thử lại", sai lần 3 mới gợi ý đáp án, và sai đủ 3 lần thì bỏ qua từ đó, ưu tiên hỏi lại ở lượt sau). Chiều **Việt → Anh** (luyện nói/gõ phản xạ) quay lại đúng hành vi cũ: gõ sai là **hiện luôn đáp án đúng ngay lần đầu** để ép nhớ chính xác cụm tiếng Anh, và từ đó **lặp lại vô hạn đến khi gõ đúng** mới thôi (không bị bỏ qua sau 3 lần).
+- **Chế độ Alarmy (Khắt khe — bật sẵn cho báo thức)**:
+  - Khi đến giờ báo thức, **chuông sẽ kêu lớn** (phát bằng WAV `<audio>` + Media Session API để tối ưu chạy nền khi chuyển app/khóa màn hình trên Android PWA).
+  - Bấm **"▶ Bắt đầu trả lời"** để **tạm ngừng chuông** và mở thanh đếm ngược **10 giây** (tùy chỉnh 10s / 15s / 20s / 30s hoặc kêu suốt ở màn "Sửa khung giờ"). Mỗi thao tác gõ/chọn đáp án/chuyển câu sẽ tự làm mới bộ đếm; nếu **quá 10 giây không thao tác** (kể cả khi bạn thoát ra khỏi app rồi quay lại), **chuông lập tức kêu lại và đặt lại tiến độ về 0/N — bắt trả lời lại từ đầu!**
+  - **Không cho bỏ qua từ sai** (phải trả lời đúng hết 100% mới tắt hẳn), tự khôi phục chuông nếu tải lại trang, chặn nút Quay lại, giữ màn hình sáng (Wake Lock), bật rung và vẫn hỏi ôn tập ngẫu nhiên kể cả khi chủ đề đã thuộc 100%.
+- **Tối ưu hiệu năng toàn diện**:
+  - Xóa 3 file thư viện trùng lặp (~2.3 MB) ở thư mục gốc và chuyển sang **lazy-load** cho thư viện Excel/PDF (chỉ tải khi thực sự bấm nhập file) → mở app nhanh hơn hẳn.
+  - Tối ưu Service Worker (`sw.js`): dùng chiến lược **Network-first** cho `index.html` (nhận bản mới ngay lần mở đầu), không precache 2.3 MB thừa và không chặn API GitHub.
+  - Dùng **Event Delegation**, thu gọn chủ đề dạng Accordion, ô tìm kiếm nhanh và phân trang 40 từ/lần trong màn "Quản lý từ vựng" → mượt ngay cả khi có hàng nghìn từ.
+  - Tối ưu thuật toán lọc trùng khi nhập Excel/PDF/Text xuống `O(N)` bằng `Map` và dùng `ETag` (`304 Not Modified`) cho đồng bộ GitHub Gist để tiết kiệm băng thông/pin.
+- **Sửa các lỗi logic**: sửa lỗi xóa chủ đề bị hồi sinh & trùng ID khi đồng bộ (dùng ID duy nhất + tombstone), kiểm tra `res.ok` khi đẩy Gist, xóa hẳn token khi bấm Ngắt kết nối, sửa lỗi rò rỉ còi báo thức, sửa báo thức qua nửa đêm `00:00`, reset `lastTriggeredDate` khi đổi giờ báo thức, không phạt khi bấm kiểm tra ô trống, và giữ nguyên từ tiếng Anh có dấu gạch nối (như `well-known`) khi nhập nhanh.
+
+- **Tách hành vi theo chiều học**: chiều **Anh → Việt** ở chế độ thường/luyện tập giữ cơ chế cũ (gõ sai 2 lần đầu nhắc "thử lại", sai lần 3 mới gợi ý đáp án, và sai đủ 3 lần thì bỏ qua từ đó, ưu tiên hỏi lại ở lượt sau). Ở **Chế độ Alarmy** hoặc chiều **Việt → Anh**, không bỏ qua từ sai — phải trả lời đúng lại mới xong.
 
 - **Chuyển câu bằng tay thay vì tự động sau 900ms**: trước đây sau khi trả lời (đúng hoặc sai), app tự chuyển sang từ tiếp theo sau đúng 0.9 giây — quá nhanh để kịp đọc đáp án đúng vừa hiện ra, đặc biệt ở chế độ gõ tay. Giờ sau khi trả lời, app dừng lại và hiện nút **"Tiếp tục →"** — đọc xong đáp án lúc nào thì bấm lúc đó mới chuyển sang từ kế tiếp (hoặc nhấn phím Enter trên bàn phím ngoài nếu có).
 
@@ -124,9 +135,14 @@ iOS chỉ cho app **đang mở, đang ở màn hình trước mặt** tự kiể
 
 Về **âm thanh**: bản cập nhật này đã "mở khoá" quyền phát âm thanh ngay từ lần đầu bạn chạm vào app (do trình duyệt chặn phát âm thanh tự động nếu không có thao tác chạm trước đó), nên chuông tự kích hoạt giờ sẽ phát ra tiếng bình thường miễn là bạn đã từng chạm vào app ít nhất 1 lần sau khi mở nó trong phiên đó.
 
-Cách khắc phục thực tế cho nhu cầu cá nhân, kết hợp 2 lớp:
-1. Vẫn đặt báo thức bằng app **Đồng hồ (Clock)** có sẵn của iPhone — để chắc chắn có tiếng chuông đánh thức bạn dậy.
-2. Dùng app **Phím tắt (Shortcuts)** có sẵn, tạo một Automation **"Thời gian trong ngày"** cho mỗi khung giờ báo thức bạn đặt trong app, hành động **"Mở URL"** trỏ tới link Vocab Alarm của bạn. Khi tắt chuông Đồng hồ xong, Shortcuts sẽ tự mở app Vocab Alarm ngay sau đó để bạn làm bài từ vựng đúng chủ đề của khung giờ đó.
+Cách khắc phục thực tế tối ưu nhất cho **iPhone**, kết hợp 2 lớp (không cần Mac, không hết hạn):
+1. Vào Vocab Alarm bằng **Safari** → mở màn **Sửa** của khung giờ báo thức → bấm **Copy link** ở mục *"Link mở thẳng chuông cho iPhone Shortcuts"* (có dạng `https://.../index.html?ring=1`).
+2. Đặt báo thức bằng app **Đồng hồ (Clock)** có sẵn của iPhone (nên đặt thêm 1 báo thức dự phòng cách 5 phút để chống ngủ tiếp).
+3. Mở app **Phím tắt (Shortcuts)** → tab **Tự động hóa (Automation)** → `+` → **Báo thức (Alarm)** → chọn **Khi bị dừng (Is Stopped)** → chọn đúng báo thức đó → **Chạy ngay lập tức (Run Immediately)**.
+4. Thêm 2 hành động:
+   - **Đặt âm lượng (Set Volume)** → `85%`.
+   - **Mở URL (Open URLs)** → dán link `?ring=1` vừa copy.
+5. Khi tắt chuông Đồng hồ iPhone xong, Shortcuts lập tức bật loa và đẩy thẳng sang màn hình **Alarmy 10 giây** của Vocab Alarm (nhớ lưu bộ từ trên **Safari** hoặc bật đồng bộ GitHub Gist vì Safari và icon PWA lưu dữ liệu tách biệt trên iOS).
 
 Cách này không hoàn hảo 100% như app native, nhưng đủ dùng chắc chắn cho mục đích cá nhân.
 
@@ -139,7 +155,7 @@ Về việc app tự kiểm tra giờ ở mọi màn hình: điều này giảm 
 Mỗi từ có "box" từ 0 đến 3:
 - Trả lời đúng: box tăng 1. Đạt box 3 → từ được đánh dấu "đã thuộc", tạm thời không xuất hiện lại trong các lần chuông reo sau.
 - Trả lời sai: box giảm 1 (tối thiểu 0), từ đó sẽ được hỏi lại sau vài câu trong cùng lượt chuông reo đó — chuông không tắt được cho đến khi bạn trả lời đúng.
-- Khi tất cả từ trong một chủ đề đạt box 3, app tự chuyển sang chủ đề tiếp theo cho lượt chuông reo sau.
+- Khi tất cả từ trong một chủ đề đạt box 3, app hiện thông báo hoàn thành 100%; nếu báo thức hoặc luyện tập tiếp tục chạy trên chủ đề đó, app tự chuyển sang **lượt ôn tập ngẫu nhiên** các từ đã thuộc để chuông vẫn hoạt động bình thường.
 - **Ôn lại sau 1 tuần**: một từ ở box 3 nếu quá 7 ngày kể từ lúc đạt "đã thuộc" mà chưa được hỏi lại, sẽ tự động lùi về box 2 và xuất hiện lại trong hàng đợi ở lượt chuông/luyện tập gần nhất — để không bị quên hẳn theo thời gian.
 
 Hình thức câu hỏi cũng đổi theo box để tăng dần độ khó:

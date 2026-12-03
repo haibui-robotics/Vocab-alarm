@@ -2,16 +2,18 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#10132A">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <title>Vocab Alarm</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
-
   :root{
     --ink:#10132A; --ink-2:#171B3A; --ink-3:#232752;
     --mist:#EDEBFF; --mist-dim:#A9A6D4;
@@ -20,7 +22,7 @@
   }
   *{box-sizing:border-box;}
   html,body{margin:0; background:#05060F;}
-  body{ font-family:'Inter',sans-serif; -webkit-tap-highlight-color:transparent; }
+  body{ font-family:'Inter',system-ui,-apple-system,sans-serif; -webkit-tap-highlight-color:transparent; color:var(--mist); }
   .app{
     min-height:100vh; max-width:460px; margin:0 auto; background:var(--ink);
     padding: calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 24px);
@@ -32,97 +34,121 @@
   .icon-btn{ width:36px; height:36px; border-radius:10px; border:1px solid var(--line); background:var(--ink-2); color:var(--mist); font-size:16px; display:flex; align-items:center; justify-content:center; cursor:pointer; }
 
   .section-label{ margin: 22px 0 10px; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:var(--mist-dim); font-weight:600;}
-  .section-row{ display:flex; align-items:baseline; justify-content:space-between; }
 
-  .alarm-card{ background:var(--ink-2); border:1px solid var(--line); border-radius:16px; padding:14px 16px; margin-bottom:10px; }
+  .alarm-card{ background:var(--ink-2); border:1px solid var(--line); border-radius:16px; padding:14px 16px; margin-bottom:10px; transition:opacity 0.15s; }
   .alarm-card.disabled{ opacity:0.5; }
-  .alarm-head{ display:flex; align-items:center; justify-content:space-between; }
-  .alarm-time{ font-family:'IBM Plex Mono'; font-weight:500; font-size:28px; color:var(--mist); letter-spacing:-0.02em; }
+  .alarm-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .alarm-time{ font-family:'IBM Plex Mono',monospace; font-weight:500; font-size:28px; color:var(--mist); letter-spacing:-0.02em; }
   .alarm-topic{ font-size:13px; color:var(--mist-dim); margin-top:2px; }
   .alarm-topic.missing{ color:var(--alarm); }
+  .alarm-badges{ display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .badge{ font-family:'IBM Plex Mono',monospace; font-size:10px; padding:2px 7px; border-radius:999px; background:var(--ink-3); color:var(--mist-dim); border:1px solid var(--line); }
+  .badge.strict{ color:var(--coral); border-color:rgba(255,111,89,0.45); background:rgba(255,111,89,0.12); }
   .alarm-actions{ display:flex; align-items:center; gap:10px; margin-top:12px; }
 
-  .switch{ position:relative; width:42px; height:24px; flex-shrink:0; }
-  .switch input{ opacity:0; width:0; height:0; }
+  .switch{ position:relative; width:42px; height:24px; flex-shrink:0; display:inline-block; }
+  .switch input{ opacity:0; width:0; height:0; position:absolute; }
   .switch-track{ position:absolute; inset:0; background:var(--ink-3); border:1px solid var(--line); border-radius:999px; cursor:pointer; transition:background 0.15s; }
   .switch input:checked + .switch-track{ background:var(--coral); border-color:var(--coral); }
   .switch-thumb{ position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:var(--mist); transition:transform 0.15s; pointer-events:none; }
   .switch input:checked ~ .switch-thumb{ transform:translateX(18px); }
 
+  .toggle-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--ink-2); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-top:14px; }
+  .toggle-row-title{ font-size:14px; font-weight:600; color:var(--mist); }
+  .toggle-row-desc{ font-size:12px; color:var(--mist-dim); margin-top:3px; line-height:1.45; }
+
   .icon-sm-btn{ background:none; border:none; color:var(--mist-dim); font-size:13px; cursor:pointer; padding:4px 6px; }
   .icon-sm-btn.danger{ color:var(--alarm); }
   .try-btn{ flex:1; padding:9px; border-radius:10px; border:1px solid var(--line); background:var(--ink-3); color:var(--mist); font-size:13px; cursor:pointer; }
-  .try-btn:disabled{ opacity:0.4; }
+  .try-btn:disabled{ opacity:0.4; cursor:not-allowed; }
   .practice-row{ display:flex; gap:8px; margin-top:10px; }
   .practice-row .try-btn{ font-size:12px; padding:9px 6px; }
 
   .topic{ background:var(--ink-2); border:1px solid var(--line); border-radius:16px; padding:14px 16px; margin-bottom:10px; display:flex; flex-direction:column; }
-  .topic-name{ font-family:'Space Grotesk'; font-size:15px; color:var(--mist); font-weight:500;}
-  .topic-meta{ font-family:'IBM Plex Mono'; font-size:11px; color:var(--mist-dim); margin-top:4px;}
+  .topic-name{ font-family:'Space Grotesk',sans-serif; font-size:15px; color:var(--mist); font-weight:500;}
+  .topic-meta{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--mist-dim); margin-top:4px;}
   .ring{ width:38px; height:38px; border-radius:50%; background: conic-gradient(var(--sage) calc(var(--pct)*1%), var(--ink-3) 0); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-  .ring-inner{ width:30px; height:30px; border-radius:50%; background:var(--ink-2); display:flex; align-items:center; justify-content:center; font-family:'IBM Plex Mono'; font-size:9px; color:var(--mist);}
+  .ring-inner{ width:30px; height:30px; border-radius:50%; background:var(--ink-2); display:flex; align-items:center; justify-content:center; font-family:'IBM Plex Mono',monospace; font-size:9px; color:var(--mist);}
 
-  .cta{ margin-top:24px; width:100%; padding:16px; border-radius:16px; border:none; cursor:pointer; background:linear-gradient(120deg, var(--coral), var(--gold)); color:#2A1000; font-family:'Space Grotesk'; font-weight:700; font-size:15px; }
+  .cta{ margin-top:24px; width:100%; padding:16px; border-radius:16px; border:none; cursor:pointer; background:linear-gradient(120deg, var(--coral), var(--gold)); color:#2A1000; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:15px; }
   .cta:active{ transform:scale(0.98); }
   .cta.ghost{ background:var(--ink-2); color:var(--mist); border:1px solid var(--line); font-weight:500; }
   .cta.danger-outline{ background:var(--ink-2); color:var(--alarm); border:1px solid var(--alarm); font-weight:500; }
   .hint{ margin-top:12px; font-size:12px; color:var(--mist-dim); text-align:center; line-height:1.5; }
 
   .field-label{ font-size:12px; color:var(--mist-dim); margin: 18px 0 6px; display:block; }
-  .time-input-lg{ font-family:'IBM Plex Mono'; font-size:34px; padding:14px; width:100%; text-align:center; }
+  .time-input-lg{ font-family:'IBM Plex Mono',monospace; font-size:34px; padding:14px; width:100%; text-align:center; }
 
   .manage-topic{ background:var(--ink-2); border:1px solid var(--line); border-radius:16px; padding:14px 16px; margin-bottom:10px; }
-  .manage-topic-head{ display:flex; align-items:center; justify-content:space-between; }
-  .del-btn{ background:none; border:none; color:var(--alarm); font-size:13px; cursor:pointer; padding:4px; }
-  .word-edit-row{ display:flex; gap:8px; align-items:center; padding:8px 0; border-top:1px solid var(--line); }
+  .manage-topic-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .topic-toggle-btn{ background:none; border:none; color:var(--mist); text-align:left; flex:1; cursor:pointer; padding:2px 0; display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; }
+  .topic-toggle-title{ font-family:'Space Grotesk',sans-serif; font-weight:500; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .topic-toggle-count{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--mist-dim); flex-shrink:0; }
+  .manage-topic-body{ margin-top:12px; padding-top:10px; border-top:1px solid var(--line); }
+  .del-btn{ background:none; border:none; color:var(--alarm); font-size:13px; cursor:pointer; padding:4px 6px; flex-shrink:0; }
+  .word-edit-row{ display:flex; gap:6px; align-items:center; padding:8px 0; border-top:1px solid var(--line); }
   .word-edit-row input{ flex:1; min-width:0; }
-  .word-edit-row .box-tag{ font-family:'IBM Plex Mono'; font-size:10px; color:var(--mist-dim); width:38px; text-align:center; }
+  .word-edit-row .box-tag{ font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--mist-dim); width:38px; text-align:center; flex-shrink:0; }
 
   input, textarea, select{
     background:var(--ink-3); border:1px solid var(--line); border-radius:10px; color:var(--mist);
-    padding:9px 11px; font-size:13px; font-family:'Inter'; outline:none; width:100%;
+    padding:9px 11px; font-size:13px; font-family:'Inter',sans-serif; outline:none; width:100%;
   }
   input:focus, textarea:focus, select:focus{ border-color: var(--coral); }
-  textarea{ resize:vertical; min-height:70px; font-family:'IBM Plex Mono'; font-size:12px; margin-top:8px; }
+  textarea{ resize:vertical; min-height:70px; font-family:'IBM Plex Mono',monospace; font-size:12px; margin-top:8px; }
   select{ appearance:none; -webkit-appearance:none; }
 
   .add-row{ display:flex; gap:8px; margin-top:10px; }
   .add-row input{ flex:1; min-width:0; }
   .small-btn{ padding:9px 14px; border-radius:10px; border:1px solid var(--line); background:var(--ink-3); color:var(--mist); font-size:13px; cursor:pointer; white-space:nowrap; }
 
-  .ring-screen{ margin: -20px -20px calc(-1 * (env(safe-area-inset-bottom) + 24px)); padding: calc(env(safe-area-inset-top) + 36px) 20px calc(env(safe-area-inset-bottom) + 24px); min-height:100vh; background: linear-gradient(180deg,#1A0E12 0%, var(--ink) 45%); display:flex; flex-direction:column; }
+  .ring-screen{ margin: -20px -20px calc(-1 * (env(safe-area-inset-bottom) + 24px)); padding: calc(env(safe-area-inset-top) + 32px) 20px calc(env(safe-area-inset-bottom) + 24px); min-height:100vh; background: linear-gradient(180deg,#1A0E12 0%, var(--ink) 45%); display:flex; flex-direction:column; }
   .ring-screen.pulse{ animation: pulseBg 0.9s ease-in-out infinite; }
   @keyframes pulseBg{ 0%,100%{ background: linear-gradient(180deg,#2A0F14 0%, var(--ink) 45%);} 50%{ background: linear-gradient(180deg,#3D0F16 0%, var(--ink) 45%);} }
-  .alarm-tag{ font-family:'IBM Plex Mono'; font-size:11px; letter-spacing:0.1em; color:var(--alarm); text-transform:uppercase; text-align:center;}
-  .alarm-time-big{ font-family:'IBM Plex Mono'; font-size:32px; color:var(--mist); text-align:center; margin-top:4px; }
-  .dial-wrap{ display:flex; justify-content:center; margin: 20px 0 8px; }
-  .dial-label{ text-align:center; font-family:'IBM Plex Mono'; font-size:11px; color:var(--mist-dim); }
-  .qcard{ margin-top:18px; background:var(--ink-2); border:1px solid var(--line); border-radius:20px; padding:22px; }
+  .alarm-tag{ font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.08em; color:var(--alarm); text-transform:uppercase; text-align:center;}
+  .alarm-strict-pill{ display:inline-block; margin:8px auto 0; padding:4px 10px; border-radius:999px; background:rgba(255,71,87,0.16); border:1px solid rgba(255,71,87,0.5); color:#FF9FA6; font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:0.04em; text-align:center; }
+  .audio-unlock-btn{ margin-top:12px; width:100%; padding:10px 12px; border-radius:12px; border:1px solid var(--alarm); background:rgba(255,71,87,0.2); color:#FFE3E6; font-size:12px; font-weight:600; cursor:pointer; animation: pulseBtn 1.2s ease-in-out infinite; }
+  @keyframes pulseBtn{ 0%,100%{ opacity:1; } 50%{ opacity:0.65; } }
+  .alarm-timer-wrap{ margin-top:14px; background:var(--ink-2); border:1px solid var(--line); border-radius:14px; padding:10px 14px; }
+  .alarm-timer-head{ display:flex; align-items:center; justify-content:space-between; font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--mist-dim); margin-bottom:7px; }
+  .alarm-timer-val{ font-weight:600; color:var(--sage); }
+  .alarm-timer-val.danger{ color:var(--alarm); }
+  .alarm-timer-track{ width:100%; height:6px; border-radius:999px; background:var(--ink-3); overflow:hidden; }
+  .alarm-timer-fill{ height:100%; width:100%; background:linear-gradient(90deg, var(--sage), var(--gold)); border-radius:999px; transition:width 0.1s linear; }
+  .alarm-timer-fill.danger{ background:var(--alarm); }
+  .alarm-timeout-banner{ margin-top:14px; padding:12px 14px; border-radius:14px; background:rgba(255,71,87,0.16); border:1px solid var(--alarm); color:#FFB8BF; font-size:12px; line-height:1.5; text-align:center; }
+  .alarm-wait-card{ margin-top:18px; background:var(--ink-2); border:1px solid rgba(255,71,87,0.45); border-radius:20px; padding:24px 20px; text-align:center; }
+  .alarm-wait-title{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:20px; color:var(--mist); }
+  .alarm-wait-sub{ font-size:13px; color:var(--mist-dim); margin-top:8px; line-height:1.55; }
+  .alarm-time-big{ font-family:'IBM Plex Mono',monospace; font-size:32px; color:var(--mist); text-align:center; margin-top:4px; }
+  .dial-wrap{ display:flex; justify-content:center; margin: 18px 0 8px; }
+  .dial-label{ text-align:center; font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--mist-dim); }
+  .qcard{ margin-top:16px; background:var(--ink-2); border:1px solid var(--line); border-radius:20px; padding:22px; }
   .qcard.shake{ animation: shake 0.4s; border-color: var(--alarm); }
   @keyframes shake{ 0%,100%{transform:translateX(0);} 20%{transform:translateX(-8px);} 40%{transform:translateX(8px);} 60%{transform:translateX(-6px);} 80%{transform:translateX(6px);} }
   .qcard-label{ font-size:11px; letter-spacing:0.06em; text-transform:uppercase; color:var(--mist-dim); font-weight:600;}
-  .qterm{ font-family:'Space Grotesk'; font-weight:700; font-size:30px; color:var(--mist); margin-top:8px; }
+  .qterm{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:30px; color:var(--mist); margin-top:8px; word-break:break-word; }
   .opts{ margin-top:18px; display:flex; flex-direction:column; gap:10px; }
   .opt{ padding:14px 16px; border-radius:14px; border:1px solid var(--line); background:var(--ink-3); color:var(--mist); font-size:14px; text-align:left; cursor:pointer; width:100%; }
   .opt:active{ transform:scale(0.98); }
   .opt.correct{ border-color:var(--sage); background:rgba(95,217,164,0.14); color:var(--sage); }
   .opt.wrong{ border-color:var(--alarm); background:rgba(255,71,87,0.14); color:#FF9FA6; }
-  .toast{ margin-top:14px; text-align:center; font-family:'IBM Plex Mono'; font-size:12px; min-height:16px; }
+  .toast{ margin-top:14px; text-align:center; font-family:'IBM Plex Mono',monospace; font-size:12px; min-height:16px; }
   .toast.ok{ color:var(--sage); }
   .toast.bad{ color:var(--alarm); }
 
   .success-screen{ padding-top:40px; display:flex; flex-direction:column; align-items:center; text-align:center; }
-  .check{ width:64px; height:64px; border-radius:50%; background:rgba(95,217,164,0.15); border:1px solid var(--sage); display:flex; align-items:center; justify-content:center; font-size:28px; color:var(--sage); font-family:'Space Grotesk'; }
-  .success-title{ font-family:'Space Grotesk'; font-weight:700; font-size:22px; color:var(--mist); margin-top:18px; }
+  .check{ width:64px; height:64px; border-radius:50%; background:rgba(95,217,164,0.15); border:1px solid var(--sage); display:flex; align-items:center; justify-content:center; font-size:28px; color:var(--sage); font-family:'Space Grotesk',sans-serif; }
+  .success-title{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:22px; color:var(--mist); margin-top:18px; }
   .success-sub{ font-size:13px; color:var(--mist-dim); margin-top:6px; line-height:1.5; }
   .stat-row{ display:flex; gap:10px; margin-top:22px; width:100%; }
   .stat{ flex:1; background:var(--ink-2); border:1px solid var(--line); border-radius:14px; padding:14px 10px; }
-  .stat-num{ font-family:'IBM Plex Mono'; font-size:20px; color:var(--mist); }
+  .stat-num{ font-family:'IBM Plex Mono',monospace; font-size:20px; color:var(--mist); }
   .stat-lbl{ font-size:11px; color:var(--mist-dim); margin-top:2px; }
   .word-list{ width:100%; margin-top:22px; text-align:left; }
-  .word-row{ display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--line); font-size:13px; }
-  .word-row .term{ color:var(--mist); font-family:'IBM Plex Mono'; }
-  .word-row .meaning{ color:var(--mist-dim); }
+  .word-row{ display:flex; justify-content:space-between; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); font-size:13px; }
+  .word-row .term{ color:var(--mist); font-family:'IBM Plex Mono',monospace; }
+  .word-row .meaning{ color:var(--mist-dim); flex-shrink:0; }
   .banner{ margin-top:20px; width:100%; padding:14px; border-radius:14px; background:rgba(255,184,77,0.12); border:1px solid var(--gold); color:var(--gold); font-size:13px; line-height:1.5; }
 
   .type-answer-wrap{ margin-top:18px; }
@@ -134,31 +160,82 @@
 <body>
 <div class="app" id="app"></div>
 
-<script src="./vendor/xlsx.full.min.js"></script>
-<script src="./vendor/pdf.min.js"></script>
-<script>
-  if(window.pdfjsLib){
-    pdfjsLib.GlobalWorkerOptions.workerSrc = "./vendor/pdf.worker.min.js";
-  }
-</script>
-
 <script>
 const STORE_KEY = "tu-day-state-v1";
+const SYNC_KEY = "vocab-alarm-sync-v1";
+const ACTIVE_ALARM_KEY = "vocab-alarm-active-session-v1";
+const REVIEW_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
+const TOMBSTONE_TTL_MS = 90 * 24 * 60 * 60 * 1000;
+const DEFAULT_QUESTION_COUNT = 20;
+const DEFAULT_TIMEOUT_SEC = 10;
+const PAGE_SIZE = 40;
+
+function genId(){
+  if(window.crypto && typeof crypto.randomUUID === 'function'){
+    return crypto.randomUUID().replace(/-/g,'').slice(0,16);
+  }
+  return Date.now().toString(36) + Math.random().toString(36).slice(2,10);
+}
+function sameId(a, b){
+  return a !== null && a !== undefined && b !== null && b !== undefined && String(a) === String(b);
+}
+function saveStorage(key, obj){
+  try{
+    localStorage.setItem(key, JSON.stringify(obj));
+    return true;
+  }catch(e){
+    return false;
+  }
+}
+function removeStorage(key){
+  try{ localStorage.removeItem(key); }catch(e){}
+}
+
+// Lazy-load các thư viện nặng (Excel/PDF) chỉ khi người dùng thực sự cần import
+const _scriptPromises = {};
+function loadScript(src){
+  if(_scriptPromises[src]) return _scriptPromises[src];
+  _scriptPromises[src] = new Promise((resolve, reject)=>{
+    const s = document.createElement('script');
+    s.src = src;
+    s.async = true;
+    s.onload = () => resolve();
+    s.onerror = () => {
+      delete _scriptPromises[src];
+      reject(new Error('Không tải được thư viện: ' + src));
+    };
+    document.head.appendChild(s);
+  });
+  return _scriptPromises[src];
+}
+async function ensureXlsx(){
+  if(window.XLSX) return;
+  await loadScript('./vendor/xlsx.full.min.js');
+}
+async function ensurePdfJs(){
+  if(!window.pdfjsLib){
+    await loadScript('./vendor/pdf.min.js');
+  }
+  if(window.pdfjsLib && !pdfjsLib.GlobalWorkerOptions.workerSrc){
+    pdfjsLib.GlobalWorkerOptions.workerSrc = './vendor/pdf.worker.min.js';
+  }
+}
 
 function defaultTopics(){
+  const now = Date.now();
   return [
-    { id:1, name: "Giao tiếp công sở", words: [
-      {id:genId(), t:"deadline", m:"hạn chót", box:1},
-      {id:genId(), t:"feedback", m:"phản hồi", box:0},
-      {id:genId(), t:"negotiate", m:"đàm phán", box:0},
-      {id:genId(), t:"collaborate", m:"hợp tác", box:2},
-      {id:genId(), t:"prioritize", m:"ưu tiên", box:1},
-      {id:genId(), t:"milestone", m:"cột mốc", box:0},
+    { id:1, name: "Giao tiếp công sở", updatedAt: now, words: [
+      {id:genId(), t:"deadline", r:"", m:"hạn chót", box:1, updatedAt: now},
+      {id:genId(), t:"feedback", r:"", m:"phản hồi", box:0, updatedAt: now},
+      {id:genId(), t:"negotiate", r:"", m:"đàm phán", box:0, updatedAt: now},
+      {id:genId(), t:"collaborate", r:"", m:"hợp tác", box:2, updatedAt: now},
+      {id:genId(), t:"prioritize", r:"", m:"ưu tiên", box:1, updatedAt: now},
+      {id:genId(), t:"milestone", r:"", m:"cột mốc", box:0, updatedAt: now},
     ]},
-    { id:2, name: "IELTS học thuật", words: [
-      {id:genId(), t:"phenomenon", m:"hiện tượng", box:0},
-      {id:genId(), t:"correlate", m:"có tương quan", box:0},
-      {id:genId(), t:"substantial", m:"đáng kể", box:1},
+    { id:2, name: "IELTS học thuật", updatedAt: now, words: [
+      {id:genId(), t:"phenomenon", r:"", m:"hiện tượng", box:0, updatedAt: now},
+      {id:genId(), t:"correlate", r:"", m:"có tương quan", box:0, updatedAt: now},
+      {id:genId(), t:"substantial", r:"", m:"đáng kể", box:1, updatedAt: now},
     ]},
   ];
 }
@@ -170,58 +247,109 @@ function loadState(){
     if(raw) d = JSON.parse(raw);
   }catch(e){}
 
+  const now = Date.now();
   if(!d){
     const topics = defaultTopics();
     return {
       topics,
-      alarms: [{ id:1, hour:6, min:30, topicId: topics[0].id, enabled:true, lastTriggeredDate:null }],
+      alarms: [{
+        id:1, hour:6, min:30, topicId: topics[0].id,
+        direction:'en-vi', strict:true, questionCount:DEFAULT_QUESTION_COUNT,
+        timeoutSec: DEFAULT_TIMEOUT_SEC,
+        enabled:true, lastTriggeredDate:null
+      }],
       nextTopicId: 3, nextAlarmId: 2,
+      deletedTopicIds: {}, deletedWordIds: {},
+      updatedAt: now,
     };
   }
 
   if(!Array.isArray(d.topics)) d.topics = defaultTopics();
-  d.topics.forEach((t,i)=>{ if(t.id===undefined) t.id = i+1; });
-  d.topics.forEach(t=>{
+  d.topics.forEach((t,i)=>{
+    if(t.id === undefined || t.id === null) t.id = i + 1;
+    if(!t.updatedAt) t.updatedAt = d.updatedAt || now;
+    if(!Array.isArray(t.words)) t.words = [];
     t.words.forEach(w=>{
       if(!w.id) w.id = genId();
-      // Từ đã "đã thuộc" (box 3) từ bản cũ chưa có mốc thời gian -> gán mốc là bây giờ,
-      // để không bị đẩy vào ôn lại ngay lập tức khi mở app sau khi cập nhật.
-      if(w.box>=3 && !w.masteredAt) w.masteredAt = Date.now();
+      if(w.r === undefined) w.r = '';
+      if(typeof w.box !== 'number') w.box = 0;
+      if(!w.updatedAt) w.updatedAt = t.updatedAt || now;
+      if(w.box >= 3 && !w.masteredAt) w.masteredAt = now;
+      // Dọn các thuộc tính tạm từ bản cũ để không rác storage
+      delete w._qtype;
+      delete w._options;
+      delete w._wrongAttempts;
     });
   });
-  if(!d.nextTopicId) d.nextTopicId = Math.max(0,...d.topics.map(t=>t.id)) + 1;
 
   if(!Array.isArray(d.alarms)){
-    const fallbackTopicId = d.topics[d.currentTopic||0] ? d.topics[d.currentTopic||0].id : (d.topics[0]?d.topics[0].id:null);
-    d.alarms = [{ id:1, hour: d.alarmHour!==undefined?d.alarmHour:6, min: d.alarmMin!==undefined?d.alarmMin:30, topicId: fallbackTopicId, enabled:true, lastTriggeredDate: d.lastTriggeredDate||null }];
+    const fallbackTopicId = d.topics[d.currentTopic||0] ? d.topics[d.currentTopic||0].id : (d.topics[0] ? d.topics[0].id : null);
+    d.alarms = [{
+      id:1, hour: d.alarmHour !== undefined ? d.alarmHour : 6,
+      min: d.alarmMin !== undefined ? d.alarmMin : 30,
+      topicId: fallbackTopicId, direction:'en-vi', strict:true,
+      questionCount: DEFAULT_QUESTION_COUNT, timeoutSec: DEFAULT_TIMEOUT_SEC,
+      enabled:true, lastTriggeredDate: d.lastTriggeredDate || null
+    }];
+  } else {
+    d.alarms.forEach((a,i)=>{
+      if(a.id === undefined || a.id === null) a.id = i + 1;
+      if(!a.direction) a.direction = 'en-vi';
+      if(a.strict === undefined) a.strict = true;
+      if(typeof a.questionCount !== 'number') a.questionCount = DEFAULT_QUESTION_COUNT;
+      if(typeof a.timeoutSec !== 'number') a.timeoutSec = DEFAULT_TIMEOUT_SEC;
+    });
   }
-  if(!d.nextAlarmId) d.nextAlarmId = Math.max(0,...d.alarms.map(a=>a.id)) + 1;
+
+  if(!d.nextAlarmId) d.nextAlarmId = Math.max(0, ...d.alarms.map(a => Number(a.id) || 0)) + 1;
+  if(!d.deletedTopicIds || typeof d.deletedTopicIds !== 'object') d.deletedTopicIds = {};
+  if(!d.deletedWordIds || typeof d.deletedWordIds !== 'object') d.deletedWordIds = {};
+  if(!d.updatedAt) d.updatedAt = now;
 
   return d;
 }
 
 let data = loadState();
-if(!data.updatedAt) data.updatedAt = Date.now();
+// Đảm bảo dữ liệu mặc định (cùng ID từ) được lưu ngay lần mở đầu để restoreActiveAlarm khớp ID ngay từ câu 0
+try{ if(!localStorage.getItem(STORE_KEY)) saveStorage(STORE_KEY, data); }catch(e){}
 
-const SYNC_KEY = "vocab-alarm-sync-v1";
 function loadSyncConfig(){
-  try{ return JSON.parse(localStorage.getItem(SYNC_KEY)) || {token:'', gistId:'', enabled:false}; }
-  catch(e){ return {token:'', gistId:'', enabled:false}; }
+  try{
+    const s = JSON.parse(localStorage.getItem(SYNC_KEY));
+    if(s && typeof s === 'object') return { token: s.token||'', gistId: s.gistId||'', enabled: !!s.enabled, etag: s.etag||'' };
+  }catch(e){}
+  return { token:'', gistId:'', enabled:false, etag:'' };
 }
-function saveSyncConfig(){ localStorage.setItem(SYNC_KEY, JSON.stringify(sync)); }
+function saveSyncConfig(){ saveStorage(SYNC_KEY, sync); }
 let sync = loadSyncConfig();
 
 let state = {
   view: "setup",
-  mode: "alarm", // "alarm" = triggered by a scheduled alarm (locked, siren, can't leave until done)
-                 // "practice" = free practice, no siren, can exit anytime
+  mode: "alarm", // "alarm" | "practice"
+  direction: "en-vi",
+  strict: true,
+  timeoutSec: DEFAULT_TIMEOUT_SEC,
+  alarmPhase: "ringing", // "ringing" = còi đang kêu, chờ bấm Bắt đầu | "answering" = đang trả lời (tạm ngắt còi, đếm ngược)
+  lastActivityAt: 0,
+  timedOutReset: false,
+  isReviewRound: false,
   activeTopicId: null,
-  queue: [], queueStart: 0,
+  initialQueueIds: [],
+  queue: [],
+  queueStart: 0,
+  sessionMeta: {}, // { [wordId]: { qtype, options, wrongAttempts } } — chỉ nằm trong RAM
   masteredThisSession: [],
   wrongCount: 0,
   lastAnswer: null,
+  answeredAt: 0,
   topicJustCompleted: null,
-  shake:false, wrongPulse:false,
+  shake: false,
+  wrongPulse: false,
+  typedValue: '',
+  audioBlocked: false,
+  expandedTopicId: null,
+  topicFilter: {},
+  wordLimit: {},
   importOpenFor: null,
   editingAlarmId: null,
   pdfDraft: {},
@@ -239,72 +367,225 @@ function scheduleAutoPush(){
   pushTimer = setTimeout(()=> pushToGist(), 2000);
 }
 
-function genId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
-
-// persist(): use for CONTENT changes (topics/words: add/edit/delete/import/rename) — saves locally
-// AND schedules a push to the sync gist, since content is meant to sync across devices.
+// persist(): thay đổi NỘI DUNG từ vựng -> lưu local + đẩy lên Gist
 function persist(){
   data.updatedAt = Date.now();
-  localStorage.setItem(STORE_KEY, JSON.stringify(data));
+  saveStorage(STORE_KEY, data);
   scheduleAutoPush();
 }
-// persistLocal(): use for PROGRESS changes (box level / mastery / alarms) — saves locally only,
-// never pushed to the gist and never pulled from it. Mỗi máy tự giữ tiến độ học thuộc riêng,
-// chỉ có nội dung từ vựng (từ/cách đọc/nghĩa/chủ đề) mới được đồng bộ giữa các máy.
+// persistLocal(): thay đổi TIẾN ĐỘ / BÁO THỨC -> chỉ lưu local
 function persistLocal(){
-  localStorage.setItem(STORE_KEY, JSON.stringify(data));
+  saveStorage(STORE_KEY, data);
 }
-function persistRaw(){ localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
-function topicById(id){ return data.topics.find(t=>t.id===id); }
-function pct(words){ if(words.length===0) return 0; return Math.round(words.filter(w=>w.box>=3).length/words.length*100); }
-function shuffle(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
-const REVIEW_AFTER_MS = 7 * 24 * 60 * 60 * 1000; // 1 tuần — sau chừng này, từ "đã thuộc" tự quay lại hàng đợi để ôn
-const MAX_QUEUE_SIZE = 20; // tối đa số từ hỏi trong 1 lượt chuông/luyện tập, dù chủ đề có nhiều từ hơn
 
-function buildQueue(topicId){
-  const topic=topicById(topicId); if(!topic) return [];
+function topicById(id){ return data.topics.find(t => sameId(t.id, id)); }
+function alarmById(id){ return data.alarms.find(a => sameId(a.id, id)); }
+function pct(words){ if(!words.length) return 0; return Math.round(words.filter(w=>w.box>=3).length / words.length * 100); }
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1; i>0; i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function fmtTime(h, m){ return String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0'); }
+function localDateKey(date){
+  return date.getFullYear() + '-' + String(date.getMonth()+1).padStart(2,'0') + '-' + String(date.getDate()).padStart(2,'0');
+}
+function escapeHtml(s){
+  return String(s ?? '').replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function normalizeAnswer(s){
+  return String(s || '').trim().toLowerCase().replace(/\s+/g,' ');
+}
+
+function getWordMeta(word){
+  if(!state.sessionMeta[word.id]){
+    state.sessionMeta[word.id] = { qtype: null, options: null, wrongAttempts: 0 };
+  }
+  return state.sessionMeta[word.id];
+}
+
+function buildQueue(topicId, limitCount, forceIfAllMastered){
+  const topic = topicById(topicId);
+  if(!topic || !topic.words.length) return { words: [], isReviewRound: false };
+
   const now = Date.now();
   let changed = false;
   topic.words.forEach(w=>{
-    // Từ đã đạt box 3 nhưng đã hơn 1 tuần chưa được ôn lại -> lùi về box 2 để nó
-    // xuất hiện lại trong hàng đợi (chống quên theo thời gian, kiểu spaced repetition).
-    if(w.box>=3 && w.masteredAt && (now - w.masteredAt) >= REVIEW_AFTER_MS){
+    if(w.box >= 3 && w.masteredAt && (now - w.masteredAt) >= REVIEW_AFTER_MS){
       w.box = 2;
       w.masteredAt = null;
       changed = true;
     }
   });
   if(changed) persistLocal();
-  const eligible = topic.words.filter(w=>w.box<3);
-  // Chủ đề có hàng trăm từ vẫn chỉ hỏi tối đa MAX_QUEUE_SIZE từ mỗi lượt — chọn ngẫu nhiên nên
-  // các lượt khác nhau sẽ dần xoay vòng qua hết các từ thay vì dồn hết vào 1 lần.
-  // Từ nào bị "bỏ qua" ở lượt trước (sai đủ 3 lần) được đánh dấu priorityReview -> luôn xếp
-  // vào đầu hàng đợi lượt này, ưu tiên hỏi lại trước các từ khác.
-  const priority = shuffle(eligible.filter(w=>w.priorityReview));
-  const normal = shuffle(eligible.filter(w=>!w.priorityReview));
-  const picked = priority.concat(normal).slice(0, MAX_QUEUE_SIZE);
-  picked.forEach(w=>{ w._qtype=null; w._options=null; w._wrongAttempts=0; w.priorityReview=false; }); // decide fresh based on current box
-  return picked;
+
+  const limit = (typeof limitCount === 'number' && limitCount > 0) ? limitCount : topic.words.length;
+  const eligible = topic.words.filter(w => w.box < 3);
+
+  if(eligible.length > 0){
+    const priority = shuffle(eligible.filter(w => w.priorityReview));
+    const normal = shuffle(eligible.filter(w => !w.priorityReview));
+    return { words: priority.concat(normal).slice(0, limit), isReviewRound: false };
+  }
+
+  // Nếu chủ đề đã thuộc 100%, vẫn lấy ngẫu nhiên từ để ôn tập (tránh báo thức im re hoặc luyện tập 0 từ)
+  if(forceIfAllMastered){
+    return { words: shuffle(topic.words).slice(0, limit), isReviewRound: true };
+  }
+  return { words: [], isReviewRound: false };
 }
+
 function distractors(topicId, correctWord){
-  const topic=topicById(topicId);
-  // Loại trùng nghĩa (kể cả khi 2 từ khác nhau nhưng cùng 1 nghĩa) để 4 đáp án không bị lặp
-  // hoặc lỡ có 2 đáp án "đúng" cùng lúc — so sánh sau khi chuẩn hoá (trim + không phân biệt hoa/thường).
+  const topic = topicById(topicId);
   const seen = new Set([normalizeAnswer(correctWord.m)]);
   const pool = [];
-  topic.words.forEach(w=>{
-    if(w.t===correctWord.t) return;
-    const norm = normalizeAnswer(w.m);
-    if(seen.has(norm)) return;
-    seen.add(norm);
-    pool.push(w.m);
-  });
-  return shuffle(pool).slice(0,3);
-}
-function fmtTime(h,m){ return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0'); }
-function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-function escapeAttr(s){ return escapeHtml(s); }
 
+  const collectFrom = (words)=>{
+    for(const w of words){
+      if(sameId(w.id, correctWord.id)) continue;
+      const norm = normalizeAnswer(w.m);
+      if(!norm || seen.has(norm)) continue;
+      seen.add(norm);
+      pool.push(w.m);
+    }
+  };
+
+  if(topic) collectFrom(topic.words);
+  // Nếu chủ đề hiện tại có ít hơn 3 đáp án nhiễu, lấy bổ sung từ các chủ đề khác
+  if(pool.length < 3){
+    for(const other of data.topics){
+      if(topic && sameId(other.id, topic.id)) continue;
+      collectFrom(other.words);
+      if(pool.length >= 12) break;
+    }
+  }
+  return shuffle(pool).slice(0, 3);
+}
+
+// ============================================================
+// Anti-cheat persistence cho Chế độ Alarmy
+// ============================================================
+function saveActiveAlarm(){
+  if(state.view !== 'ringing' || state.mode !== 'alarm' || !state.strict){
+    removeStorage(ACTIVE_ALARM_KEY);
+    return;
+  }
+  saveStorage(ACTIVE_ALARM_KEY, {
+    topicId: state.activeTopicId,
+    direction: state.direction,
+    strict: true,
+    timeoutSec: state.timeoutSec,
+    alarmPhase: state.alarmPhase,
+    lastActivityAt: state.lastActivityAt,
+    isReviewRound: !!state.isReviewRound,
+    initialQueueIds: state.initialQueueIds.slice(),
+    queueWordIds: state.queue.map(w => w.id),
+    queueStart: state.queueStart,
+    wrongCount: state.wrongCount,
+    masteredThisSession: state.masteredThisSession,
+    startedAt: Date.now()
+  });
+}
+function clearActiveAlarm(){
+  removeStorage(ACTIVE_ALARM_KEY);
+}
+function restoreActiveAlarm(){
+  try{
+    const raw = localStorage.getItem(ACTIVE_ALARM_KEY);
+    if(!raw) return false;
+    const saved = JSON.parse(raw);
+    if(!saved || !saved.strict || !Array.isArray(saved.queueWordIds) || !saved.queueWordIds.length){
+      clearActiveAlarm();
+      return false;
+    }
+    // Hết hạn sau 6 tiếng để tránh kẹt vĩnh viễn từ ngày hôm trước
+    if(saved.startedAt && (Date.now() - saved.startedAt) > 6 * 60 * 60 * 1000){
+      clearActiveAlarm();
+      return false;
+    }
+    const topic = topicById(saved.topicId);
+    if(!topic || !topic.words.length){
+      clearActiveAlarm();
+      return false;
+    }
+    const wordMap = new Map(topic.words.map(w => [String(w.id), w]));
+    const initialIds = Array.isArray(saved.initialQueueIds) && saved.initialQueueIds.length
+      ? saved.initialQueueIds
+      : saved.queueWordIds;
+    const initialQueue = initialIds.map(id => wordMap.get(String(id))).filter(Boolean);
+    let restoredQueue = saved.queueWordIds.map(id => wordMap.get(String(id))).filter(Boolean);
+    if(!restoredQueue.length && initialQueue.length) restoredQueue = initialQueue.slice();
+    if(!restoredQueue.length){
+      clearActiveAlarm();
+      return false;
+    }
+
+    const timeoutSec = typeof saved.timeoutSec === 'number' ? saved.timeoutSec : DEFAULT_TIMEOUT_SEC;
+    const lastAct = saved.lastActivityAt || saved.startedAt || 0;
+    const exceededTimeout = timeoutSec > 0 && saved.alarmPhase === 'answering' && (Date.now() - lastAct) >= timeoutSec * 1000;
+
+    if(exceededTimeout && initialQueue.length){
+      restoredQueue = shuffle(initialQueue);
+    }
+
+    state.mode = 'alarm';
+    state.strict = true;
+    state.direction = saved.direction || 'en-vi';
+    state.timeoutSec = timeoutSec;
+    // Khi tải lại trang, luôn quay về trạng thái còi đang reo để không thể dùng F5 tắt chuông
+    state.alarmPhase = timeoutSec > 0 ? 'ringing' : 'answering';
+    state.timedOutReset = exceededTimeout;
+    state.lastActivityAt = Date.now();
+    state.isReviewRound = !!saved.isReviewRound;
+    state.activeTopicId = topic.id;
+    state.initialQueueIds = (initialQueue.length ? initialQueue : restoredQueue).map(w => w.id);
+    state.queue = restoredQueue;
+    state.queueStart = exceededTimeout
+      ? restoredQueue.length
+      : Math.max(saved.queueStart || restoredQueue.length, restoredQueue.length);
+    state.sessionMeta = {};
+    state.masteredThisSession = Array.isArray(saved.masteredThisSession) ? saved.masteredThisSession : [];
+    state.wrongCount = saved.wrongCount || 0;
+    state.lastAnswer = null;
+    state.shake = false;
+    state.wrongPulse = false;
+    state.typedValue = '';
+    state.view = 'ringing';
+
+    lockNavigation();
+    startSiren();
+    requestWakeLock();
+    saveActiveAlarm();
+    return true;
+  }catch(e){
+    clearActiveAlarm();
+    return false;
+  }
+}
+
+function lockNavigation(){
+  try{ history.pushState({ vocabAlarmLock: true }, ''); }catch(e){}
+}
+window.addEventListener('popstate', ()=>{
+  if(state.view === 'ringing' && state.mode === 'alarm' && state.strict){
+    lockNavigation();
+    state.shake = true;
+    render();
+  }
+});
+window.addEventListener('beforeunload', (e)=>{
+  if(state.view === 'ringing' && state.mode === 'alarm' && state.strict){
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+
+// ============================================================
+// Render Views
+// ============================================================
 function render(){
   const app = document.getElementById('app');
   if(state.view === 'setup') app.innerHTML = renderSetup();
@@ -313,7 +594,15 @@ function render(){
   else if(state.view === 'sync') app.innerHTML = renderSync();
   else if(state.view === 'ringing') app.innerHTML = renderRinging();
   else app.innerHTML = renderSuccess();
-  bindEvents();
+
+  postRender();
+}
+
+function postRender(){
+  if(state.view === 'ringing' && !state.lastAnswer){
+    const typeInput = document.getElementById('type-answer-input');
+    if(typeInput) typeInput.focus();
+  }
 }
 
 function notifBtnHtml(){
@@ -326,23 +615,34 @@ function renderSetup(){
   const sortedAlarms = data.alarms.slice().sort((a,b)=> (a.hour*60+a.min) - (b.hour*60+b.min));
   const alarmsHtml = sortedAlarms.map(a=>{
     const topic = topicById(a.topicId);
+    const hasWords = !!(topic && topic.words.length > 0);
+    const dirLabel = a.direction === 'vi-en' ? 'Việt → Anh' : 'Anh → Việt';
+    const countLabel = a.questionCount > 0 ? `${a.questionCount} từ` : 'Tất cả';
+    const isStrict = a.strict !== false;
+    const tSec = typeof a.timeoutSec === 'number' ? a.timeoutSec : DEFAULT_TIMEOUT_SEC;
     return `
-      <div class="alarm-card ${a.enabled?'':'disabled'}">
+      <div class="alarm-card ${a.enabled?'':'disabled'}" data-alarm-card="${escapeHtml(a.id)}">
         <div class="alarm-head">
           <div>
             <div class="alarm-time">${fmtTime(a.hour,a.min)}</div>
             <div class="alarm-topic ${topic?'':'missing'}">${topic?escapeHtml(topic.name):'Chưa gán chủ đề'}</div>
+            <div class="alarm-badges">
+              ${isStrict ? '<span class="badge strict">🔒 Alarmy</span>' : '<span class="badge">Thường</span>'}
+              ${isStrict && tSec > 0 ? `<span class="badge">⏱ ${tSec}s</span>` : ''}
+              <span class="badge">${dirLabel}</span>
+              <span class="badge">${countLabel}</span>
+            </div>
           </div>
           <label class="switch">
-            <input type="checkbox" ${a.enabled?'checked':''} data-toggle-alarm="${a.id}">
+            <input type="checkbox" ${a.enabled?'checked':''} data-toggle-alarm="${escapeHtml(a.id)}">
             <div class="switch-track"></div>
             <div class="switch-thumb"></div>
           </label>
         </div>
         <div class="alarm-actions">
-          <button class="try-btn" data-try-alarm="${a.id}" ${topic?'':'disabled'}>Thử chuông này</button>
-          <button class="icon-sm-btn" data-edit-alarm="${a.id}">Sửa</button>
-          <button class="icon-sm-btn danger" data-del-alarm="${a.id}">Xoá</button>
+          <button class="try-btn" data-try-alarm="${escapeHtml(a.id)}" ${hasWords?'':'disabled'}>Thử chuông này</button>
+          <button class="icon-sm-btn" data-edit-alarm="${escapeHtml(a.id)}">Sửa</button>
+          <button class="icon-sm-btn danger" data-del-alarm="${escapeHtml(a.id)}">Xoá</button>
         </div>
       </div>
     `;
@@ -350,9 +650,9 @@ function renderSetup(){
 
   const topics = data.topics.map(topic=>{
     const p = pct(topic.words);
-    const hasWords = topic.words.length>0;
+    const hasWords = topic.words.length > 0;
     return `<div class="topic">
-      <div style="display:flex; align-items:center; justify-content:space-between;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
         <div>
           <div class="topic-name">${escapeHtml(topic.name)}</div>
           <div class="topic-meta">${topic.words.length} từ · ${topic.words.filter(w=>w.box>=3).length} đã thuộc</div>
@@ -360,8 +660,8 @@ function renderSetup(){
         <div class="ring" style="--pct:${p}"><div class="ring-inner">${p}%</div></div>
       </div>
       <div class="practice-row">
-        <button class="try-btn" data-practice-topic="${topic.id}" data-direction="en-vi" ${hasWords?'':'disabled'}>▶ Anh → Việt</button>
-        <button class="try-btn" data-practice-topic="${topic.id}" data-direction="vi-en" ${hasWords?'':'disabled'}>▶ Việt → Anh (nói)</button>
+        <button class="try-btn" data-practice-topic="${escapeHtml(topic.id)}" data-direction="en-vi" ${hasWords?'':'disabled'}>▶ Anh → Việt</button>
+        <button class="try-btn" data-practice-topic="${escapeHtml(topic.id)}" data-direction="vi-en" ${hasWords?'':'disabled'}>▶ Việt → Anh (nói)</button>
       </div>
     </div>`;
   }).join('') || `<div class="hint">Chưa có chủ đề nào.</div>`;
@@ -387,15 +687,30 @@ function renderSetup(){
     <div class="section-label">Chủ đề</div>
     ${topics}
 
-    <div class="hint">Mỗi khung giờ tự kích hoạt khi app đang mở và trùng giờ, dù bạn đang ở màn hình nào. Mỗi lượt chuông/luyện tập hỏi tối đa 20 từ (chọn ngẫu nhiên trong số từ chưa thuộc), dù chủ đề có nhiều từ hơn — trả lời hết 20 từ đó là tắt được chuông, không cần học hết cả chủ đề trong 1 lần. Bấm "▶ Anh → Việt" để học nghĩa, hoặc "▶ Việt → Anh" để luyện phản xạ nói — app hiện nghĩa tiếng Việt, bạn gõ lại đúng cụm tiếng Anh đã nhập. Cả 2 đều không cần chờ đến giờ và có thể thoát bất cứ lúc nào. Đặt chiều hỏi riêng cho từng khung giờ báo thức ở màn "Sửa khung giờ".</div>
+    <div class="hint">🔒 <b>Chế độ Alarmy</b>: đến giờ chuông sẽ kêu → bấm <b>Bắt đầu trả lời</b> để tạm ngắt chuông. Nếu <b>quá 10 giây</b> không thao tác, chuông tự kêu lại và đặt lại tiến độ từ đầu (0/N). Trả lời đúng hết 100% mới tắt hẳn!</div>
   `;
 }
 
 function renderAlarmForm(){
   const isNew = state.editingAlarmId === null;
-  const alarm = isNew ? {hour:6, min:30, topicId: data.topics[0]?data.topics[0].id:null, direction:'en-vi'} : data.alarms.find(a=>a.id===state.editingAlarmId);
-  const options = data.topics.map(t=>`<option value="${t.id}" ${t.id===alarm.topicId?'selected':''}>${escapeHtml(t.name)}</option>`).join('') || `<option value="">Chưa có chủ đề</option>`;
+  const existing = isNew ? null : alarmById(state.editingAlarmId);
+  if(!isNew && !existing){
+    state.view = 'setup';
+    return renderSetup();
+  }
+  const alarm = isNew
+    ? { hour:6, min:30, topicId: data.topics[0] ? data.topics[0].id : null, direction:'en-vi', strict:true, questionCount: DEFAULT_QUESTION_COUNT, timeoutSec: DEFAULT_TIMEOUT_SEC }
+    : existing;
+
+  const options = data.topics.map(t=>`<option value="${escapeHtml(t.id)}" ${sameId(t.id, alarm.topicId)?'selected':''}>${escapeHtml(t.name)}</option>`).join('') || `<option value="">Chưa có chủ đề</option>`;
   const dir = alarm.direction || 'en-vi';
+  const qCount = typeof alarm.questionCount === 'number' ? alarm.questionCount : DEFAULT_QUESTION_COUNT;
+  const tSec = typeof alarm.timeoutSec === 'number' ? alarm.timeoutSec : DEFAULT_TIMEOUT_SEC;
+  const isStrict = alarm.strict !== false;
+  const baseUrl = window.location.origin && window.location.origin !== 'null'
+    ? (window.location.origin + window.location.pathname)
+    : window.location.href.split('?')[0];
+  const shortcutUrl = !isNew ? (baseUrl + '?ring=' + encodeURIComponent(alarm.id)) : '';
 
   return `
     <div class="topbar">
@@ -415,47 +730,126 @@ function renderAlarmForm(){
       <option value="vi-en" ${dir==='vi-en'?'selected':''}>Việt → Anh (hiện nghĩa, gõ lại cụm tiếng Anh — luyện nói)</option>
     </select>
 
+    <label class="field-label">Số từ cần vượt qua để tắt chuông</label>
+    <select id="alarm-count-select">
+      <option value="5" ${qCount===5?'selected':''}>5 từ (nhanh)</option>
+      <option value="10" ${qCount===10?'selected':''}>10 từ (vừa phải)</option>
+      <option value="15" ${qCount===15?'selected':''}>15 từ</option>
+      <option value="20" ${qCount===20?'selected':''}>20 từ (mặc định)</option>
+      <option value="0" ${qCount===0?'selected':''}>Tất cả từ trong chủ đề</option>
+    </select>
+
+    <div class="toggle-row">
+      <div>
+        <div class="toggle-row-title">🔒 Chế độ Alarmy (Khắt khe)</div>
+        <div class="toggle-row-desc">Bắt buộc trả lời đúng hết 100% mới tắt chuông. Tạm ngắt chuông khi bạn bắt đầu trả lời — quá hạn không thao tác sẽ kêu lại và bắt làm từ đầu.</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="alarm-strict-toggle" ${isStrict?'checked':''}>
+        <div class="switch-track"></div>
+        <div class="switch-thumb"></div>
+      </label>
+    </div>
+
+    <label class="field-label">Tự kêu lại & làm từ đầu nếu dừng thao tác quá (Chế độ Alarmy)</label>
+    <select id="alarm-timeout-select">
+      <option value="10" ${tSec===10?'selected':''}>10 giây (mặc định — kiểu Alarmy)</option>
+      <option value="15" ${tSec===15?'selected':''}>15 giây</option>
+      <option value="20" ${tSec===20?'selected':''}>20 giây</option>
+      <option value="30" ${tSec===30?'selected':''}>30 giây</option>
+      <option value="0" ${tSec===0?'selected':''}>Không giới hạn (còi kêu liên tục lúc trả lời)</option>
+    </select>
+
+    ${!isNew ? `
+      <div class="toggle-row" style="flex-direction:column; align-items:stretch; gap:8px;">
+        <div class="toggle-row-title">📱 Link mở thẳng chuông cho iPhone Shortcuts</div>
+        <div class="toggle-row-desc">Dán link này vào hành động <b>Mở URL</b> trong Phím tắt (Shortcuts) để khi tắt báo thức iPhone là màn hình Alarmy bật reo ngay lập tức.</div>
+        <div class="add-row" style="margin-top:2px;">
+          <input type="text" readonly id="shortcut-url-input" value="${escapeHtml(shortcutUrl)}" style="font-family:'IBM Plex Mono',monospace; font-size:11px;">
+          <button type="button" class="small-btn" id="copy-shortcut-url-btn">Copy link</button>
+        </div>
+      </div>
+    ` : `<div class="hint" style="text-align:left;">Sau khi lưu khung giờ, bấm <b>Sửa</b> để lấy link gắn vào iPhone Shortcuts.</div>`}
+
     <button class="cta" id="save-alarm-btn">Lưu khung giờ</button>
     ${!isNew ? '<button class="cta danger-outline" id="delete-alarm-btn">Xoá khung giờ này</button>' : ''}
   `;
 }
 
 function renderManage(){
-  const topics = data.topics.map((topic, ti)=>{
-    const words = topic.words.map((w, wi)=>`
-      <div class="word-edit-row">
-        <input type="text" value="${escapeAttr(w.t)}" data-edit-term="${ti}:${wi}" placeholder="từ">
-        <input type="text" value="${escapeAttr(w.r||'')}" data-edit-reading="${ti}:${wi}" placeholder="cách đọc" style="max-width:90px;">
-        <input type="text" value="${escapeAttr(w.m)}" data-edit-meaning="${ti}:${wi}" placeholder="nghĩa">
-        <span class="box-tag">${w.box>=3?'thuộc':'box '+w.box}</span>
-        <button class="del-btn" data-del-word="${ti}:${wi}">✕</button>
-      </div>
-    `).join('');
+  const topics = data.topics.map(topic=>{
+    const tid = String(topic.id);
+    const isExpanded = sameId(state.expandedTopicId, topic.id);
+    const masteredCount = topic.words.filter(w=>w.box>=3).length;
+
+    let bodyHtml = '';
+    if(isExpanded){
+      const filterText = (state.topicFilter[tid] || '').trim().toLowerCase();
+      const filteredWords = filterText
+        ? topic.words.filter(w =>
+            w.t.toLowerCase().includes(filterText) ||
+            (w.r||'').toLowerCase().includes(filterText) ||
+            w.m.toLowerCase().includes(filterText)
+          )
+        : topic.words;
+
+      const limit = state.wordLimit[tid] || PAGE_SIZE;
+      const visibleWords = filteredWords.slice(0, limit);
+      const remainingCount = filteredWords.length - visibleWords.length;
+
+      const wordsHtml = visibleWords.map(w=>`
+        <div class="word-edit-row">
+          <input type="text" value="${escapeHtml(w.t)}" data-edit-term="${escapeHtml(tid)}" data-word-id="${escapeHtml(w.id)}" placeholder="từ">
+          <input type="text" value="${escapeHtml(w.r||'')}" data-edit-reading="${escapeHtml(tid)}" data-word-id="${escapeHtml(w.id)}" placeholder="cách đọc" style="max-width:86px;">
+          <input type="text" value="${escapeHtml(w.m)}" data-edit-meaning="${escapeHtml(tid)}" data-word-id="${escapeHtml(w.id)}" placeholder="nghĩa">
+          <span class="box-tag">${w.box>=3?'thuộc':'box '+w.box}</span>
+          <button class="del-btn" data-del-word="${escapeHtml(tid)}" data-word-id="${escapeHtml(w.id)}" aria-label="Xoá từ">✕</button>
+        </div>
+      `).join('');
+
+      bodyHtml = `
+        <div class="manage-topic-body">
+          <div class="add-row" style="margin-top:0; margin-bottom:10px;">
+            <input type="text" value="${escapeHtml(topic.name)}" data-rename-topic="${escapeHtml(tid)}" style="font-family:'Space Grotesk',sans-serif; font-weight:500;" placeholder="Tên chủ đề">
+            <button class="del-btn" data-del-topic="${escapeHtml(tid)}">Xoá chủ đề</button>
+          </div>
+          ${topic.words.length > 8 ? `
+            <input type="search" value="${escapeHtml(state.topicFilter[tid]||'')}" data-filter-topic="${escapeHtml(tid)}" placeholder="Tìm nhanh trong ${topic.words.length} từ…" style="margin-bottom:8px;">
+          ` : ''}
+          ${wordsHtml || `<div class="hint" style="margin:8px 0;">${filterText ? 'Không khớp từ nào.' : 'Chủ đề chưa có từ nào.'}</div>`}
+          ${remainingCount > 0 ? `
+            <button class="small-btn" style="width:100%; margin-top:8px;" data-show-more="${escapeHtml(tid)}">Xem thêm (${remainingCount} từ nữa)</button>
+          ` : ''}
+          <div class="add-row">
+            <input type="text" placeholder="từ mới" id="new-term-${escapeHtml(tid)}">
+            <input type="text" placeholder="cách đọc" id="new-reading-${escapeHtml(tid)}" style="max-width:86px;">
+            <input type="text" placeholder="nghĩa" id="new-meaning-${escapeHtml(tid)}">
+            <button class="small-btn" data-add-word="${escapeHtml(tid)}">Thêm</button>
+          </div>
+          <div class="add-row">
+            <button class="small-btn" style="flex:1;" data-toggle-import="${escapeHtml(tid)}">Nhập nhanh nhiều từ</button>
+            <button class="small-btn" style="flex:1;" data-pdf-btn="${escapeHtml(tid)}">Nạp từ file PDF</button>
+          </div>
+          <input type="file" accept="application/pdf" data-pdf-input="${escapeHtml(tid)}" style="display:none;">
+          ${state.pdfStatus[tid] ? `<div class="hint" style="margin-top:8px;">${escapeHtml(state.pdfStatus[tid])}</div>` : ''}
+          ${sameId(state.importOpenFor, topic.id) ? `
+            <textarea id="import-area-${escapeHtml(tid)}" placeholder="mỗi dòng 1 từ, cách nhau bằng dấu gạch ngang:&#10;apple - quả táo&#10;well-known - nổi tiếng">${escapeHtml(state.pdfDraft[tid] || '')}</textarea>
+            <div class="hint" style="text-align:left; margin-top:6px;">Kiểm tra lại từng dòng trước khi nhập — hỗ trợ dấu " - ", ":", hoặc tab (an toàn với từ có dấu gạch nối như well-known).</div>
+            <button class="small-btn" style="margin-top:8px; width:100%;" data-import="${escapeHtml(tid)}">Nhập vào chủ đề</button>
+          ` : ''}
+        </div>
+      `;
+    }
 
     return `
       <div class="manage-topic">
         <div class="manage-topic-head">
-          <input type="text" value="${escapeAttr(topic.name)}" data-rename-topic="${ti}" style="font-family:'Space Grotesk'; font-weight:500; font-size:14px; flex:1;">
-          <button class="del-btn" data-del-topic="${ti}">Xoá chủ đề</button>
+          <button class="topic-toggle-btn" data-expand-topic="${escapeHtml(tid)}">
+            <span class="topic-toggle-title">${isExpanded ? '▾' : '▸'} ${escapeHtml(topic.name)}</span>
+            <span class="topic-toggle-count">${topic.words.length} từ · ${masteredCount} thuộc</span>
+          </button>
         </div>
-        ${words}
-        <div class="add-row">
-          <input type="text" placeholder="từ mới" id="new-term-${ti}">
-          <input type="text" placeholder="cách đọc" id="new-reading-${ti}" style="max-width:90px;">
-          <input type="text" placeholder="nghĩa" id="new-meaning-${ti}">
-          <button class="small-btn" data-add-word="${ti}">Thêm</button>
-        </div>
-        <div class="add-row">
-          <button class="small-btn" style="flex:1;" data-toggle-import="${ti}">Nhập nhanh nhiều từ</button>
-          <button class="small-btn" style="flex:1;" data-pdf-btn="${ti}">Nạp từ file PDF</button>
-        </div>
-        <input type="file" accept="application/pdf" data-pdf-input="${ti}" style="display:none;">
-        ${state.pdfStatus[ti] ? `<div class="hint" style="margin-top:8px;">${escapeHtml(state.pdfStatus[ti])}</div>` : ''}
-        ${state.importOpenFor === ti ? `
-          <textarea id="import-area-${ti}" placeholder="mỗi dòng 1 từ, cách nhau bằng dấu gạch ngang:&#10;apple - quả táo&#10;banana - quả chuối">${escapeHtml(state.pdfDraft[ti] || '')}</textarea>
-          <div class="hint" style="text-align:left; margin-top:6px;">Kiểm tra lại từng dòng trước khi nhập — PDF trích xuất tự động có thể lẫn lỗi định dạng, sửa trực tiếp trong ô trên.</div>
-          <button class="small-btn" style="margin-top:8px; width:100%;" data-import="${ti}">Nhập vào chủ đề</button>
-        ` : ''}
+        ${bodyHtml}
       </div>
     `;
   }).join('');
@@ -468,7 +862,7 @@ function renderManage(){
 
     <div class="section-label">Nhập từ file Excel / CSV</div>
     <div class="manage-topic">
-      <div class="hint" style="text-align:left; margin:0 0 10px;">Điền vào template mẫu (cột: Chủ đề, Từ, Cách đọc, Nghĩa) rồi nhập lại — hỗ trợ trộn nhiều chủ đề, nhiều ngôn ngữ (Anh, Nhật...) trong cùng 1 file.</div>
+      <div class="hint" style="text-align:left; margin:0 0 10px;">Điền vào template mẫu (cột: Chủ đề, Từ, Cách đọc, Nghĩa) rồi nhập lại — hỗ trợ trộn nhiều chủ đề, nhiều ngôn ngữ trong cùng 1 file.</div>
       <div class="add-row">
         <a class="small-btn" style="flex:1; text-align:center; text-decoration:none;" href="./vocab-template.xlsx" download>Tải template mẫu</a>
         <button class="small-btn" style="flex:1;" id="sheet-import-btn">Chọn file để nhập</button>
@@ -492,7 +886,7 @@ function renderManage(){
       <button class="small-btn" id="add-topic-btn">Tạo</button>
     </div>
 
-    <div class="section-label">Chủ đề hiện có</div>
+    <div class="section-label">Chủ đề hiện có (bấm vào để mở rộng / sửa)</div>
     ${topics || '<div class="hint">Chưa có chủ đề nào.</div>'}
   `;
 }
@@ -505,106 +899,189 @@ function renderSync(){
     </div>
 
     <div class="hint" style="text-align:left; margin-top:14px; line-height:1.6;">
-      Dùng 1 kho dữ liệu riêng tư (Gist) trên chính tài khoản GitHub của bạn để giữ <b>bộ từ vựng</b> giống nhau trên mọi máy. Khung giờ báo thức <b>không</b> đồng bộ — mỗi máy tự đặt giờ riêng, không bị máy khác ghi đè. Làm bước 1-2 một lần trên máy đầu tiên, sau đó chỉ cần nhập lại đúng 2 mã này trên các máy còn lại.
+      Dùng 1 kho dữ liệu riêng tư (Gist) trên tài khoản GitHub của bạn để đồng bộ <b>bộ từ vựng</b> giữa các máy. Tiến độ học thuộc (box/%) và khung giờ báo thức <b>không</b> đồng bộ — mỗi máy giữ riêng.
     </div>
 
     <div class="section-label">Bước 1 — Personal Access Token</div>
-    <div class="hint" style="text-align:left;">GitHub → bấm ảnh đại diện góc trên phải → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token (classic) → tick quyền <b>gist</b> → Generate → copy mã bắt đầu bằng "ghp_".</div>
-    <input type="password" id="sync-token" placeholder="dán token vào đây" value="${escapeAttr(sync.token)}" style="width:100%; margin-top:8px;">
+    <div class="hint" style="text-align:left;">GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token → tick quyền <b>gist</b> → copy mã bắt đầu bằng "ghp_".</div>
+    <input type="password" id="sync-token" placeholder="${sync.token ? '•••••••• (đã lưu token)' : 'dán token vào đây'}" value="" autocomplete="off" style="width:100%; margin-top:8px;">
 
     <div class="section-label">Bước 2 — Kho dữ liệu (Gist)</div>
     ${!sync.gistId ? `
-      <div class="hint" style="text-align:left;">Máy đầu tiên — chưa có kho nào: bấm nút dưới để tạo mới, dùng đúng dữ liệu đang có trên máy này làm bản gốc.</div>
+      <div class="hint" style="text-align:left;">Máy đầu tiên — chưa có kho nào: bấm nút dưới để tạo mới, dùng dữ liệu trên máy này làm bản gốc.</div>
       <button class="cta ghost" id="create-gist-btn" style="margin-top:10px;">Tạo kho dữ liệu mới</button>
-      <div class="hint" style="text-align:left; margin-top:16px;">Máy tiếp theo — đã có kho do máy khác tạo: dán Gist ID vào đây rồi bấm Kết nối (sẽ tải dữ liệu về, ghi đè dữ liệu hiện có trên máy này).</div>
+      <div class="hint" style="text-align:left; margin-top:16px;">Máy tiếp theo — đã có kho do máy khác tạo: dán Gist ID vào đây rồi bấm Kết nối.</div>
       <input type="text" id="sync-gistid" placeholder="dán Gist ID vào đây" style="width:100%; margin-top:8px;">
       <button class="cta" id="connect-gist-btn" style="margin-top:10px;">Kết nối vào kho có sẵn</button>
     ` : `
-      <div class="hint" style="text-align:left;">Gist ID hiện tại — copy mã này để nhập ở Bước 2 trên các máy khác:</div>
-      <input type="text" readonly value="${escapeAttr(sync.gistId)}" style="width:100%; margin-top:8px; font-family:'IBM Plex Mono'; font-size:12px;">
+      <div class="hint" style="text-align:left;">Gist ID hiện tại — copy mã này để nhập trên các máy khác:</div>
+      <input type="text" readonly value="${escapeHtml(sync.gistId)}" style="width:100%; margin-top:8px; font-family:'IBM Plex Mono',monospace; font-size:12px;">
       <div class="add-row" style="margin-top:10px;">
         <button class="small-btn" style="flex:1;" id="sync-now-btn">Đồng bộ ngay</button>
-        <button class="small-btn" style="flex:1;" id="disconnect-sync-btn">Ngắt kết nối</button>
+        <button class="small-btn" style="flex:1;" id="disconnect-sync-btn">Ngắt kết nối & xoá token</button>
       </div>
-      <div class="hint" style="text-align:left; margin-top:10px;">Khi bật, app tự đồng bộ mỗi khi bạn đổi gì đó, và tự kiểm tra máy khác mỗi 30 giây trong lúc app đang mở.</div>
+      <div class="hint" style="text-align:left; margin-top:10px;">Tự đồng bộ khi bạn thay đổi nội dung và kiểm tra nhẹ bằng ETag mỗi 30 giây khi app đang mở trên màn hình.</div>
     `}
     ${state.syncStatus ? `<div class="hint" style="margin-top:16px;">${escapeHtml(state.syncStatus)}</div>` : ''}
   `;
 }
 
-// Chỉ đóng gói NỘI DUNG từ vựng (tên chủ đề, từ, cách đọc, nghĩa) để đẩy lên kho —
-// KHÔNG bao gồm box/masteredAt, vì tiến độ học thuộc là của riêng từng máy, không đồng bộ.
+// ============================================================
+// GitHub Gist Sync (với Tombstones + ETag + kiểm tra lỗi chuẩn)
+// ============================================================
+function pruneTombstones(map){
+  const cutoff = Date.now() - TOMBSTONE_TTL_MS;
+  const out = {};
+  if(!map || typeof map !== 'object') return out;
+  for(const [k, ts] of Object.entries(map)){
+    if(typeof ts === 'number' && ts >= cutoff) out[k] = ts;
+  }
+  return out;
+}
+
 function contentSnapshot(){
+  data.deletedTopicIds = pruneTombstones(data.deletedTopicIds);
+  data.deletedWordIds = pruneTombstones(data.deletedWordIds);
   return {
     topics: data.topics.map(t=>({
       id: t.id,
       name: t.name,
-      words: t.words.map(w=>({ id:w.id, t:w.t, r:w.r||'', m:w.m }))
+      updatedAt: t.updatedAt || data.updatedAt,
+      words: t.words.map(w=>({
+        id: w.id, t: w.t, r: w.r||'', m: w.m,
+        updatedAt: w.updatedAt || t.updatedAt || data.updatedAt
+      }))
     })),
-    nextTopicId: data.nextTopicId,
+    deletedTopicIds: data.deletedTopicIds,
+    deletedWordIds: data.deletedWordIds,
     updatedAt: data.updatedAt,
   };
 }
 
-// Gộp nội dung từ kho về máy này: cập nhật tên chủ đề/từ/nghĩa theo kho, nhưng LUÔN giữ nguyên
-// box và masteredAt đang có trên chính máy này (khớp theo id ổn định của từng từ). Từ mới xuất
-// hiện lần đầu (do máy khác thêm) bắt đầu từ box 0 trên máy này — vì máy này chưa từng học nó.
-// Chủ đề/từ chỉ có ở máy này (mới thêm, chưa kịp đẩy lên) vẫn được giữ lại nguyên vẹn.
 function mergeRemoteContent(remote){
-  if(!remote || !Array.isArray(remote.topics)) return;
-  const localTopicById = {};
-  data.topics.forEach(t=>{ localTopicById[t.id] = t; });
+  if(!remote || !Array.isArray(remote.topics)) return false;
+  const now = Date.now();
 
-  const mergedTopics = remote.topics.map(rt=>{
-    const lt = localTopicById[rt.id];
-    const localWordById = {};
-    if(lt) lt.words.forEach(w=>{ if(w.id) localWordById[w.id] = w; });
-    const words = (rt.words||[]).map(rw=>{
-      const lw = rw.id ? localWordById[rw.id] : null;
-      return {
-        id: rw.id || genId(),
-        t: rw.t, r: rw.r||'', m: rw.m,
+  // Hợp nhất tombstones (lấy mốc xóa mới nhất)
+  const mergedDelTopics = Object.assign({}, data.deletedTopicIds);
+  if(remote.deletedTopicIds && typeof remote.deletedTopicIds === 'object'){
+    for(const [id, ts] of Object.entries(remote.deletedTopicIds)){
+      mergedDelTopics[id] = Math.max(mergedDelTopics[id]||0, Number(ts)||0);
+    }
+  }
+  const mergedDelWords = Object.assign({}, data.deletedWordIds);
+  if(remote.deletedWordIds && typeof remote.deletedWordIds === 'object'){
+    for(const [id, ts] of Object.entries(remote.deletedWordIds)){
+      mergedDelWords[id] = Math.max(mergedDelWords[id]||0, Number(ts)||0);
+    }
+  }
+
+  const localTopicMap = new Map(data.topics.map(t => [String(t.id), t]));
+  const remoteTopicMap = new Map(remote.topics.map(t => [String(t.id), t]));
+  const allTopicKeys = new Set([...remoteTopicMap.keys(), ...localTopicMap.keys()]);
+
+  const mergedTopics = [];
+  for(const tk of allTopicKeys){
+    const rt = remoteTopicMap.get(tk);
+    const lt = localTopicMap.get(tk);
+    const delTs = mergedDelTopics[tk] || 0;
+    const latestUpdate = Math.max(rt ? (rt.updatedAt||remote.updatedAt||0) : 0, lt ? (lt.updatedAt||0) : 0);
+
+    // Nếu chủ đề đã bị xóa sau lần cập nhật cuối -> bỏ qua
+    if(delTs > 0 && delTs >= latestUpdate) continue;
+
+    const rWords = new Map((rt && Array.isArray(rt.words) ? rt.words : []).map(w => [String(w.id), w]));
+    const lWords = new Map((lt && Array.isArray(lt.words) ? lt.words : []).map(w => [String(w.id), w]));
+    const allWordKeys = new Set([...rWords.keys(), ...lWords.keys()]);
+
+    const words = [];
+    for(const wk of allWordKeys){
+      const rw = rWords.get(wk);
+      const lw = lWords.get(wk);
+      const wDelTs = mergedDelWords[wk] || 0;
+      const rwTs = rw ? (rw.updatedAt || remote.updatedAt || 0) : 0;
+      const lwTs = lw ? (lw.updatedAt || lt.updatedAt || 0) : 0;
+      const wLatest = Math.max(rwTs, lwTs);
+
+      if(wDelTs > 0 && wDelTs >= wLatest) continue;
+
+      // Chọn nội dung (t/r/m) theo mốc updatedAt mới hơn; LUÔN giữ box/masteredAt/priorityReview của máy hiện tại
+      const useLocalContent = lw && (!rw || lwTs > rwTs);
+      const src = useLocalContent ? lw : rw;
+      words.push({
+        id: src.id || genId(),
+        t: src.t,
+        r: src.r || '',
+        m: src.m,
         box: lw ? lw.box : 0,
-        masteredAt: lw ? (lw.masteredAt||null) : null,
-      };
-    });
-    return { id: rt.id, name: rt.name, words };
-  });
+        masteredAt: lw ? (lw.masteredAt || null) : null,
+        priorityReview: lw ? !!lw.priorityReview : false,
+        updatedAt: wLatest || now,
+      });
+    }
 
-  // Giữ lại chủ đề chỉ tồn tại cục bộ (chưa xuất hiện bên kho, ví dụ vừa thêm lúc offline)
-  const remoteIds = new Set(remote.topics.map(t=>t.id));
-  data.topics.forEach(lt=>{ if(!remoteIds.has(lt.id)) mergedTopics.push(lt); });
+    const useLocalName = lt && (!rt || (lt.updatedAt||0) > (rt.updatedAt||remote.updatedAt||0));
+    mergedTopics.push({
+      id: (rt || lt).id,
+      name: useLocalName ? lt.name : rt.name,
+      updatedAt: latestUpdate || now,
+      words,
+    });
+  }
 
   data.topics = mergedTopics;
-  data.nextTopicId = Math.max(data.nextTopicId||1, remote.nextTopicId||1);
-  data.updatedAt = Math.max(data.updatedAt||0, remote.updatedAt||0);
-  persistRaw();
+  data.deletedTopicIds = pruneTombstones(mergedDelTopics);
+  data.deletedWordIds = pruneTombstones(mergedDelWords);
+  data.updatedAt = Math.max(data.updatedAt || 0, remote.updatedAt || 0);
+
+  // Vô hiệu hóa báo thức trỏ tới chủ đề đã bị xóa từ máy khác
+  const validTopicIds = new Set(data.topics.map(t => String(t.id)));
+  data.alarms.forEach(a=>{
+    if(a.topicId !== null && a.topicId !== undefined && !validTopicIds.has(String(a.topicId))){
+      a.topicId = null;
+      a.enabled = false;
+    }
+  });
+
+  persistLocal();
+  return true;
+}
+
+function getTokenInputOrSaved(){
+  const tokenInp = document.getElementById('sync-token');
+  const typed = tokenInp ? tokenInp.value.trim() : '';
+  if(typed) sync.token = typed;
+  return sync.token;
 }
 
 async function createGist(){
-  const tokenInp = document.getElementById('sync-token');
-  if(tokenInp) sync.token = tokenInp.value.trim();
-  if(!sync.token){ state.syncStatus = 'Cần nhập Token trước.'; render(); return; }
+  const token = getTokenInputOrSaved();
+  if(!token){ state.syncStatus = 'Cần nhập Token trước.'; render(); return; }
   state.syncStatus = 'Đang tạo kho dữ liệu…';
   render();
   try{
     const res = await fetch('https://api.github.com/gists', {
       method:'POST',
-      headers:{ 'Authorization':'token '+sync.token, 'Content-Type':'application/json' },
+      headers:{
+        'Authorization':'Bearer ' + token,
+        'Accept':'application/vnd.github+json',
+        'Content-Type':'application/json'
+      },
       body: JSON.stringify({
         description: 'Vocab Alarm sync data - đừng xoá gist này',
         public: false,
         files: { 'vocab-alarm-data.json': { content: JSON.stringify(contentSnapshot()) } }
       })
     });
-    const json = await res.json();
-    if(json.id){
+    const json = await res.json().catch(()=>({}));
+    if(res.ok && json.id){
       sync.gistId = json.id;
       sync.enabled = true;
+      sync.etag = res.headers.get('ETag') || '';
       saveSyncConfig();
       state.syncStatus = 'Đã tạo kho thành công. Copy Gist ID bên dưới để dùng trên máy khác.';
     } else {
-      state.syncStatus = 'Không tạo được — kiểm tra Token có tick đúng quyền "gist" chưa. Chi tiết: ' + (json.message||'');
+      state.syncStatus = `Không tạo được (${res.status}) — kiểm tra Token có quyền "gist" chưa. ${json.message||''}`;
     }
   }catch(e){
     state.syncStatus = 'Lỗi mạng khi tạo kho, thử lại sau.';
@@ -613,170 +1090,274 @@ async function createGist(){
 }
 
 async function connectExisting(){
-  const tokenInp = document.getElementById('sync-token');
+  const token = getTokenInputOrSaved();
   const gistInp = document.getElementById('sync-gistid');
-  if(tokenInp) sync.token = tokenInp.value.trim();
-  if(gistInp) sync.gistId = gistInp.value.trim();
-  if(!sync.token || !sync.gistId){ state.syncStatus = 'Cần nhập cả Token và Gist ID.'; render(); return; }
+  const gistId = gistInp ? gistInp.value.trim() : sync.gistId;
+  if(!token || !gistId){ state.syncStatus = 'Cần nhập cả Token và Gist ID.'; render(); return; }
+  sync.gistId = gistId;
+  sync.etag = '';
   state.syncStatus = 'Đang tải dữ liệu từ kho…';
   render();
-  const remote = await pullFromGist();
-  if(remote){
-    mergeRemoteContent(remote);
+
+  const res = await pullFromGist({ conditional: false });
+  if(res && res.data){
+    mergeRemoteContent(res.data);
     sync.enabled = true;
     saveSyncConfig();
-    state.syncStatus = 'Kết nối thành công — đã tải bộ từ vựng về máy này (tiến độ học thuộc và báo thức riêng của máy này được giữ nguyên).';
+    state.syncStatus = 'Kết nối thành công — đã đồng bộ bộ từ vựng về máy này (tiến độ học thuộc và báo thức riêng được giữ nguyên).';
   } else {
+    sync.gistId = '';
     state.syncStatus = 'Không kết nối được — kiểm tra lại Token và Gist ID.';
   }
   render();
 }
 
-async function pullFromGist(){
+async function pullFromGist({ conditional = true } = {}){
   if(!sync.token || !sync.gistId) return null;
   try{
-    const res = await fetch('https://api.github.com/gists/'+sync.gistId, {
-      headers:{ 'Authorization':'token '+sync.token }
-    });
+    const headers = {
+      'Authorization':'Bearer ' + sync.token,
+      'Accept':'application/vnd.github+json'
+    };
+    if(conditional && sync.etag) headers['If-None-Match'] = sync.etag;
+
+    const res = await fetch('https://api.github.com/gists/' + encodeURIComponent(sync.gistId), { headers });
+    if(res.status === 304) return { notModified: true };
     if(!res.ok) return null;
+
+    const newEtag = res.headers.get('ETag');
+    if(newEtag){ sync.etag = newEtag; saveSyncConfig(); }
+
     const json = await res.json();
     const file = json.files && json.files['vocab-alarm-data.json'];
-    if(!file) return null;
-    return JSON.parse(file.content);
-  }catch(e){ return null; }
+    if(!file || typeof file.content !== 'string') return null;
+    return { notModified: false, data: JSON.parse(file.content) };
+  }catch(e){
+    return null;
+  }
 }
 
 async function pushToGist(){
-  if(!sync.token || !sync.gistId) return;
+  if(!sync.token || !sync.gistId) return false;
   try{
-    await fetch('https://api.github.com/gists/'+sync.gistId, {
+    const res = await fetch('https://api.github.com/gists/' + encodeURIComponent(sync.gistId), {
       method:'PATCH',
-      headers:{ 'Authorization':'token '+sync.token, 'Content-Type':'application/json' },
-      body: JSON.stringify({ files: { 'vocab-alarm-data.json': { content: JSON.stringify(contentSnapshot()) } } })
+      headers:{
+        'Authorization':'Bearer ' + sync.token,
+        'Accept':'application/vnd.github+json',
+        'Content-Type':'application/json'
+      },
+      body: JSON.stringify({
+        files: { 'vocab-alarm-data.json': { content: JSON.stringify(contentSnapshot()) } }
+      })
     });
+    if(!res.ok){
+      const err = await res.json().catch(()=>({}));
+      state.syncStatus = `Lỗi đồng bộ (${res.status}): ${err.message || 'Kiểm tra lại Token / Gist ID.'}`;
+      if(state.view === 'sync') render();
+      return false;
+    }
+    const newEtag = res.headers.get('ETag');
+    if(newEtag){ sync.etag = newEtag; saveSyncConfig(); }
     state.syncStatus = 'Đã đồng bộ lúc ' + new Date().toLocaleTimeString('vi-VN');
+    if(state.view === 'sync') render();
+    return true;
   }catch(e){
-    state.syncStatus = 'Lỗi đồng bộ — kiểm tra mạng.';
+    state.syncStatus = 'Lỗi mạng khi đồng bộ — sẽ thử lại sau.';
+    if(state.view === 'sync') render();
+    return false;
   }
-  if(state.view === 'sync') render();
 }
 
 async function syncNow(){
   state.syncStatus = 'Đang đồng bộ…';
   render();
-  const remote = await pullFromGist();
-  if(remote){
-    mergeRemoteContent(remote);
-    await pushToGist();
-    state.syncStatus = 'Đã đồng bộ xong — nội dung từ vựng khớp với các máy khác, tiến độ học thuộc của máy này được giữ nguyên.';
+  const res = await pullFromGist({ conditional: false });
+  if(res && res.data){
+    mergeRemoteContent(res.data);
+    const ok = await pushToGist();
+    if(ok){
+      state.syncStatus = 'Đã đồng bộ xong — nội dung từ vựng khớp với các máy khác, tiến độ học thuộc được giữ nguyên.';
+    }
   } else {
-    state.syncStatus = 'Không tải được từ kho — kiểm tra mạng.';
+    state.syncStatus = 'Không tải được từ kho — kiểm tra mạng, Token hoặc Gist ID.';
   }
   render();
 }
 
+let lastAutoSyncMs = 0;
+function isUserEditing(){
+  const el = document.activeElement;
+  if(el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT')) return true;
+  if(state.view === 'alarm-form') return true;
+  if(state.view === 'manage' && (state.importOpenFor !== null || state.sheetPreview !== null)) return true;
+  return false;
+}
+
 async function autoSyncCheck(){
   if(!sync.enabled || !sync.token || !sync.gistId) return;
-  if(state.view === 'ringing') return;
-  const remote = await pullFromGist();
-  if(!remote) return;
-  if((remote.updatedAt||0) > (data.updatedAt||0)){
-    mergeRemoteContent(remote);
-    render();
-  }
+  if(document.hidden || state.view === 'ringing') return;
+  const now = Date.now();
+  if(now - lastAutoSyncMs < 15000) return;
+  lastAutoSyncMs = now;
+
+  const res = await pullFromGist({ conditional: true });
+  if(!res || res.notModified || !res.data) return;
+
+  mergeRemoteContent(res.data);
+  if(!isUserEditing()) render();
 }
 setInterval(autoSyncCheck, 30000);
 
-// Box 0-1: multiple choice (easier). Box 2+ (closer to "mastered"): type the answer yourself —
-// harder, no options to lean on. Decided once per word per appearance in the queue so it doesn't
-// flip mid-question on re-render. Chiều "Việt → Anh" (luyện nói) luôn bắt gõ tay, bất kể box,
-// vì mục đích là buộc bật ra đúng cụm tiếng Anh, không phải nhận diện qua đáp án có sẵn.
+// ============================================================
+// Quiz / Alarmy Ringing Screen
+// ============================================================
 function questionTypeFor(word, direction){
   if(direction === 'vi-en') return 'type';
-  if(!word._qtype) word._qtype = word.box >= 2 ? 'type' : 'mc';
-  return word._qtype;
-}
-function normalizeAnswer(s){
-  return String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
+  const meta = getWordMeta(word);
+  if(!meta.qtype) meta.qtype = word.box >= 2 ? 'type' : 'mc';
+  return meta.qtype;
 }
 
 function renderRinging(){
   const total = state.queueStart;
   const remaining = state.queue.length;
-  const done = total - remaining;
-  const dialPct = total>0 ? Math.round(done/total*100) : 100;
+  const done = Math.max(0, total - remaining);
+  const dialPct = total > 0 ? Math.round(done / total * 100) : 100;
   const current = state.queue[0];
-  if(!current){ return renderSuccess(); }
+  if(!current) return renderSuccess();
 
   const isPractice = state.mode === 'practice';
+  const isStrictAlarm = !isPractice && state.strict;
+  const hasTimeout = isStrictAlarm && state.timeoutSec > 0;
+  const isWaitingStart = hasTimeout && state.alarmPhase === 'ringing';
   const direction = state.direction || 'en-vi';
   const isReverse = direction === 'vi-en';
   const qtype = questionTypeFor(current, direction);
-  // en-vi: hiện từ tiếng Anh (t), trả lời bằng nghĩa tiếng Việt (m).
-  // vi-en: hiện nghĩa tiếng Việt (m), trả lời bằng đúng cụm tiếng Anh đã nhập (t) — luyện nói/gõ phản xạ.
+  const meta = getWordMeta(current);
+  const topic = topicById(state.activeTopicId);
+  const now = new Date();
+
+  // Màn chờ bấm "Bắt đầu trả lời" (kiểu Alarmy): còi đang reo lớn, bấm vào sẽ tạm im và đếm ngược 10s
+  if(isWaitingStart){
+    return `
+      <div class="ring-screen pulse">
+        <div class="alarm-tag">${isReverse?'Báo thức đang reo — Việt → Anh':'Báo thức đang reo'}</div>
+        <div class="alarm-time-big" id="ring-clock">${fmtTime(now.getHours(), now.getMinutes())}</div>
+        <div class="alarm-strict-pill">🔒 ALARMY MODE — ĐÚNG HẾT 100% MỚI TẮT</div>
+        ${state.audioBlocked ? `<button class="audio-unlock-btn" id="unlock-audio-btn">🔇 Trình duyệt tạm chặn âm thanh — Chạm để bật lại còi</button>` : ''}
+        <div class="dial-wrap">
+          <div class="ring" style="--pct:${dialPct}; width:84px; height:84px;">
+            <div class="ring-inner" style="width:70px; height:70px; font-size:13px;">${done}/${total}</div>
+          </div>
+        </div>
+        <div class="dial-label">${topic ? escapeHtml(topic.name) + ' · ' : ''}cần trả lời đúng ${remaining} từ</div>
+        ${state.timedOutReset ? `
+          <div class="alarm-timeout-banner">
+            ⏰ <b>Quá ${state.timeoutSec} giây không thao tác!</b><br>
+            Chuông đã kêu lại và tiến độ đã bị đặt lại từ đầu (0/${total}).
+          </div>
+        ` : ''}
+        <div class="alarm-wait-card">
+          <div class="alarm-wait-title">Dậy làm bài để tắt chuông!</div>
+          <div class="alarm-wait-sub">
+            Bấm nút dưới đây để <b>tạm ngừng chuông</b> và bắt đầu trả lời.<br>
+            Nếu dừng thao tác quá <b>${state.timeoutSec} giây</b>, chuông sẽ kêu lại và bắt trả lời lại từ đầu.
+          </div>
+          <button class="cta" id="start-answering-btn" style="margin-top:20px;">▶ Bắt đầu trả lời (tạm ngắt chuông ${state.timeoutSec}s)</button>
+        </div>
+      </div>
+    `;
+  }
+
   const promptText = isReverse ? current.m : current.t;
   const answerText = isReverse ? current.t : current.m;
 
   let bodyHtml;
   if(qtype === 'mc'){
-    const opts = current._options || (current._options = shuffle([current.m, ...distractors(state.activeTopicId, current)]));
-    bodyHtml = `<div class="opts">${opts.map(o=>{
+    if(!meta.options){
+      meta.options = shuffle([current.m, ...distractors(state.activeTopicId, current)]);
+    }
+    bodyHtml = `<div class="opts">${meta.options.map(o=>{
       let cls = 'opt';
       if(state.lastAnswer){
         if(o === current.m) cls += ' correct';
         else if(o === state.lastAnswer.picked && !state.lastAnswer.ok) cls += ' wrong';
       }
-      return `<button class="${cls}" data-opt="${encodeURIComponent(o)}">${escapeHtml(o)}</button>`;
+      return `<button class="${cls}" data-opt="${encodeURIComponent(o)}" ${state.lastAnswer?'disabled':''}>${escapeHtml(o)}</button>`;
     }).join('')}</div>`;
   } else {
     const answered = !!state.lastAnswer;
     const wrongTyped = answered && !state.lastAnswer.ok;
-    const attempts = current._wrongAttempts || 0;
+    const attempts = meta.wrongAttempts || 0;
     const showReveal = wrongTyped && (isReverse || attempts >= 3);
-    const remainingTries = 3 - attempts;
+    const remainingTries = Math.max(0, 3 - attempts);
     bodyHtml = `
       <div class="type-answer-wrap">
         <input type="text" id="type-answer-input" class="type-answer-input ${wrongTyped?'wrong-input':''} ${answered && state.lastAnswer.ok?'correct-input':''}"
           placeholder="${isReverse?'Gõ lại cụm tiếng Anh…':'Gõ nghĩa của từ…'}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
-          value="${answered ? escapeAttr(state.lastAnswer.picked) : escapeAttr(state.typedValue||'')}" ${answered?'disabled':''}>
+          value="${answered ? escapeHtml(state.lastAnswer.picked) : escapeHtml(state.typedValue||'')}" ${answered?'disabled':''}>
         ${!answered ? `<button class="cta" id="type-submit-btn" style="margin-top:10px;">Kiểm tra</button>` : ''}
-        ${showReveal ? `<div class="hint" style="text-align:left; margin-top:8px;">Đáp án đúng: <b style="color:var(--sage);">${escapeHtml(answerText)}</b></div>`
-          : (wrongTyped ? `<div class="hint" style="text-align:left; margin-top:8px;">Sai rồi, thử lại nhé — gõ sai ${remainingTries<=0?0:remainingTries} lần nữa sẽ được gợi ý đáp án.</div>` : '')}
+        ${showReveal ? `<div class="hint" style="text-align:left; margin-top:8px;">Đáp án đúng: <b style="color:var(--sage);">${escapeHtml(answerText)}</b>${isStrictAlarm ? ' — nhớ kỹ để trả lời lại cho đúng ở câu sau nhé!' : ''}</div>`
+          : (wrongTyped ? `<div class="hint" style="text-align:left; margin-top:8px;">Sai rồi, thử lại nhé — gõ sai ${remainingTries} lần nữa sẽ hiện gợi ý đáp án.</div>` : '')}
       </div>
     `;
   }
 
-  const attemptsForToast = current._wrongAttempts || 0;
-  const gaveUpForToast = !isReverse && attemptsForToast >= 3;
+  const attemptsForToast = meta.wrongAttempts || 0;
+  const gaveUpForToast = !isStrictAlarm && !isReverse && attemptsForToast >= 3;
   const toast = state.lastAnswer
-    ? (state.lastAnswer.ok ? '<div class="toast ok">Chính xác — box '+state.lastAnswer.newBox+'</div>'
-      : (gaveUpForToast
-        ? '<div class="toast bad">Sai đủ 3 lần — bỏ qua từ này, lần luyện tập sau sẽ ưu tiên hỏi lại.</div>'
-        : '<div class="toast bad">Sai rồi. '+(isPractice?'Từ này sẽ quay lại sau.':'Chuông vẫn kêu, từ này sẽ quay lại sau.')+'</div>'))
+    ? (state.lastAnswer.ok
+        ? `<div class="toast ok">Chính xác${state.isReviewRound ? ' (ôn tập)' : ' — box ' + state.lastAnswer.newBox}</div>`
+        : (gaveUpForToast
+            ? '<div class="toast bad">Sai đủ 3 lần — bỏ qua từ này, lượt sau sẽ ưu tiên hỏi lại.</div>'
+            : `<div class="toast bad">Sai rồi. ${isPractice ? 'Từ này sẽ quay lại sau.' : (isStrictAlarm ? 'Chế độ Alarmy: phải trả lời đúng từ này mới tắt chuông!' : 'Chuông vẫn kêu, từ này sẽ quay lại sau.')}</div>`))
     : '<div class="toast"></div>';
 
-  const now = new Date();
+  let timerHtml = '';
+  if(hasTimeout){
+    const elapsed = state.lastActivityAt ? (Date.now() - state.lastActivityAt) : 0;
+    const remMs = Math.max(0, state.timeoutSec * 1000 - elapsed);
+    const remSec = (remMs / 1000).toFixed(1);
+    const pctLeft = Math.max(0, Math.min(100, (remMs / (state.timeoutSec * 1000)) * 100));
+    const isDanger = remMs <= 3000;
+    timerHtml = `
+      <div class="alarm-timer-wrap">
+        <div class="alarm-timer-head">
+          <span>🔇 Đã tạm ngắt chuông (chậm sẽ kêu lại từ đầu)</span>
+          <span class="alarm-timer-val ${isDanger?'danger':''}" id="alarm-timer-text">⏱ ${remSec}s</span>
+        </div>
+        <div class="alarm-timer-track">
+          <div class="alarm-timer-fill ${isDanger?'danger':''}" id="alarm-timer-fill" style="width:${pctLeft.toFixed(1)}%"></div>
+        </div>
+      </div>
+    `;
+  }
+
   return `
     <div class="ring-screen ${(state.wrongPulse && !isPractice)?'pulse':''}">
       ${isPractice ? `
         <div class="topbar" style="margin-bottom:-4px;">
-          <div class="alarm-tag" style="text-align:left;">${isReverse?'Đang luyện tập — Việt → Anh':'Đang luyện tập'}</div>
+          <div class="alarm-tag" style="text-align:left;">${isReverse?'Luyện tập — Việt → Anh':'Đang luyện tập'}${state.isReviewRound?' (Ôn tập)':''}</div>
           <button class="icon-btn" id="exit-practice-btn" aria-label="Thoát">✕</button>
         </div>
       ` : `
-        <div class="alarm-tag">${isReverse?'Báo thức đang reo — Việt → Anh':'Báo thức đang reo'}</div>
-        <div class="alarm-time-big">${fmtTime(now.getHours(), now.getMinutes())}</div>
+        <div class="alarm-tag">${isReverse?'Đang tắt báo thức — Việt → Anh':'Đang tắt báo thức'}</div>
+        <div class="alarm-time-big" id="ring-clock">${fmtTime(now.getHours(), now.getMinutes())}</div>
+        ${isStrictAlarm ? `<div class="alarm-strict-pill">🔒 ALARMY MODE — ĐÚNG HẾT 100% MỚI TẮT</div>` : ''}
+        ${(!hasTimeout && state.audioBlocked) ? `<button class="audio-unlock-btn" id="unlock-audio-btn">🔇 Trình duyệt tạm chặn âm thanh — Chạm để bật lại còi</button>` : ''}
       `}
       <div class="dial-wrap">
         <div class="ring" style="--pct:${dialPct}; width:84px; height:84px;">
           <div class="ring-inner" style="width:70px; height:70px; font-size:13px;">${done}/${total}</div>
         </div>
       </div>
-      <div class="dial-label">${isPractice ? `còn ${remaining} từ` : `còn ${remaining} từ để tắt chuông`}</div>
+      <div class="dial-label">${isPractice ? `còn ${remaining} từ` : `còn ${remaining} từ đúng nữa để tắt chuông`}</div>
+      ${timerHtml}
       <div class="qcard ${state.shake?'shake':''}">
-        <div class="qcard-label">${isReverse ? 'Cụm tiếng Anh cho nghĩa này là gì? (gõ đúng như bạn đã nhập)' : (qtype==='mc' ? 'Nghĩa của từ này là gì?' : 'Gõ nghĩa của từ này (đã lên box cao — luyện gõ cho chắc):')}</div>
+        <div class="qcard-label">${isReverse ? 'Cụm tiếng Anh cho nghĩa này là gì?' : (qtype==='mc' ? 'Nghĩa của từ này là gì?' : 'Gõ nghĩa của từ này (luyện nhớ chủ động):')}</div>
         <div class="qterm">${escapeHtml(promptText)}</div>
-        ${(!isReverse && current.r) ? `<div style="font-family:'IBM Plex Mono'; font-size:13px; color:var(--mist-dim); margin-top:2px;">${escapeHtml(current.r)}</div>` : ''}
+        ${(!isReverse && current.r) ? `<div style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--mist-dim); margin-top:2px;">${escapeHtml(current.r)}</div>` : ''}
         ${bodyHtml}
         ${toast}
         ${state.lastAnswer ? `<button class="cta" id="continue-btn" style="margin-top:14px;">Tiếp tục →</button>` : ''}
@@ -788,101 +1369,131 @@ function renderRinging(){
 function renderSuccess(){
   const topic = topicById(state.activeTopicId);
   const masteredNow = state.masteredThisSession;
+  const isPractice = state.mode === 'practice';
   const banner = state.topicJustCompleted !== null
-    ? `<div class="banner">Chủ đề "${escapeHtml(topic?topic.name:'')}" đã hoàn thành 100%! Vào "Quản lý từ vựng" để thêm từ mới, hoặc sửa khung giờ này để gán sang chủ đề khác.</div>`
+    ? `<div class="banner">Chủ đề "${escapeHtml(topic?topic.name:'')}" đã đạt 100% thuộc! Bạn có thể thêm từ mới hoặc tiếp tục ôn tập ngẫu nhiên.</div>`
     : '';
 
   return `
     <div class="success-screen">
       <div class="check">✓</div>
-      <div class="success-title">Chuông đã tắt</div>
-      <div class="success-sub">Bạn đã trả lời đúng hết từ trong hàng đợi hôm nay.</div>
+      <div class="success-title">${isPractice ? 'Hoàn thành luyện tập' : 'Chuông đã tắt'}</div>
+      <div class="success-sub">${isPractice
+        ? (state.isReviewRound ? 'Bạn đã hoàn thành lượt ôn tập các từ đã thuộc.' : 'Bạn đã hoàn thành lượt luyện tập hôm nay.')
+        : 'Bạn đã trả lời đúng hết toàn bộ từ yêu cầu để tắt chuông.'}</div>
       <div class="stat-row">
         <div class="stat"><div class="stat-num">${state.queueStart}</div><div class="stat-lbl">từ đã ôn</div></div>
         <div class="stat"><div class="stat-num">${masteredNow.length}</div><div class="stat-lbl">vừa thuộc</div></div>
-        <div class="stat"><div class="stat-num">${state.wrongCount}</div><div class="stat-lbl">lần trả lời sai</div></div>
+        <div class="stat"><div class="stat-num">${state.wrongCount}</div><div class="stat-lbl">lần sai</div></div>
       </div>
       ${banner}
-      ${topic?`
+      ${topic ? `
       <div class="word-list">
         <div class="section-label" style="margin-top:0;">Trạng thái từ trong "${escapeHtml(topic.name)}"</div>
-        ${topic.words.map(w=>`<div class="word-row"><span class="term">${escapeHtml(w.t)}${w.r?' <span style="color:var(--mist-dim); font-size:11px;">('+escapeHtml(w.r)+')</span>':''}</span><span class="meaning">${w.box>=3?'đã thuộc':'box '+w.box}</span></div>`).join('')}
+        ${topic.words.slice(0, 60).map(w=>`<div class="word-row"><span class="term">${escapeHtml(w.t)}${w.r?' <span style="color:var(--mist-dim); font-size:11px;">('+escapeHtml(w.r)+')</span>':''}</span><span class="meaning">${w.box>=3?'đã thuộc':'box '+w.box}</span></div>`).join('')}
+        ${topic.words.length > 60 ? `<div class="hint">…và ${topic.words.length - 60} từ khác trong chủ đề.</div>` : ''}
       </div>` : ''}
       <button class="cta ghost" id="back-btn" style="margin-top:26px;">Quay lại màn hình chính</button>
     </div>
   `;
 }
 
+// ============================================================
+// Import Excel / CSV / PDF (O(N) với Map + Lazy-loaded libs)
+// ============================================================
 function extractLinesFromTextContent(items){
-  // group text items into rows by their vertical position, then sort each row left-to-right
-  const rows = [];
-  items.forEach(it=>{
+  // Gom theo bucket Y O(N) thay vì rows.find() O(N^2)
+  const buckets = new Map();
+  for(const it of items){
     const y = Math.round(it.transform[5]);
-    let row = rows.find(r=>Math.abs(r.y - y) <= 2);
-    if(!row){ row = {y, items:[]}; rows.push(row); }
+    const bucketKey = Math.round(y / 3);
+    let row = buckets.get(bucketKey);
+    if(!row){ row = { y, items: [] }; buckets.set(bucketKey, row); }
     row.items.push(it);
-  });
-  rows.sort((a,b)=> b.y - a.y);
+  }
+  const rows = Array.from(buckets.values()).sort((a,b) => b.y - a.y);
   return rows.map(r=>{
-    r.items.sort((a,b)=> a.transform[4] - b.transform[4]);
-    return r.items.map(it=>it.str).join(' ').replace(/\s+/g,' ').trim();
+    r.items.sort((a,b) => a.transform[4] - b.transform[4]);
+    return r.items.map(it => it.str).join(' ').replace(/\s+/g,' ').trim();
   }).filter(Boolean);
 }
 
-function guessTermMeaningLine(line){
-  const seps = [' - ', ' – ', ' — ', ':', '\t', '  '];
+function parseTermMeaningLine(line){
+  // Ưu tiên các dấu ngăn cách có khoảng trắng hoặc rõ ràng để không làm hỏng từ có dấu gạch nối (well-known)
+  const seps = [' - ', ' – ', ' — ', '\t', ':', '  '];
   for(const sep of seps){
     const idx = line.indexOf(sep);
     if(idx > 0 && idx < line.length - sep.length){
       const left = line.slice(0, idx).trim();
       const right = line.slice(idx + sep.length).trim();
-      if(left && right && left.length < 40) return `${left} - ${right}`;
+      if(left && right) return { t: left, m: right };
     }
   }
+  const dashIdx = line.indexOf('-');
+  if(dashIdx > 0 && dashIdx < line.length - 1){
+    const left = line.slice(0, dashIdx).trim();
+    const right = line.slice(dashIdx + 1).trim();
+    if(left && right) return { t: left, m: right };
+  }
+  return null;
+}
+
+function guessTermMeaningLine(line){
+  const parsed = parseTermMeaningLine(line);
+  if(parsed && parsed.t.length < 45) return `${parsed.t} - ${parsed.m}`;
   return line;
 }
 
 async function handleSheetFile(file){
-  state.sheetStatus = "Đang đọc file…";
+  state.sheetStatus = "Đang tải thư viện đọc Excel/CSV…";
   state.sheetPreview = null;
   render();
   try{
+    await ensureXlsx();
+    state.sheetStatus = "Đang đọc file…";
+    render();
+
     let wb;
     if(/\.csv$/i.test(file.name)){
       const text = await file.text();
-      wb = XLSX.read(text, {type:'string'});
+      wb = XLSX.read(text, { type:'string' });
     } else {
       const buf = await file.arrayBuffer();
-      wb = XLSX.read(buf, {type:'array'});
+      wb = XLSX.read(buf, { type:'array' });
     }
     const sheet = wb.Sheets[wb.SheetNames[0]];
-    const rows = XLSX.utils.sheet_to_json(sheet, {header:1, defval:''});
+    const rows = XLSX.utils.sheet_to_json(sheet, { header:1, defval:'' });
 
-    // detect header row (first row containing text) then skip it
     let startIdx = 0;
-    if(rows.length && rows[0].some(c=>String(c).trim())){
-      const first = rows[0].map(c=>String(c).toLowerCase());
-      if(first.some(c=>c.includes('chủ đề') || c.includes('từ') || c.includes('nghĩa') || c.includes('topic') || c.includes('word'))){
+    if(rows.length && rows[0].some(c => String(c).trim())){
+      const first = rows[0].map(c => String(c).toLowerCase());
+      if(first.some(c => c.includes('chủ đề') || c.includes('từ') || c.includes('nghĩa') || c.includes('topic') || c.includes('word'))){
         startIdx = 1;
       }
     }
 
-    const grouped = {}; // topicName -> [{t,r,m}]
+    const now = Date.now();
+    const groupedMaps = new Map(); // topicName -> Map(normTerm -> word)
     for(let i=startIdx; i<rows.length; i++){
       const row = rows[i];
-      if(!row || row.every(c=>String(c).trim()==='')) continue;
+      if(!row || row.every(c => String(c).trim() === '')) continue;
       const topicName = String(row[0]||'').trim() || 'Nhập từ file';
       const t = String(row[1]||'').trim();
       const r = String(row[2]||'').trim();
       const m = String(row[3]||'').trim();
       if(!t || !m) continue;
-      if(!grouped[topicName]) grouped[topicName] = [];
-      // Nếu chính file này có 2 dòng cùng 1 từ, chỉ giữ dòng cuối cùng thay vì tạo 2 bản ghi trùng.
-      const dupIdx = grouped[topicName].findIndex(w=>normalizeAnswer(w.t)===normalizeAnswer(t));
-      if(dupIdx>=0) grouped[topicName][dupIdx] = {id:grouped[topicName][dupIdx].id, t, r, m, box:0};
-      else grouped[topicName].push({id:genId(), t, r, m, box:0});
+
+      let wMap = groupedMaps.get(topicName);
+      if(!wMap){ wMap = new Map(); groupedMaps.set(topicName, wMap); }
+      const key = normalizeAnswer(t);
+      const prev = wMap.get(key);
+      wMap.set(key, { id: prev ? prev.id : genId(), t, r, m, box:0, updatedAt: now });
     }
 
+    const grouped = {};
+    for(const [topicName, wMap] of groupedMaps.entries()){
+      grouped[topicName] = Array.from(wMap.values());
+    }
     const topicNames = Object.keys(grouped);
     if(topicNames.length === 0){
       state.sheetStatus = "Không tìm thấy dòng từ vựng hợp lệ nào. Kiểm tra lại file có đủ cột Từ và Nghĩa không.";
@@ -891,13 +1502,16 @@ async function handleSheetFile(file){
     }
 
     state.sheetPendingData = grouped;
-    state.sheetPreview = topicNames.map(name=>{
-      const existing = data.topics.find(t=>t.name === name);
-      return { name, count: grouped[name].length, isNew: !existing };
-    });
-    state.sheetStatus = `Đọc được ${topicNames.length} chủ đề, tổng ${topicNames.reduce((s,n)=>s+grouped[n].length,0)} từ. Từ trùng với từ đã có (cùng cột "Từ") sẽ được cập nhật cách đọc/nghĩa chứ không tạo bản ghi mới. Xem lại danh sách bên dưới rồi xác nhận.`;
+    const existingNames = new Set(data.topics.map(t => t.name));
+    state.sheetPreview = topicNames.map(name=>({
+      name,
+      count: grouped[name].length,
+      isNew: !existingNames.has(name)
+    }));
+    const totalWords = topicNames.reduce((s,n)=> s + grouped[n].length, 0);
+    state.sheetStatus = `Đọc được ${topicNames.length} chủ đề, tổng ${totalWords} từ. Từ trùng sẽ tự cập nhật cách đọc/nghĩa (giữ nguyên box).`;
   }catch(e){
-    state.sheetStatus = "Không đọc được file này. Kiểm tra định dạng .xlsx/.csv và đúng thứ tự cột như template.";
+    state.sheetStatus = "Không đọc được file này. Kiểm tra định dạng .xlsx/.csv và kết nối (nếu mới mở lần đầu).";
   }
   render();
 }
@@ -905,320 +1519,588 @@ async function handleSheetFile(file){
 function confirmSheetImport(){
   const grouped = state.sheetPendingData;
   if(!grouped) return;
+  const now = Date.now();
   let added = 0, updated = 0;
-  Object.keys(grouped).forEach(name=>{
-    let topic = data.topics.find(t=>t.name === name);
+
+  const topicByName = new Map(data.topics.map(t => [t.name, t]));
+  for(const name of Object.keys(grouped)){
+    let topic = topicByName.get(name);
     if(!topic){
-      topic = { id: data.nextTopicId++, name, words: [] };
+      topic = { id: 't_' + genId(), name, words: [], updatedAt: now };
       data.topics.push(topic);
+      topicByName.set(name, topic);
+    } else {
+      topic.updatedAt = now;
     }
-    grouped[name].forEach(w=>{
-      // Khớp theo từ (không phân biệt hoa/thường, khoảng trắng thừa) với từ đã có sẵn trong chủ đề —
-      // nếu trùng thì cập nhật cách đọc/nghĩa (giữ nguyên box/tiến độ đang có), không tạo bản ghi mới,
-      // để nhập lại cùng 1 file (hoặc file có từ trùng) nhiều lần không bị nhân đôi từ vựng.
-      const existing = topic.words.find(ew=>normalizeAnswer(ew.t)===normalizeAnswer(w.t));
+
+    // O(N + M) thay vì O(N * M)
+    const wordMap = new Map(topic.words.map(ew => [normalizeAnswer(ew.t), ew]));
+    for(const w of grouped[name]){
+      const key = normalizeAnswer(w.t);
+      const existing = wordMap.get(key);
       if(existing){
         existing.r = w.r;
         existing.m = w.m;
+        existing.updatedAt = now;
         updated++;
       } else {
         topic.words.push(w);
+        wordMap.set(key, w);
         added++;
       }
-    });
-  });
+    }
+  }
+
   state.sheetPendingData = null;
   state.sheetPreview = null;
-  state.sheetStatus = `Đã nhập xong — thêm mới ${added} từ, cập nhật ${updated} từ đã có sẵn (không tạo trùng lặp).`;
+  state.sheetStatus = `Đã nhập xong — thêm mới ${added} từ, cập nhật ${updated} từ đã có.`;
   persist();
   render();
 }
 
-async function extractPdfToDraft(ti, file){
-  state.pdfStatus[ti] = "Đang đọc PDF…";
+async function extractPdfToDraft(tid, file){
+  state.pdfStatus[tid] = "Đang tải thư viện đọc PDF…";
   render();
   try{
+    await ensurePdfJs();
+    state.pdfStatus[tid] = "Đang đọc PDF…";
+    render();
+
     const buf = await file.arrayBuffer();
-    const pdf = await pdfjsLib.getDocument({data: buf}).promise;
+    const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
     let allLines = [];
     for(let p=1; p<=pdf.numPages; p++){
       const page = await pdf.getPage(p);
       const content = await page.getTextContent();
       allLines = allLines.concat(extractLinesFromTextContent(content.items));
     }
-    const formatted = allLines.map(guessTermMeaningLine).join('\n');
-    state.pdfDraft[ti] = formatted;
-    state.pdfStatus[ti] = `Đã đọc ${pdf.numPages} trang, ${allLines.length} dòng — kiểm tra lại bên dưới rồi bấm "Nhập vào chủ đề".`;
-    state.importOpenFor = ti;
+    state.pdfDraft[tid] = allLines.map(guessTermMeaningLine).join('\n');
+    state.pdfStatus[tid] = `Đã đọc ${pdf.numPages} trang, ${allLines.length} dòng — kiểm tra lại bên dưới rồi bấm "Nhập vào chủ đề".`;
+    state.importOpenFor = tid;
   }catch(e){
-    state.pdfStatus[ti] = "Không đọc được file này. Thử PDF khác hoặc dán tay vào ô nhập nhanh.";
+    state.pdfStatus[tid] = "Không đọc được file PDF này. Thử PDF khác hoặc dán tay vào ô nhập nhanh.";
   }
   render();
 }
 
-function bindEvents(){
-  const manageBtn = document.getElementById('manage-btn');
-  if(manageBtn) manageBtn.onclick = ()=>{ state.view='manage'; render(); };
+// ============================================================
+// Event Delegation (gắn 1 lần duy nhất trên #app — không re-bind!)
+// ============================================================
+const appEl = document.getElementById('app');
 
-  const notifBtn = document.getElementById('notif-btn');
-  if(notifBtn) notifBtn.onclick = ()=>{ Notification.requestPermission().then(()=> render()); };
+appEl.addEventListener('click', (e)=>{
+  const target = e.target.closest('button');
+  if(!target) return;
 
-  const syncBtn = document.getElementById('sync-btn');
-  if(syncBtn) syncBtn.onclick = ()=>{ state.view='sync'; state.syncStatus=''; render(); };
-  const backSetupBtn2 = document.getElementById('back-setup-btn2');
-  if(backSetupBtn2) backSetupBtn2.onclick = ()=>{ state.view='setup'; render(); };
-  const createGistBtn = document.getElementById('create-gist-btn');
-  if(createGistBtn) createGistBtn.onclick = createGist;
-  const connectGistBtn = document.getElementById('connect-gist-btn');
-  if(connectGistBtn) connectGistBtn.onclick = connectExisting;
-  const syncNowBtn = document.getElementById('sync-now-btn');
-  if(syncNowBtn) syncNowBtn.onclick = syncNow;
-  const disconnectSyncBtn = document.getElementById('disconnect-sync-btn');
-  if(disconnectSyncBtn) disconnectSyncBtn.onclick = ()=>{
-    sync = {token: sync.token, gistId:'', enabled:false};
-    saveSyncConfig();
-    state.syncStatus = 'Đã ngắt kết nối đồng bộ trên máy này.';
-    render();
-  };
-
-  const backSetupBtn = document.getElementById('back-setup-btn');
-  if(backSetupBtn) backSetupBtn.onclick = ()=>{ state.view='setup'; state.importOpenFor=null; render(); };
-
-  const addAlarmBtn = document.getElementById('add-alarm-btn');
-  if(addAlarmBtn) addAlarmBtn.onclick = ()=>{ state.editingAlarmId = null; state.view='alarm-form'; render(); };
-
-  document.querySelectorAll('[data-toggle-alarm]').forEach(el=>{
-    el.onchange = ()=>{
-      const id = parseInt(el.dataset.toggleAlarm,10);
-      const a = data.alarms.find(x=>x.id===id);
-      if(a){ a.enabled = el.checked; persistLocal(); }
-    };
-  });
-
-  document.querySelectorAll('[data-practice-topic]').forEach(el=>{
-    el.onclick = ()=>{
-      const id = parseInt(el.dataset.practiceTopic,10);
-      const direction = el.dataset.direction || 'en-vi';
-      startRinging(id, 'practice', direction);
-    };
-  });
-
-  document.querySelectorAll('[data-try-alarm]').forEach(el=>{
-    el.onclick = ()=>{
-      const id = parseInt(el.dataset.tryAlarm,10);
-      const a = data.alarms.find(x=>x.id===id);
-      if(a && a.topicId) startRinging(a.topicId, 'alarm', a.direction || 'en-vi');
-    };
-  });
-
-  document.querySelectorAll('[data-edit-alarm]').forEach(el=>{
-    el.onclick = ()=>{ state.editingAlarmId = parseInt(el.dataset.editAlarm,10); state.view='alarm-form'; render(); };
-  });
-
-  document.querySelectorAll('[data-del-alarm]').forEach(el=>{
-    el.onclick = ()=>{
-      const id = parseInt(el.dataset.delAlarm,10);
-      data.alarms = data.alarms.filter(a=>a.id!==id);
-      persistLocal(); render();
-    };
-  });
-
-  const cancelAlarmBtn = document.getElementById('cancel-alarm-btn');
-  if(cancelAlarmBtn) cancelAlarmBtn.onclick = ()=>{ state.view='setup'; render(); };
-
-  const saveAlarmBtn = document.getElementById('save-alarm-btn');
-  if(saveAlarmBtn) saveAlarmBtn.onclick = ()=>{
-    const timeVal = document.getElementById('alarm-time-input').value;
-    const topicId = parseInt(document.getElementById('alarm-topic-select').value,10) || null;
-    const direction = document.getElementById('alarm-direction-select').value || 'en-vi';
-    if(!timeVal){ return; }
-    const [h,m] = timeVal.split(':').map(Number);
-    if(state.editingAlarmId === null){
-      data.alarms.push({ id: data.nextAlarmId++, hour:h, min:m, topicId, direction, enabled:true, lastTriggeredDate:null });
-    } else {
-      const a = data.alarms.find(x=>x.id===state.editingAlarmId);
-      if(a){ a.hour=h; a.min=m; a.topicId=topicId; a.direction=direction; }
-    }
-    persistLocal(); state.view='setup'; render();
-  };
-
-  const deleteAlarmBtn = document.getElementById('delete-alarm-btn');
-  if(deleteAlarmBtn) deleteAlarmBtn.onclick = ()=>{
-    data.alarms = data.alarms.filter(a=>a.id!==state.editingAlarmId);
-    persistLocal(); state.view='setup'; render();
-  };
-
-  document.querySelectorAll('[data-opt]').forEach(el=>{
-    el.onclick = ()=> handleAnswer(decodeURIComponent(el.dataset.opt));
-  });
-
-  const typeInput = document.getElementById('type-answer-input');
-  if(typeInput){
-    typeInput.focus();
-    typeInput.oninput = ()=>{ state.typedValue = typeInput.value; };
-    typeInput.onkeydown = (e)=>{ if(e.key==='Enter'){ e.preventDefault(); handleAnswer(typeInput.value); } };
+  if(target.id === 'unlock-audio-btn'){
+    primeAudio();
+    startSiren();
+    return;
   }
-  const typeSubmitBtn = document.getElementById('type-submit-btn');
-  if(typeSubmitBtn) typeSubmitBtn.onclick = ()=>{
+  if(target.id === 'start-answering-btn'){
+    enterAnsweringPhase();
+    return;
+  }
+  if(target.id === 'copy-shortcut-url-btn'){
+    const inp = document.getElementById('shortcut-url-input');
+    if(!inp) return;
+    const text = inp.value;
+    const markCopied = ()=>{
+      target.textContent = 'Đã copy ✓';
+      setTimeout(()=>{ if(document.body.contains(target)) target.textContent = 'Copy link'; }, 1800);
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(markCopied).catch(()=>{
+        inp.select();
+        try{ document.execCommand('copy'); }catch(err){}
+        markCopied();
+      });
+    } else {
+      inp.select();
+      try{ document.execCommand('copy'); }catch(err){}
+      markCopied();
+    }
+    return;
+  }
+  if(target.id === 'manage-btn'){ state.view = 'manage'; render(); return; }
+  if(target.id === 'notif-btn'){ Notification.requestPermission().then(()=> render()); return; }
+  if(target.id === 'sync-btn'){ state.view = 'sync'; state.syncStatus = ''; render(); return; }
+  if(target.id === 'back-setup-btn2'){ state.view = 'setup'; render(); return; }
+  if(target.id === 'create-gist-btn'){ createGist(); return; }
+  if(target.id === 'connect-gist-btn'){ connectExisting(); return; }
+  if(target.id === 'sync-now-btn'){ syncNow(); return; }
+  if(target.id === 'disconnect-sync-btn'){
+    if(!confirm('Ngắt kết nối đồng bộ và xoá GitHub Token khỏi máy này?')) return;
+    sync = { token:'', gistId:'', enabled:false, etag:'' };
+    saveSyncConfig();
+    state.syncStatus = 'Đã ngắt kết nối và xoá token khỏi máy này.';
+    render();
+    return;
+  }
+  if(target.id === 'back-setup-btn'){ state.view = 'setup'; state.importOpenFor = null; render(); return; }
+  if(target.id === 'add-alarm-btn'){ state.editingAlarmId = null; state.view = 'alarm-form'; render(); return; }
+  if(target.id === 'cancel-alarm-btn'){ state.view = 'setup'; render(); return; }
+
+  if(target.id === 'save-alarm-btn'){
+    const timeVal = document.getElementById('alarm-time-input').value;
+    const rawTopicVal = document.getElementById('alarm-topic-select').value;
+    const topicObj = rawTopicVal ? topicById(rawTopicVal) : null;
+    const topicId = topicObj ? topicObj.id : null;
+    const direction = document.getElementById('alarm-direction-select').value || 'en-vi';
+    const questionCount = parseInt(document.getElementById('alarm-count-select').value, 10);
+    const timeoutSec = parseInt(document.getElementById('alarm-timeout-select').value, 10);
+    const strict = document.getElementById('alarm-strict-toggle').checked;
+    if(!timeVal) return;
+    const [h, m] = timeVal.split(':').map(Number);
+
+    if(state.editingAlarmId === null){
+      data.alarms.push({
+        id: data.nextAlarmId++, hour: h, min: m, topicId, direction,
+        strict, questionCount: isNaN(questionCount) ? DEFAULT_QUESTION_COUNT : questionCount,
+        timeoutSec: isNaN(timeoutSec) ? DEFAULT_TIMEOUT_SEC : timeoutSec,
+        enabled: true, lastTriggeredDate: null
+      });
+    } else {
+      const a = alarmById(state.editingAlarmId);
+      if(a){
+        const timeChanged = (a.hour !== h || a.min !== m);
+        a.hour = h; a.min = m; a.topicId = topicId; a.direction = direction;
+        a.strict = strict;
+        a.questionCount = isNaN(questionCount) ? DEFAULT_QUESTION_COUNT : questionCount;
+        a.timeoutSec = isNaN(timeoutSec) ? DEFAULT_TIMEOUT_SEC : timeoutSec;
+        // Nếu đổi giờ báo thức -> cho phép reo lại trong ngày hôm nay
+        if(timeChanged) a.lastTriggeredDate = null;
+      }
+    }
+    persistLocal();
+    state.view = 'setup';
+    render();
+    return;
+  }
+
+  if(target.id === 'delete-alarm-btn'){
+    if(!confirm('Xoá khung giờ báo thức này?')) return;
+    data.alarms = data.alarms.filter(a => !sameId(a.id, state.editingAlarmId));
+    persistLocal();
+    state.view = 'setup';
+    render();
+    return;
+  }
+
+  if(target.id === 'type-submit-btn'){
     const inp = document.getElementById('type-answer-input');
     handleAnswer(inp ? inp.value : '');
-  };
+    return;
+  }
+  if(target.id === 'continue-btn'){ advanceQueue(); return; }
+  if(target.id === 'exit-practice-btn'){ exitPractice(); return; }
+  if(target.id === 'back-btn'){
+    stopSiren();
+    clearActiveAlarm();
+    state.view = 'setup';
+    state.lastAnswer = null;
+    state.topicJustCompleted = null;
+    state.mode = 'alarm';
+    render();
+    return;
+  }
 
-  const continueBtn = document.getElementById('continue-btn');
-  if(continueBtn) continueBtn.onclick = advanceQueue;
-  document.onkeydown = (state.view==='ringing' && state.lastAnswer)
-    ? (e)=>{ if(e.key==='Enter'){ e.preventDefault(); advanceQueue(); } }
-    : null;
-
-  const exitPracticeBtn = document.getElementById('exit-practice-btn');
-  if(exitPracticeBtn) exitPracticeBtn.onclick = exitPractice;
-
-  const backBtn = document.getElementById('back-btn');
-  if(backBtn) backBtn.onclick = ()=>{ stopSiren(); state.view='setup'; state.lastAnswer=null; state.topicJustCompleted=null; state.mode='alarm'; render(); };
-
-  const addTopicBtn = document.getElementById('add-topic-btn');
-  if(addTopicBtn) addTopicBtn.onclick = ()=>{
+  if(target.id === 'add-topic-btn'){
     const inp = document.getElementById('new-topic-name');
-    const name = inp.value.trim();
+    const name = inp ? inp.value.trim() : '';
     if(!name) return;
-    data.topics.push({id: data.nextTopicId++, name, words:[]});
-    persist(); render();
-  };
+    const newTopic = { id: 't_' + genId(), name, words: [], updatedAt: Date.now() };
+    data.topics.push(newTopic);
+    state.expandedTopicId = newTopic.id;
+    persist();
+    render();
+    return;
+  }
 
-  document.querySelectorAll('[data-del-topic]').forEach(el=>{
-    el.onclick = ()=>{
-      const idx = parseInt(el.dataset.delTopic,10);
-      const deletedId = data.topics[idx].id;
-      data.topics.splice(idx,1);
-      data.alarms.forEach(a=>{ if(a.topicId===deletedId){ a.topicId=null; a.enabled=false; } });
-      persist(); render();
-    };
-  });
+  if(target.id === 'sheet-import-btn'){
+    const inp = document.getElementById('sheet-import-input');
+    if(inp){ inp.value = ''; inp.click(); }
+    return;
+  }
+  if(target.id === 'sheet-confirm-btn'){ confirmSheetImport(); return; }
+  if(target.id === 'sheet-cancel-btn'){
+    state.sheetPreview = null; state.sheetPendingData = null; state.sheetStatus = '';
+    render();
+    return;
+  }
 
-  document.querySelectorAll('[data-rename-topic]').forEach(el=>{
-    el.onchange = ()=>{
-      const idx = parseInt(el.dataset.renameTopic,10);
-      data.topics[idx].name = el.value.trim() || data.topics[idx].name;
-      persist();
-    };
-  });
-
-  document.querySelectorAll('[data-add-word]').forEach(el=>{
-    el.onclick = ()=>{
-      const ti = parseInt(el.dataset.addWord,10);
-      const termInp = document.getElementById('new-term-'+ti);
-      const readInp = document.getElementById('new-reading-'+ti);
-      const meanInp = document.getElementById('new-meaning-'+ti);
-      const t = termInp.value.trim(), r = readInp.value.trim(), m = meanInp.value.trim();
-      if(!t || !m) return;
-      data.topics[ti].words.push({id:genId(), t, r, m, box:0});
-      persist(); render();
-    };
-  });
-
-  document.querySelectorAll('[data-del-word]').forEach(el=>{
-    el.onclick = ()=>{
-      const [ti,wi] = el.dataset.delWord.split(':').map(Number);
-      data.topics[ti].words.splice(wi,1);
-      persist(); render();
-    };
-  });
-
-  document.querySelectorAll('[data-edit-term]').forEach(el=>{
-    el.onchange = ()=>{
-      const [ti,wi] = el.dataset.editTerm.split(':').map(Number);
-      data.topics[ti].words[wi].t = el.value.trim();
-      persist();
-    };
-  });
-  document.querySelectorAll('[data-edit-reading]').forEach(el=>{
-    el.onchange = ()=>{
-      const [ti,wi] = el.dataset.editReading.split(':').map(Number);
-      data.topics[ti].words[wi].r = el.value.trim();
-      persist();
-    };
-  });
-  document.querySelectorAll('[data-edit-meaning]').forEach(el=>{
-    el.onchange = ()=>{
-      const [ti,wi] = el.dataset.editMeaning.split(':').map(Number);
-      data.topics[ti].words[wi].m = el.value.trim();
-      persist();
-    };
-  });
-
-  document.querySelectorAll('[data-toggle-import]').forEach(el=>{
-    el.onclick = ()=>{ const ti = parseInt(el.dataset.toggleImport,10); state.importOpenFor = state.importOpenFor===ti?null:ti; render(); };
-  });
-
-  document.querySelectorAll('[data-pdf-btn]').forEach(el=>{
-    el.onclick = ()=>{
-      const ti = parseInt(el.dataset.pdfBtn,10);
-      const input = document.querySelector(`[data-pdf-input="${ti}"]`);
-      if(input) input.click();
-    };
-  });
-  document.querySelectorAll('[data-pdf-input]').forEach(el=>{
-    el.onchange = ()=>{
-      const ti = parseInt(el.dataset.pdfInput,10);
-      const file = el.files[0];
-      if(file) extractPdfToDraft(ti, file);
-    };
-  });
-
-  const sheetBtn = document.getElementById('sheet-import-btn');
-  if(sheetBtn) sheetBtn.onclick = ()=> document.getElementById('sheet-import-input').click();
-  const sheetInput = document.getElementById('sheet-import-input');
-  if(sheetInput) sheetInput.onchange = ()=>{
-    const file = sheetInput.files[0];
-    if(file) handleSheetFile(file);
-  };
-  const sheetConfirmBtn = document.getElementById('sheet-confirm-btn');
-  if(sheetConfirmBtn) sheetConfirmBtn.onclick = confirmSheetImport;
-  const sheetCancelBtn = document.getElementById('sheet-cancel-btn');
-  if(sheetCancelBtn) sheetCancelBtn.onclick = ()=>{ state.sheetPreview=null; state.sheetPendingData=null; state.sheetStatus=''; render(); };
-  document.querySelectorAll('[data-import]').forEach(el=>{
-    el.onclick = ()=>{
-      const ti = parseInt(el.dataset.import,10);
-      const area = document.getElementById('import-area-'+ti);
-      const lines = area.value.split('\n').map(l=>l.trim()).filter(Boolean);
-      const topic = data.topics[ti];
-      lines.forEach(line=>{
-        const parts = line.split('-');
-        if(parts.length>=2){
-          const t = parts[0].trim(); const m = parts.slice(1).join('-').trim();
-          if(t && m){
-            const existing = topic.words.find(ew=>normalizeAnswer(ew.t)===normalizeAnswer(t));
-            if(existing) existing.m = m;
-            else topic.words.push({id:genId(), t, m, box:0});
-          }
-        }
+  // Data-attribute actions
+  if(target.dataset.practiceTopic !== undefined){
+    const topic = topicById(target.dataset.practiceTopic);
+    if(topic) startRinging(topic.id, { mode:'practice', direction: target.dataset.direction || 'en-vi', strict:false, questionCount: DEFAULT_QUESTION_COUNT });
+    return;
+  }
+  if(target.dataset.tryAlarm !== undefined){
+    const a = alarmById(target.dataset.tryAlarm);
+    if(a && a.topicId){
+      startRinging(a.topicId, {
+        mode:'alarm',
+        direction: a.direction || 'en-vi',
+        strict: a.strict !== false,
+        questionCount: typeof a.questionCount === 'number' ? a.questionCount : DEFAULT_QUESTION_COUNT,
+        timeoutSec: typeof a.timeoutSec === 'number' ? a.timeoutSec : DEFAULT_TIMEOUT_SEC
       });
-      state.importOpenFor = null;
-      state.pdfDraft[ti] = '';
-      state.pdfStatus[ti] = '';
-      persist(); render();
-    };
-  });
+    }
+    return;
+  }
+  if(target.dataset.editAlarm !== undefined){
+    const a = alarmById(target.dataset.editAlarm);
+    if(a){ state.editingAlarmId = a.id; state.view = 'alarm-form'; render(); }
+    return;
+  }
+  if(target.dataset.delAlarm !== undefined){
+    if(!confirm('Xoá khung giờ báo thức này?')) return;
+    data.alarms = data.alarms.filter(a => !sameId(a.id, target.dataset.delAlarm));
+    persistLocal();
+    render();
+    return;
+  }
+  if(target.dataset.opt !== undefined){
+    handleAnswer(decodeURIComponent(target.dataset.opt));
+    return;
+  }
+
+  if(target.dataset.expandTopic !== undefined){
+    const tid = target.dataset.expandTopic;
+    state.expandedTopicId = sameId(state.expandedTopicId, tid) ? null : tid;
+    state.importOpenFor = null;
+    render();
+    return;
+  }
+  if(target.dataset.showMore !== undefined){
+    const tid = target.dataset.showMore;
+    state.wordLimit[tid] = (state.wordLimit[tid] || PAGE_SIZE) + PAGE_SIZE;
+    render();
+    return;
+  }
+  if(target.dataset.delTopic !== undefined){
+    const topic = topicById(target.dataset.delTopic);
+    if(!topic) return;
+    if(!confirm(`Xoá chủ đề "${topic.name}" cùng toàn bộ ${topic.words.length} từ bên trong?`)) return;
+    const now = Date.now();
+    data.deletedTopicIds[String(topic.id)] = now;
+    topic.words.forEach(w => { data.deletedWordIds[String(w.id)] = now; });
+    data.topics = data.topics.filter(t => !sameId(t.id, topic.id));
+    data.alarms.forEach(a => { if(sameId(a.topicId, topic.id)){ a.topicId = null; a.enabled = false; } });
+    if(sameId(state.expandedTopicId, topic.id)) state.expandedTopicId = null;
+    persist();
+    render();
+    return;
+  }
+  if(target.dataset.addWord !== undefined){
+    const tid = target.dataset.addWord;
+    const topic = topicById(tid);
+    if(!topic) return;
+    const termInp = document.getElementById('new-term-' + tid);
+    const readInp = document.getElementById('new-reading-' + tid);
+    const meanInp = document.getElementById('new-meaning-' + tid);
+    const t = termInp ? termInp.value.trim() : '';
+    const r = readInp ? readInp.value.trim() : '';
+    const m = meanInp ? meanInp.value.trim() : '';
+    if(!t || !m) return;
+
+    const now = Date.now();
+    const existing = topic.words.find(ew => normalizeAnswer(ew.t) === normalizeAnswer(t));
+    if(existing){
+      existing.r = r;
+      existing.m = m;
+      existing.updatedAt = now;
+    } else {
+      topic.words.push({ id: genId(), t, r, m, box:0, updatedAt: now });
+    }
+    topic.updatedAt = now;
+    persist();
+    render();
+    return;
+  }
+  if(target.dataset.delWord !== undefined){
+    const topic = topicById(target.dataset.delWord);
+    const wid = target.dataset.wordId;
+    if(!topic || !wid) return;
+    const now = Date.now();
+    data.deletedWordIds[String(wid)] = now;
+    topic.words = topic.words.filter(w => !sameId(w.id, wid));
+    topic.updatedAt = now;
+    persist();
+    render();
+    return;
+  }
+  if(target.dataset.toggleImport !== undefined){
+    const tid = target.dataset.toggleImport;
+    state.importOpenFor = sameId(state.importOpenFor, tid) ? null : tid;
+    render();
+    return;
+  }
+  if(target.dataset.pdfBtn !== undefined){
+    const tid = target.dataset.pdfBtn;
+    const input = appEl.querySelector(`[data-pdf-input="${CSS.escape(tid)}"]`);
+    if(input){ input.value = ''; input.click(); }
+    return;
+  }
+  if(target.dataset.import !== undefined){
+    const tid = target.dataset.import;
+    const topic = topicById(tid);
+    const area = document.getElementById('import-area-' + tid);
+    if(!topic || !area) return;
+
+    const now = Date.now();
+    const lines = area.value.split('\n').map(l => l.trim()).filter(Boolean);
+    const wordMap = new Map(topic.words.map(ew => [normalizeAnswer(ew.t), ew]));
+    for(const line of lines){
+      const parsed = parseTermMeaningLine(line);
+      if(!parsed) continue;
+      const key = normalizeAnswer(parsed.t);
+      const existing = wordMap.get(key);
+      if(existing){
+        existing.m = parsed.m;
+        existing.updatedAt = now;
+      } else {
+        const w = { id: genId(), t: parsed.t, r: '', m: parsed.m, box: 0, updatedAt: now };
+        topic.words.push(w);
+        wordMap.set(key, w);
+      }
+    }
+    topic.updatedAt = now;
+    state.importOpenFor = null;
+    state.pdfDraft[tid] = '';
+    state.pdfStatus[tid] = '';
+    persist();
+    render();
+    return;
+  }
+});
+
+appEl.addEventListener('change', (e)=>{
+  const el = e.target;
+  if(el.dataset.toggleAlarm !== undefined){
+    const a = alarmById(el.dataset.toggleAlarm);
+    if(a){
+      a.enabled = el.checked;
+      if(a.enabled) a.lastTriggeredDate = null;
+      persistLocal();
+      const card = el.closest('.alarm-card');
+      if(card) card.classList.toggle('disabled', !a.enabled);
+    }
+    return;
+  }
+  if(el.dataset.renameTopic !== undefined){
+    const topic = topicById(el.dataset.renameTopic);
+    if(!topic) return;
+    const val = el.value.trim();
+    if(val){
+      topic.name = val;
+      topic.updatedAt = Date.now();
+      persist();
+      const titleEl = el.closest('.manage-topic')?.querySelector('.topic-toggle-title');
+      if(titleEl) titleEl.textContent = '▾ ' + val;
+    } else {
+      el.value = topic.name;
+    }
+    return;
+  }
+  if(el.dataset.editTerm !== undefined){
+    const topic = topicById(el.dataset.editTerm);
+    const w = topic?.words.find(x => sameId(x.id, el.dataset.wordId));
+    if(!w) return;
+    const val = el.value.trim();
+    if(val){ w.t = val; w.updatedAt = Date.now(); topic.updatedAt = w.updatedAt; persist(); }
+    else { el.value = w.t; }
+    return;
+  }
+  if(el.dataset.editReading !== undefined){
+    const topic = topicById(el.dataset.editReading);
+    const w = topic?.words.find(x => sameId(x.id, el.dataset.wordId));
+    if(!w) return;
+    w.r = el.value.trim();
+    w.updatedAt = Date.now();
+    topic.updatedAt = w.updatedAt;
+    persist();
+    return;
+  }
+  if(el.dataset.editMeaning !== undefined){
+    const topic = topicById(el.dataset.editMeaning);
+    const w = topic?.words.find(x => sameId(x.id, el.dataset.wordId));
+    if(!w) return;
+    const val = el.value.trim();
+    if(val){ w.m = val; w.updatedAt = Date.now(); topic.updatedAt = w.updatedAt; persist(); }
+    else { el.value = w.m; }
+    return;
+  }
+  if(el.dataset.pdfInput !== undefined){
+    const file = el.files && el.files[0];
+    if(file) extractPdfToDraft(el.dataset.pdfInput, file);
+    return;
+  }
+  if(el.id === 'sheet-import-input'){
+    const file = el.files && el.files[0];
+    if(file) handleSheetFile(file);
+    return;
+  }
+});
+
+let filterTimer = null;
+appEl.addEventListener('input', (e)=>{
+  const el = e.target;
+  if(el.id === 'type-answer-input'){
+    state.typedValue = el.value;
+    touchAlarmActivity();
+    return;
+  }
+  if(el.dataset.filterTopic !== undefined){
+    const tid = el.dataset.filterTopic;
+    state.topicFilter[tid] = el.value;
+    state.wordLimit[tid] = PAGE_SIZE;
+    clearTimeout(filterTimer);
+    filterTimer = setTimeout(()=>{
+      const pos = el.selectionStart;
+      render();
+      const nextEl = appEl.querySelector(`[data-filter-topic="${CSS.escape(tid)}"]`);
+      if(nextEl){ nextEl.focus(); try{ nextEl.setSelectionRange(pos, pos); }catch(err){} }
+    }, 150);
+  }
+});
+
+appEl.addEventListener('keydown', (e)=>{
+  if(e.target.id === 'type-answer-input' && e.key === 'Enter' && !e.repeat){
+    e.preventDefault();
+    handleAnswer(e.target.value);
+  }
+});
+
+document.addEventListener('keydown', (e)=>{
+  if(state.view === 'ringing' && state.lastAnswer && e.key === 'Enter' && !e.repeat){
+    if(Date.now() - state.answeredAt < 180) return;
+    e.preventDefault();
+    advanceQueue();
+  }
+});
+
+// ============================================================
+// Audio Siren (WAV <audio> + Media Session API + Web Audio fallback)
+// + Vibration + Wake Lock + 10s Inactivity Timer (kiểu Alarmy)
+// ============================================================
+let audioCtx=null, oscillator=null, oscillator2=null, gainNode=null, gainNode2=null, limiterNode=null;
+let sirenTimer=null, clockTimer=null, vibrateTimer=null, inactivityTimer=null, wakeLock=null;
+let sirenAudio=null, sirenWavUrl=null, silentWavUrl=null, sirenMode='stopped'; // 'stopped' | 'ringing' | 'silent'
+
+function buildWavUrl(sampleRate, numSamples, genSample){
+  const buffer = new ArrayBuffer(44 + numSamples * 2);
+  const view = new DataView(buffer);
+  const writeStr = (off, str)=>{ for(let i=0; i<str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+  writeStr(0, 'RIFF');
+  view.setUint32(4, 36 + numSamples * 2, true);
+  writeStr(8, 'WAVE');
+  writeStr(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true); // PCM
+  view.setUint16(22, 1, true); // Mono
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, 'data');
+  view.setUint32(40, numSamples * 2, true);
+  for(let i=0; i<numSamples; i++){
+    const v = Math.max(-1, Math.min(1, genSample(i, sampleRate)));
+    view.setInt16(44 + i * 2, Math.round(v * 32767), true);
+  }
+  return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
 }
 
-let audioCtx=null, oscillator=null, oscillator2=null, gainNode=null, gainNode2=null, limiterNode=null, sirenTimer=null;
+function getSirenWavUrl(){
+  if(sirenWavUrl) return sirenWavUrl;
+  const sr = 22050;
+  const half = Math.floor(sr * 0.26);
+  const total = half * 2;
+  const fade = Math.floor(sr * 0.008);
+  sirenWavUrl = buildWavUrl(sr, total, (i, rate)=>{
+    const t = i / rate;
+    const isHigh = i < half;
+    const localIdx = isHigh ? i : (i - half);
+    let env = 1;
+    if(localIdx < fade) env = localIdx / fade;
+    else if(localIdx > half - fade) env = (half - localIdx) / fade;
 
-function primeAudio(){
+    const f1 = isHigh ? 980 : 660;
+    const w1 = 2 * Math.PI * f1 * t;
+    // Giả lập âm báo thức 2 tông sắc gọn (sawtooth + hài bậc 2/3)
+    let sig = 0.55 * Math.sin(w1) + 0.28 * Math.sin(2 * w1) + 0.14 * Math.sin(3 * w1);
+    if(isHigh){
+      const w2 = 2 * Math.PI * 1470 * t;
+      sig += 0.25 * (Math.sin(w2) >= 0 ? 1 : -1);
+    }
+    return Math.tanh(sig * 1.15) * 0.88 * env;
+  });
+  return sirenWavUrl;
+}
+
+function getSilentWavUrl(){
+  if(silentWavUrl) return silentWavUrl;
+  // 1 giây im lặng tuyệt đối (PCM = 0) giúp giữ audio session sống trên mobile khi tạm ngắt chuông 10s
+  silentWavUrl = buildWavUrl(8000, 8000, () => 0);
+  return silentWavUrl;
+}
+
+function ensureSirenAudio(){
+  if(!sirenAudio){
+    sirenAudio = new Audio();
+    sirenAudio.loop = true;
+    sirenAudio.playsInline = true;
+    sirenAudio.setAttribute('playsinline', '');
+    sirenAudio.preload = 'auto';
+  }
+  return sirenAudio;
+}
+
+function updateMediaSession(active){
+  if(!('mediaSession' in navigator)) return;
   try{
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    if(audioCtx.state==='suspended') audioCtx.resume();
+    if(active){
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: state.alarmPhase === 'ringing' ? '🔔 Báo thức đang reo!' : '⏱ Đang trả lời tắt báo thức',
+        artist: 'Vocab Alarm — Trả lời đúng hết để tắt',
+        artwork: [{ src: './icon-192.png', sizes: '192x192', type: 'image/png' }]
+      });
+      navigator.mediaSession.playbackState = 'playing';
+      // Ngăn tắt chuông bằng nút pause trên màn hình khóa khi đang ở chế độ Alarmy
+      ['pause', 'stop'].forEach(act => {
+        try{
+          navigator.mediaSession.setActionHandler(act, ()=>{
+            if(state.view === 'ringing' && state.mode === 'alarm' && state.strict){
+              if(sirenAudio && sirenAudio.paused) sirenAudio.play().catch(()=>{});
+            }
+          });
+        }catch(e){}
+      });
+    } else {
+      navigator.mediaSession.playbackState = 'none';
+      ['pause', 'stop'].forEach(act => {
+        try{ navigator.mediaSession.setActionHandler(act, null); }catch(e){}
+      });
+    }
   }catch(e){}
 }
-document.addEventListener('touchstart', primeAudio, {once:true});
-document.addEventListener('click', primeAudio, {once:true});
 
-// Louder, more piercing two-tone siren (classic "beep-BEEP" alarm clock sound) instead of the
-// previous single soft sine sweep. A compressor/limiter node is inserted before the speakers so
-// the two combined oscillators can run at much higher gain without clipping/distorting.
-function startSiren(){
+function stopWebAudioFallback(){
+  if(sirenTimer){ clearInterval(sirenTimer); sirenTimer = null; }
+  if(oscillator){ try{oscillator.stop();}catch(e){} try{oscillator.disconnect();}catch(e){} oscillator = null; }
+  if(oscillator2){ try{oscillator2.stop();}catch(e){} try{oscillator2.disconnect();}catch(e){} oscillator2 = null; }
+  if(gainNode){ try{gainNode.disconnect();}catch(e){} gainNode = null; }
+  if(gainNode2){ try{gainNode2.disconnect();}catch(e){} gainNode2 = null; }
+  if(limiterNode){ try{limiterNode.disconnect();}catch(e){} limiterNode = null; }
+}
+
+function startWebAudioFallback(){
+  stopWebAudioFallback();
   try{
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    if(audioCtx.state==='suspended') audioCtx.resume();
+    if(audioCtx.state === 'suspended') audioCtx.resume().catch(()=>{});
+    state.audioBlocked = (audioCtx.state === 'suspended');
 
     limiterNode = audioCtx.createDynamicsCompressor();
     limiterNode.threshold.value = -12;
@@ -1228,65 +2110,333 @@ function startSiren(){
     limiterNode.release.value = 0.1;
     limiterNode.connect(audioCtx.destination);
 
-    // Main tone: sawtooth sweeping between two pitches — much harsher/louder-sounding than a sine.
     oscillator = audioCtx.createOscillator();
     gainNode = audioCtx.createGain();
     oscillator.type = 'sawtooth';
     gainNode.gain.value = 0.55;
     oscillator.frequency.value = 700;
-    oscillator.connect(gainNode); gainNode.connect(limiterNode);
+    oscillator.connect(gainNode);
+    gainNode.connect(limiterNode);
     oscillator.start();
 
-    // Second tone, a fifth above, pulsing on/off in counter-rhythm to the main sweep — adds the
-    // layered "siren" texture and extra perceived loudness.
     oscillator2 = audioCtx.createOscillator();
     gainNode2 = audioCtx.createGain();
     oscillator2.type = 'square';
     gainNode2.gain.value = 0.0;
     oscillator2.frequency.value = 1050;
-    oscillator2.connect(gainNode2); gainNode2.connect(limiterNode);
+    oscillator2.connect(gainNode2);
+    gainNode2.connect(limiterNode);
     oscillator2.start();
 
-    let up = true;
+    let tick = 0;
     sirenTimer = setInterval(()=>{
-      if(!oscillator || !oscillator2) return;
+      if(!oscillator || !oscillator2 || !audioCtx) return;
+      const up = (tick % 2 === 0);
       const t = audioCtx.currentTime;
-      oscillator.frequency.setTargetAtTime(up?1000:650, t, 0.03);
-      oscillator2.frequency.setTargetAtTime(up?1500:975, t, 0.03);
-      gainNode2.gain.setTargetAtTime(up?0.35:0.0, t, 0.02);
-      up = !up;
+      oscillator.frequency.setTargetAtTime(up ? 1000 : 650, t, 0.03);
+      oscillator2.frequency.setTargetAtTime(up ? 1500 : 975, t, 0.03);
+      gainNode2.gain.setTargetAtTime(up ? 0.35 : 0.0, t, 0.02);
+      tick++;
     }, 260);
   }catch(e){}
 }
-function stopSiren(){
-  if(sirenTimer){ clearInterval(sirenTimer); sirenTimer=null; }
-  if(oscillator){ try{oscillator.stop();}catch(e){} try{oscillator.disconnect();}catch(e){} oscillator=null; }
-  if(oscillator2){ try{oscillator2.stop();}catch(e){} try{oscillator2.disconnect();}catch(e){} oscillator2=null; }
-  if(gainNode){ try{gainNode.disconnect();}catch(e){} gainNode=null; }
-  if(gainNode2){ try{gainNode2.disconnect();}catch(e){} gainNode2=null; }
-  if(limiterNode){ try{limiterNode.disconnect();}catch(e){} limiterNode=null; }
+
+function clearAudioBlockedBanner(){
+  if(state.audioBlocked){
+    state.audioBlocked = false;
+    const btn = document.getElementById('unlock-audio-btn');
+    if(btn) btn.remove();
+  }
 }
 
-function startRinging(topicId, mode, direction){
-  state.mode = mode || 'alarm';
-  state.direction = direction || 'en-vi';
+function primeAudio(){
+  try{
+    if(audioCtx && audioCtx.state === 'suspended'){
+      audioCtx.resume().then(clearAudioBlockedBanner).catch(()=>{});
+    }
+    if(state.view === 'ringing' && state.mode === 'alarm' && state.alarmPhase === 'ringing'){
+      if(sirenAudio && sirenAudio.paused){
+        sirenAudio.play().then(clearAudioBlockedBanner).catch(()=>{});
+      }
+    }
+  }catch(e){}
+}
+document.addEventListener('pointerdown', primeAudio);
+document.addEventListener('keydown', primeAudio);
+
+async function requestWakeLock(){
+  try{
+    if('wakeLock' in navigator && !wakeLock){
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', ()=>{ wakeLock = null; });
+    }
+  }catch(e){}
+}
+function releaseWakeLock(){
+  if(wakeLock){
+    try{ wakeLock.release(); }catch(e){}
+    wakeLock = null;
+  }
+}
+
+function startVibrationLoop(){
+  if(vibrateTimer){ clearInterval(vibrateTimer); vibrateTimer = null; }
+  const pulseVib = ()=>{
+    if(navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)){
+      try{ navigator.vibrate([320, 180, 320]); }catch(e){}
+    }
+  };
+  pulseVib();
+  vibrateTimer = setInterval(pulseVib, 1300);
+}
+function stopVibrationLoop(){
+  if(vibrateTimer){ clearInterval(vibrateTimer); vibrateTimer = null; }
+  if(navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)){
+    try{ navigator.vibrate(0); }catch(e){}
+  }
+}
+
+function startClockUpdater(){
+  if(clockTimer) clearInterval(clockTimer);
+  clockTimer = setInterval(()=>{
+    const el = document.getElementById('ring-clock');
+    if(el){
+      const d = new Date();
+      el.textContent = fmtTime(d.getHours(), d.getMinutes());
+    }
+  }, 5000);
+}
+
+function startSiren(){
+  stopWebAudioFallback();
+  stopVibrationLoop();
+  sirenMode = 'ringing';
+
+  try{
+    const audio = ensureSirenAudio();
+    const url = getSirenWavUrl();
+    if(audio.src !== url) audio.src = url;
+    audio.volume = 1.0;
+    audio.loop = true;
+    const p = audio.play();
+    if(p && typeof p.then === 'function'){
+      p.then(()=>{
+        clearAudioBlockedBanner();
+        updateMediaSession(true);
+      }).catch((err)=>{
+        if(err && err.name === 'NotAllowedError'){
+          state.audioBlocked = true;
+          if(state.view === 'ringing') render();
+        } else {
+          startWebAudioFallback();
+        }
+      });
+    } else {
+      updateMediaSession(true);
+    }
+  }catch(e){
+    startWebAudioFallback();
+  }
+
+  startVibrationLoop();
+  startClockUpdater();
+}
+
+// Tạm ngắt chuông khi người dùng bấm "Bắt đầu trả lời": chuyển <audio> sang track im lặng 0dB
+// để giữ audio session & Media Session sống trên Android nếu người dùng chuyển app trong 10s
+function pauseSirenForAnswering(){
+  stopWebAudioFallback();
+  stopVibrationLoop();
+  state.audioBlocked = false;
+  sirenMode = 'silent';
+
+  try{
+    const audio = ensureSirenAudio();
+    const url = getSilentWavUrl();
+    if(audio.src !== url) audio.src = url;
+    audio.loop = true;
+    const p = audio.play();
+    if(p && typeof p.catch === 'function') p.catch(()=>{});
+    updateMediaSession(true);
+  }catch(e){}
+
+  startClockUpdater();
+}
+
+function stopInactivityTimer(){
+  if(inactivityTimer){ clearInterval(inactivityTimer); inactivityTimer = null; }
+}
+
+function stopSiren(){
+  stopInactivityTimer();
+  stopWebAudioFallback();
+  stopVibrationLoop();
+  if(clockTimer){ clearInterval(clockTimer); clockTimer = null; }
+  sirenMode = 'stopped';
+  if(sirenAudio){
+    try{ sirenAudio.pause(); }catch(e){}
+    try{ sirenAudio.currentTime = 0; }catch(e){}
+  }
+  updateMediaSession(false);
+  state.audioBlocked = false;
+  releaseWakeLock();
+}
+
+// ============================================================
+// Alarmy 10-second Inactivity Countdown & Reset
+// ============================================================
+function startInactivityTimer(){
+  stopInactivityTimer();
+  if(state.view !== 'ringing' || state.mode !== 'alarm' || !state.strict || state.timeoutSec <= 0 || state.alarmPhase !== 'answering'){
+    return;
+  }
+  const limitMs = state.timeoutSec * 1000;
+  inactivityTimer = setInterval(()=>{
+    if(state.view !== 'ringing' || state.alarmPhase !== 'answering'){
+      stopInactivityTimer();
+      return;
+    }
+    const elapsed = Date.now() - state.lastActivityAt;
+    const remMs = limitMs - elapsed;
+    if(remMs <= 0){
+      triggerAlarmTimeout();
+      return;
+    }
+    // Cập nhật trực tiếp thanh đếm ngược (không re-render DOM)
+    const textEl = document.getElementById('alarm-timer-text');
+    const fillEl = document.getElementById('alarm-timer-fill');
+    const isDanger = remMs <= 3000;
+    if(textEl){
+      textEl.textContent = '⏱ ' + (remMs / 1000).toFixed(1) + 's';
+      textEl.classList.toggle('danger', isDanger);
+    }
+    if(fillEl){
+      fillEl.style.width = Math.max(0, Math.min(100, (remMs / limitMs) * 100)).toFixed(1) + '%';
+      fillEl.classList.toggle('danger', isDanger);
+    }
+  }, 100);
+}
+
+function touchAlarmActivity(){
+  if(state.view !== 'ringing' || state.mode !== 'alarm' || !state.strict || state.alarmPhase !== 'answering' || state.timeoutSec <= 0) return;
+  state.lastActivityAt = Date.now();
+  const textEl = document.getElementById('alarm-timer-text');
+  const fillEl = document.getElementById('alarm-timer-fill');
+  if(textEl){
+    textEl.textContent = '⏱ ' + state.timeoutSec.toFixed(1) + 's';
+    textEl.classList.remove('danger');
+  }
+  if(fillEl){
+    fillEl.style.width = '100%';
+    fillEl.classList.remove('danger');
+  }
+  saveActiveAlarm();
+}
+
+function enterAnsweringPhase(){
+  if(state.view !== 'ringing' || state.mode !== 'alarm') return;
+  state.alarmPhase = 'answering';
+  state.timedOutReset = false;
+  state.lastActivityAt = Date.now();
+  pauseSirenForAnswering();
+  startInactivityTimer();
+  saveActiveAlarm();
+  render();
+}
+
+function triggerAlarmTimeout(){
+  stopInactivityTimer();
+  if(state.view !== 'ringing' || state.mode !== 'alarm' || !state.strict) return;
+
+  // Đặt lại toàn bộ tiến độ về 0/N (bắt trả lời lại từ đầu)
+  const topic = topicById(state.activeTopicId);
+  if(topic && state.initialQueueIds.length){
+    const wordMap = new Map(topic.words.map(w => [String(w.id), w]));
+    const resetWords = state.initialQueueIds.map(id => wordMap.get(String(id))).filter(Boolean);
+    if(resetWords.length){
+      state.queue = shuffle(resetWords);
+      state.queueStart = state.queue.length;
+    }
+  }
+
+  state.alarmPhase = 'ringing';
+  state.timedOutReset = true;
+  state.sessionMeta = {};
+  state.lastAnswer = null;
+  state.typedValue = '';
+  state.shake = false;
+  state.wrongPulse = false;
+
+  startSiren();
+  saveActiveAlarm();
+
+  if('Notification' in window && Notification.permission === 'granted'){
+    try{
+      new Notification('Vocab Alarm — Hết thời gian!', {
+        body: `Quá ${state.timeoutSec}s không thao tác — chuông đã kêu lại và đặt lại từ đầu!`
+      });
+    }catch(e){}
+  }
+  render();
+}
+
+// ============================================================
+// Quiz Flow
+// ============================================================
+function startRinging(topicId, opts = {}){
+  const mode = opts.mode || 'alarm';
+  const direction = opts.direction || 'en-vi';
+  const strict = mode === 'alarm' ? (opts.strict !== false) : false;
+  const questionCount = typeof opts.questionCount === 'number' ? opts.questionCount : DEFAULT_QUESTION_COUNT;
+  const timeoutSec = strict ? (typeof opts.timeoutSec === 'number' ? opts.timeoutSec : DEFAULT_TIMEOUT_SEC) : 0;
+
+  const built = buildQueue(topicId, questionCount, true);
+  if(built.words.length === 0){
+    alert('Chủ đề này chưa có từ vựng nào.');
+    return;
+  }
+
+  state.mode = mode;
+  state.direction = direction;
+  state.strict = strict;
+  state.timeoutSec = timeoutSec;
+  state.alarmPhase = (mode === 'alarm' && strict && timeoutSec > 0) ? 'ringing' : 'answering';
+  state.timedOutReset = false;
+  state.lastActivityAt = Date.now();
+  state.isReviewRound = built.isReviewRound;
   state.activeTopicId = topicId;
-  state.queue = buildQueue(topicId);
-  state.queueStart = state.queue.length;
+  state.initialQueueIds = built.words.map(w => w.id);
+  state.queue = built.words;
+  state.queueStart = built.words.length;
+  state.sessionMeta = {};
   state.masteredThisSession = [];
   state.wrongCount = 0;
   state.lastAnswer = null;
+  state.answeredAt = 0;
   state.shake = false;
   state.wrongPulse = false;
   state.topicJustCompleted = null;
   state.typedValue = '';
-  state.view = state.queueStart===0 ? 'success' : 'ringing';
-  if(state.view==='ringing' && state.mode==='alarm') startSiren(); else stopSiren();
+  state.view = 'ringing';
+
+  if(mode === 'alarm'){
+    if(strict){
+      lockNavigation();
+      saveActiveAlarm();
+    }
+    startSiren();
+    requestWakeLock();
+  } else {
+    stopSiren();
+    clearActiveAlarm();
+  }
   render();
 }
 
 function exitPractice(){
+  if(state.mode === 'alarm' && state.strict) return;
   stopSiren();
+  clearActiveAlarm();
   state.view = 'setup';
   state.lastAnswer = null;
   state.mode = 'alarm';
@@ -1295,101 +2445,219 @@ function exitPractice(){
 
 function handleAnswer(picked){
   if(state.lastAnswer) return;
+  if(state.alarmPhase === 'ringing' && state.mode === 'alarm' && state.strict && state.timeoutSec > 0) return;
   const current = state.queue[0];
+  if(!current) return;
+
   const direction = state.direction || 'en-vi';
   const isReverse = direction === 'vi-en';
   const qtype = questionTypeFor(current, direction);
-  const expected = isReverse ? current.t : current.m;
-  const ok = qtype==='type' ? normalizeAnswer(picked)===normalizeAnswer(expected) : picked === expected;
-  if(ok){
-    current.box = Math.min(3, current.box+1);
-    if(current.box===3){ state.masteredThisSession.push(current.t); current.masteredAt = Date.now(); }
-    current._wrongAttempts = 0;
-    state.lastAnswer = {ok:true, picked, newBox: current.box};
-  } else {
-    current.box = Math.max(0, current.box-1);
-    state.wrongCount++;
-    current._wrongAttempts = (current._wrongAttempts||0) + 1;
-    state.lastAnswer = {ok:false, picked};
-    state.shake = true; state.wrongPulse = true;
+
+  // Không phạt khi người dùng bấm Kiểm tra / Enter mà chưa nhập gì
+  if(qtype === 'type' && normalizeAnswer(picked) === ''){
+    const inp = document.getElementById('type-answer-input');
+    if(inp) inp.focus();
+    return;
   }
-  persistLocal(); render();
+
+  touchAlarmActivity();
+
+  const meta = getWordMeta(current);
+  const expected = isReverse ? current.t : current.m;
+  const ok = qtype === 'type' ? normalizeAnswer(picked) === normalizeAnswer(expected) : picked === expected;
+
+  if(ok){
+    if(!state.isReviewRound){
+      current.box = Math.min(3, current.box + 1);
+      if(current.box === 3){
+        state.masteredThisSession.push(current.t);
+        current.masteredAt = Date.now();
+      }
+    }
+    current.priorityReview = false;
+    meta.wrongAttempts = 0;
+    state.lastAnswer = { ok: true, picked, newBox: current.box };
+  } else {
+    if(!state.isReviewRound){
+      current.box = Math.max(0, current.box - 1);
+    }
+    state.wrongCount++;
+    meta.wrongAttempts = (meta.wrongAttempts || 0) + 1;
+    state.lastAnswer = { ok: false, picked };
+    state.shake = true;
+    state.wrongPulse = true;
+  }
+
+  state.answeredAt = Date.now();
+  persistLocal();
+  saveActiveAlarm();
+  render();
 }
 
 function advanceQueue(){
-  state.shake=false; state.wrongPulse=false;
+  state.shake = false;
+  state.wrongPulse = false;
+  const isStrictAlarm = state.mode === 'alarm' && state.strict;
   const isReverse = (state.direction || 'en-vi') === 'vi-en';
   const finished = state.queue.shift();
-  if(state.lastAnswer && !state.lastAnswer.ok){
-    const gaveUp = !isReverse && (finished._wrongAttempts||0) >= 3;
+
+  if(finished && state.lastAnswer && !state.lastAnswer.ok){
+    const meta = getWordMeta(finished);
+    // Chế độ Alarmy (strict) KHÔNG BAO GIỜ bỏ qua từ sai — bắt trả lời đúng 100% mới tắt chuông!
+    const gaveUp = !isStrictAlarm && !isReverse && (meta.wrongAttempts || 0) >= 3;
     if(gaveUp){
-      // Sai đủ 3 lần (chỉ áp dụng chiều Anh→Việt): coi như xong lượt này (không bắt lặp mãi
-      // mãi), nhưng đánh dấu để lượt luyện tập/chuông tiếp theo ưu tiên hỏi lại từ này trước.
       finished.priorityReview = true;
-      finished._wrongAttempts = 0;
+      meta.wrongAttempts = 0;
+      persistLocal();
     } else {
-      // Chiều Việt→Anh (luyện nói/gõ phản xạ): luôn lặp lại đến khi gõ đúng, không bỏ qua,
-      // để ép nhớ chính xác cụm tiếng Anh đã nhập.
       const reinsertAt = Math.min(state.queue.length, 2 + Math.floor(Math.random()*2));
-      finished._options = null;
-      finished._qtype = null;
+      meta.options = null;
+      meta.qtype = null;
       state.queue.splice(reinsertAt, 0, finished);
     }
   }
+
   state.lastAnswer = null;
   state.typedValue = '';
 
   if(state.queue.length === 0){
     stopSiren();
+    clearActiveAlarm();
     const topic = topicById(state.activeTopicId);
-    if(topic && topic.words.length>0 && topic.words.every(w=>w.box>=3)){
+    if(!state.isReviewRound && topic && topic.words.length > 0 && topic.words.every(w => w.box >= 3)){
       state.topicJustCompleted = state.activeTopicId;
     }
     state.view = 'success';
+  } else {
+    touchAlarmActivity();
+    saveActiveAlarm();
   }
   render();
 }
 
+// ============================================================
+// Auto Alarm Scheduler (xử lý chính xác cả qua nửa đêm 00:00)
+// ============================================================
 function checkAutoAlarm(){
-  // Only skip the check while a bell is already ringing (alarm OR practice quiz in progress).
-  // Previously this bailed out unless the user happened to be sitting on the setup screen,
-  // which meant an alarm silently missed its window if you were in "Quản lý từ vựng"/"Đồng bộ"/
-  // editing an alarm at the trigger time. Now it checks regardless of which screen you're on.
   if(state.view === 'ringing') return;
   const now = new Date();
-  const todayStr = now.toDateString();
-  const nowMinutes = now.getHours()*60 + now.getMinutes();
+  const nowMs = now.getTime();
+  const GRACE_MS = 20 * 60 * 1000;
+
+  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+  const candidates = [
+    { base: new Date(now.getFullYear(), now.getMonth(), now.getDate()), key: localDateKey(now) },
+    { base: yesterday, key: localDateKey(yesterday) }
+  ];
+
   for(const a of data.alarms){
-    if(!a.enabled || !a.topicId) continue;
-    if(a.lastTriggeredDate === todayStr) continue;
-    const alarmMinutes = a.hour*60 + a.min;
-    // trigger if current time is at/after the alarm time, within a 20-minute grace window
-    // (covers the app being backgrounded/suspended by iOS right at the exact minute)
-    if(nowMinutes >= alarmMinutes && nowMinutes <= alarmMinutes + 20){
-      a.lastTriggeredDate = todayStr;
-      persistLocal();
-      if('Notification' in window && Notification.permission==='granted'){
-        const topic = topicById(a.topicId);
-        try{ new Notification('Vocab Alarm', {body:`Đến giờ ôn "${topic?topic.name:''}" — mở app để tắt chuông!`}); }catch(e){}
+    if(!a.enabled || a.topicId === null || a.topicId === undefined) continue;
+    const topic = topicById(a.topicId);
+    if(!topic || !topic.words.length) continue;
+
+    for(const cand of candidates){
+      if(a.lastTriggeredDate === cand.key) continue;
+      const alarmTime = new Date(cand.base.getFullYear(), cand.base.getMonth(), cand.base.getDate(), a.hour, a.min, 0, 0);
+      const diff = nowMs - alarmTime.getTime();
+      if(diff >= 0 && diff <= GRACE_MS){
+        a.lastTriggeredDate = cand.key;
+        persistLocal();
+        if('Notification' in window && Notification.permission === 'granted'){
+          try{
+            new Notification('Vocab Alarm', {
+              body: `Đến giờ ôn "${topic.name}" — trả lời đúng hết để tắt chuông!`
+            });
+          }catch(e){}
+        }
+        startRinging(a.topicId, {
+          mode:'alarm',
+          direction: a.direction || 'en-vi',
+          strict: a.strict !== false,
+          questionCount: typeof a.questionCount === 'number' ? a.questionCount : DEFAULT_QUESTION_COUNT,
+          timeoutSec: typeof a.timeoutSec === 'number' ? a.timeoutSec : DEFAULT_TIMEOUT_SEC
+        });
+        return;
       }
-      startRinging(a.topicId, 'alarm', a.direction || 'en-vi');
-      break;
     }
   }
 }
-// Poll every 10s (was 15s) for tighter timing, and check immediately on load/foreground/tab focus —
-// don't wait for the first interval tick to fire.
+
 setInterval(checkAutoAlarm, 10000);
-document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) checkAutoAlarm(); });
+document.addEventListener('visibilitychange', ()=>{
+  if(!document.hidden){
+    if(state.view === 'ringing' && state.mode === 'alarm'){
+      requestWakeLock();
+      // Nếu người dùng rời app quá thời gian 10s rồi quay lại -> kêu lại ngay và đặt lại từ đầu!
+      if(state.strict && state.timeoutSec > 0 && state.alarmPhase === 'answering'){
+        if((Date.now() - state.lastActivityAt) >= state.timeoutSec * 1000){
+          triggerAlarmTimeout();
+          return;
+        }
+      }
+    }
+    checkAutoAlarm();
+    autoSyncCheck();
+  }
+});
 window.addEventListener('focus', checkAutoAlarm);
 window.addEventListener('pageshow', checkAutoAlarm);
 
 if('serviceWorker' in navigator){
-  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('./sw.js').catch(()=>{}); });
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  });
 }
 
-render();
-checkAutoAlarm();
+// Hỗ trợ mở thẳng màn hình báo thức từ iOS Shortcuts qua URL ?ring=<alarmId>
+function triggerFromUrlParam(){
+  try{
+    const params = new URLSearchParams(window.location.search);
+    const ringVal = params.get('ring');
+    if(!ringVal) return false;
+
+    // Xóa tham số ?ring khỏi URL để sau khi làm xong bài mà reload lại sẽ không tự reo nữa
+    try{ history.replaceState(null, '', window.location.pathname + window.location.hash); }catch(e){}
+
+    let alarm = alarmById(ringVal);
+    if(!alarm || !topicById(alarm.topicId)?.words?.length){
+      alarm = data.alarms.find(a => a.enabled && topicById(a.topicId)?.words?.length)
+           || data.alarms.find(a => topicById(a.topicId)?.words?.length);
+    }
+
+    if(alarm){
+      startRinging(alarm.topicId, {
+        mode: 'alarm',
+        direction: alarm.direction || 'en-vi',
+        strict: alarm.strict !== false,
+        questionCount: typeof alarm.questionCount === 'number' ? alarm.questionCount : DEFAULT_QUESTION_COUNT,
+        timeoutSec: typeof alarm.timeoutSec === 'number' ? alarm.timeoutSec : DEFAULT_TIMEOUT_SEC
+      });
+      return true;
+    }
+
+    const fallbackTopic = data.topics.find(t => t.words && t.words.length > 0);
+    if(fallbackTopic){
+      startRinging(fallbackTopic.id, {
+        mode: 'alarm',
+        direction: 'en-vi',
+        strict: true,
+        questionCount: DEFAULT_QUESTION_COUNT,
+        timeoutSec: DEFAULT_TIMEOUT_SEC
+      });
+      return true;
+    }
+  }catch(e){}
+  return false;
+}
+
+// Khởi động: ưu tiên khôi phục phiên Alarmy đang reo dở, sau đó kiểm tra link ?ring= từ iPhone Shortcuts
+if(restoreActiveAlarm()){
+  render();
+} else if(!triggerFromUrlParam()){
+  render();
+  checkAutoAlarm();
+  setTimeout(autoSyncCheck, 1500);
+}
 </script>
 </body>
 </html>
