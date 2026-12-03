@@ -254,9 +254,275 @@ function initWordSrs(w, now = Date.now()){
   return w;
 }
 
+function builtinB1N5Topic(now = Date.now()){
+  const list = [
+    ["b1n5_01", "わたし", "tôi"],
+    ["b1n5_02", "わたしたち", "chúng tôi, chúng ta"],
+    ["b1n5_03", "あなた", "anh/chị/ông/bà, bạn (ngôi thứ 2 số ít)"],
+    ["b1n5_04", "あのひと", "người kia, người đó"],
+    ["b1n5_05", "あのかた", "vị kia (cách nói lịch sự của 「あのひと」)"],
+    ["b1n5_06", "みなさん", "các anh chị, các ông bà, các bạn, quý vị"],
+    ["b1n5_07", "～さん", "anh, chị, ông, bà (hậu tố lịch sự sau tên người khác)"],
+    ["b1n5_08", "～ちゃん", "hậu tố thêm vào sau tên của trẻ em thay cho 「～さん」"],
+    ["b1n5_09", "～くん", "hậu tố thêm vào sau tên của em trai"],
+    ["b1n5_10", "～じん", "hậu tố mang nghĩa \"người (nước)~\""],
+    ["b1n5_11", "せんせい", "thầy/cô (không dùng khi nói về nghề giáo viên của mình)"],
+    ["b1n5_12", "きょうし", "giáo viên"],
+    ["b1n5_13", "がくせい", "học sinh, sinh viên"],
+    ["b1n5_14", "かいしゃいん", "nhân viên công ty"],
+    ["b1n5_15", "しゃいん", "nhân viên công ty ~ (dùng kèm tên công ty)"],
+    ["b1n5_16", "ぎんこういん", "nhân viên ngân hàng"],
+    ["b1n5_17", "いしゃ", "bác sĩ"],
+    ["b1n5_18", "けんきゅうしゃ", "nhà nghiên cứu"],
+    ["b1n5_19", "エンジニア", "kỹ sư"],
+    ["b1n5_20", "だいがく", "đại học, trường đại học"],
+    ["b1n5_21", "びょういん", "bệnh viện"],
+    ["b1n5_22", "でんき", "điện, đèn điện"],
+    ["b1n5_23", "だれ", "ai"],
+    ["b1n5_24", "どなた", "vị nào (cách nói lịch sự của 「だれ」)"],
+    ["b1n5_25", "～さい", "~ tuổi"],
+    ["b1n5_26", "なんさい", "mấy tuổi, bao nhiêu tuổi"],
+    ["b1n5_27", "おいくつ", "mấy tuổi, bao nhiêu tuổi (lịch sự của 「なんさい」)"],
+    ["b1n5_28", "はい", "vâng, dạ"],
+    ["b1n5_29", "いいえ", "không"],
+    ["b1n5_30", "しつれいですが", "xin lỗi,..."],
+    ["b1n5_31", "おなまえは？", "tên anh/chị là gì?"],
+    ["b1n5_32", "はじめまして", "rất hân hạnh được gặp anh/chị (lời chào lần đầu gặp)"],
+    ["b1n5_33", "どうぞよろしくおねがいします", "rất mong được giúp đỡ / làm quen (kết thúc lời giới thiệu)"],
+    ["b1n5_34", "こちらは～さんです", "đây là anh/chị/ông/bà ~"],
+    ["b1n5_35", "～からきました", "(tôi) đến từ ~"],
+    ["b1n5_36", "アメリカ", "Mỹ"],
+    ["b1n5_37", "イギリス", "Anh"],
+    ["b1n5_38", "インド", "Ấn Độ"],
+    ["b1n5_39", "インドネシア", "Indonesia"],
+    ["b1n5_40", "かんこく", "Hàn Quốc"],
+    ["b1n5_41", "タイ", "Thái Lan"],
+    ["b1n5_42", "ちゅうごく", "Trung Quốc"],
+    ["b1n5_43", "ドイツ", "Đức"],
+    ["b1n5_44", "にほん", "Nhật Bản"],
+    ["b1n5_45", "フランス", "Pháp"],
+    ["b1n5_46", "ブラジル", "Braxin"],
+  ];
+  return {
+    id: "t_b1_n5",
+    name: "B1_N5",
+    updatedAt: now,
+    words: list.map(([id, t, m]) => ({
+      id, t, r: "", m,
+      reps: 0, interval: 0, ease: 2.5, nextReview: 0, lapses: 0,
+      updatedAt: now
+    }))
+  };
+}
+
+function builtinU2B2Topic(now = Date.now()){
+  const list = [
+    // Topic vocabulary in contrast (36)
+    ["u2b2_01", "voyage", "chuyến đi dài bằng đường biển / vũ trụ"],
+    ["u2b2_02", "journey", "hành trình (từ nơi này đến nơi khác)"],
+    ["u2b2_03", "trip", "chuyến đi ngắn (du lịch / công tác)"],
+    ["u2b2_04", "travel", "việc đi lại, du lịch (nói chung)"],
+    ["u2b2_05", "excursion", "chuyến tham quan, dã ngoại ngắn theo đoàn"],
+    ["u2b2_06", "fare", "tiền vé (tàu, xe, máy bay)"],
+    ["u2b2_07", "ticket", "vé (vào cửa, tàu xe, máy bay)"],
+    ["u2b2_08", "fee", "lệ phí, học phí, phí dịch vụ"],
+    ["u2b2_09", "live", "sống, cư trú (lâu dài)"],
+    ["u2b2_10", "stay", "ở lại, lưu trú (tạm thời)"],
+    ["u2b2_11", "view", "khung cảnh, tầm nhìn (từ một vị trí)"],
+    ["u2b2_12", "sight", "cảnh đẹp, điểm tham quan / thị lực"],
+    ["u2b2_13", "miss", "lỡ (chuyến xe/tàu), nhớ ai đó"],
+    ["u2b2_14", "lose", "làm mất, đánh mất, thua"],
+    ["u2b2_15", "border", "biên giới (giữa hai quốc gia)"],
+    ["u2b2_16", "edge", "rìa, mép, bờ (vực, bàn)"],
+    ["u2b2_17", "line", "đường kẻ, ranh giới, hàng"],
+    ["u2b2_18", "world", "thế giới (xã hội, con người)"],
+    ["u2b2_19", "earth", "Trái Đất, mặt đất, đất"],
+    ["u2b2_20", "take", "mang đi, đưa đi (ra xa người nói)"],
+    ["u2b2_21", "bring", "mang lại, đem đến (về phía người nói)"],
+    ["u2b2_22", "go", "đi (đến nơi khác)"],
+    ["u2b2_23", "length", "chiều dài, độ dài"],
+    ["u2b2_24", "distance", "khoảng cách (giữa hai điểm)"],
+    ["u2b2_25", "area", "khu vực, diện tích"],
+    ["u2b2_26", "territory", "lãnh thổ, vùng thuộc quyền kiểm soát"],
+    ["u2b2_27", "book", "đặt trước (vé, phòng, bàn)"],
+    ["u2b2_28", "keep", "giữ lại, duy trì"],
+    ["u2b2_29", "guide", "hướng dẫn, chỉ đường / hướng dẫn viên"],
+    ["u2b2_30", "lead", "dẫn đầu, dẫn dắt, dẫn tới"],
+    ["u2b2_31", "season", "mùa (trong năm / mùa du lịch)"],
+    ["u2b2_32", "period", "giai đoạn, thời kỳ"],
+    ["u2b2_33", "arrive", "đến nơi (đi với giới từ in/at)"],
+    ["u2b2_34", "reach", "đạt tới, đi tới (không dùng giới từ)"],
+    ["u2b2_35", "native", "bản địa, người bản xứ"],
+    ["u2b2_36", "home", "nhà, quê nhà, tổ ấm"],
+    // Phrasal verbs (15)
+    ["u2b2_37", "catch up with", "bắt kịp, theo kịp (điểm / trình độ)"],
+    ["u2b2_38", "check in", "làm thủ tục nhận phòng / lên máy bay"],
+    ["u2b2_39", "check out", "trả phòng khách sạn; kiểm tra, điều tra"],
+    ["u2b2_40", "drop off", "cho ai xuống xe; ngủ gật"],
+    ["u2b2_41", "get back", "quay trở lại (từ một nơi)"],
+    ["u2b2_42", "go away", "đi nghỉ mát, đi xa"],
+    ["u2b2_43", "keep up with", "duy trì theo kịp (tốc độ / trình độ)"],
+    ["u2b2_44", "make for", "đi về hướng, tiến về phía"],
+    ["u2b2_45", "pick up", "đón ai đó bằng xe, cho đi nhờ"],
+    ["u2b2_46", "pull in", "tấp xe vào lề đường"],
+    ["u2b2_47", "run over", "đâm / cán qua (bằng ô tô)"],
+    ["u2b2_48", "see off", "tiễn ai đó (ở ga tàu, sân bay)"],
+    ["u2b2_49", "set out / set off", "khởi hành, bắt đầu chuyến đi"],
+    ["u2b2_50", "take off", "cất cánh (máy bay)"],
+    ["u2b2_51", "turn round", "quay đầu lại, đi ngược chiều lại"],
+    // Phrases and collocations (18)
+    ["u2b2_52", "have an accident / by accident", "gặp tai nạn / tình cờ, vô tình"],
+    ["u2b2_53", "in advance", "trước, sớm hơn thời hạn"],
+    ["u2b2_54", "advance to/towards", "tiến về phía (một nơi)"],
+    ["u2b2_55", "go straight ahead / be ahead of", "đi thẳng phía trước / dẫn trước ai"],
+    ["u2b2_56", "a change of direction / in the direction of", "sự đổi hướng / theo hướng của"],
+    ["u2b2_57", "off the top of your head", "nói ngay từ trí nhớ (không cần tra cứu)"],
+    ["u2b2_58", "head for/towards", "hướng về, tiến về phía (một nơi)"],
+    ["u2b2_59", "head over heels (in love)", "yêu say đắm"],
+    ["u2b2_60", "go/be on holiday / bank holiday", "đi nghỉ mát / ngày nghỉ lễ chung"],
+    ["u2b2_61", "on the left-hand side / left-handed", "ở phía bên trái / thuận tay trái"],
+    ["u2b2_62", "plan a route / take a route", "lập lộ trình / đi theo tuyến đường"],
+    ["u2b2_63", "see the sights", "đi ngắm cảnh, thăm thắng cảnh"],
+    ["u2b2_64", "go sightseeing", "đi tham quan du lịch"],
+    ["u2b2_65", "at full speed / a burst of speed / speed limit", "hết tốc lực / bứt tốc / giới hạn tốc độ"],
+    ["u2b2_66", "go on a tour / tour guide", "đi du lịch theo tour / hướng dẫn viên"],
+    ["u2b2_67", "business trip / school trip", "chuyến công tác / chuyến dã ngoại của trường"],
+    ["u2b2_68", "lose/find your way / on the way", "lạc hoặc tìm đường / trên đường đi"],
+    ["u2b2_69", "in a way / go all the way", "theo một cách nào đó / đi đến cùng"],
+    // Word patterns (13)
+    ["u2b2_70", "afraid of sth/doing; afraid to do", "sợ cái gì / sợ làm gì"],
+    ["u2b2_71", "appear to be", "dường như, có vẻ là"],
+    ["u2b2_72", "arrange sth (with sb); arrange for sb to do", "sắp xếp việc gì / thu xếp cho ai làm gì"],
+    ["u2b2_73", "arrive in/at a place; arrive here/there", "đến một nơi (in: nơi lớn, at: điểm cụ thể)"],
+    ["u2b2_74", "continue sth/doing; continue to do/with sth", "tiếp tục làm gì / tiếp tục với việc gì"],
+    ["u2b2_75", "differ from sth/sb", "khác với cái gì / ai đó"],
+    ["u2b2_76", "dream about/of sth/sb/doing", "mơ về / mơ ước điều gì"],
+    ["u2b2_77", "invite sb to do", "mời ai đó làm gì"],
+    ["u2b2_78", "keen to do; keen on sth/sb/doing", "hào hứng làm gì / rất thích cái gì"],
+    ["u2b2_79", "live in/at a place; live on/for sth", "sống ở đâu / sống nhờ vào, sống vì điều gì"],
+    ["u2b2_80", "regret (not) doing; regret to tell/inform", "hối hận đã (không) làm gì / tiếc phải báo tin"],
+    ["u2b2_81", "think of/about sth/sb/doing", "nghĩ về, cân nhắc điều gì"],
+    ["u2b2_82", "write about sth; write to sb; write sth down", "viết về gì / viết cho ai / ghi chép lại"],
+    // Word formation (14)
+    ["u2b2_83", "arrange → rearrange, arrangement", "sắp xếp → sắp xếp lại, sự thu xếp"],
+    ["u2b2_84", "arrive → arrival", "đến nơi → sự đến nơi, người mới đến"],
+    ["u2b2_85", "broad → breadth, broaden", "rộng → bề rộng, mở rộng"],
+    ["u2b2_86", "culture → cultural(ly), (un)cultured", "văn hóa → thuộc văn hóa, có/thiếu văn hóa"],
+    ["u2b2_87", "differ → different(ly), difference", "khác nhau → khác biệt, sự khác biệt"],
+    ["u2b2_88", "direct → indirect, direction, director, (in)directly", "trực tiếp → gián tiếp, phương hướng, giám đốc"],
+    ["u2b2_89", "distant → distantly, distance", "xa xôi → xa cách, khoảng cách"],
+    ["u2b2_90", "enter → entrance", "đi vào → lối vào, cổng vào"],
+    ["u2b2_91", "inhabit → inhabitant", "cư trú, sinh sống → cư dân"],
+    ["u2b2_92", "photograph → photography, photographer, photographic", "bức ảnh → nhiếp ảnh, nhiếp ảnh gia"],
+    ["u2b2_93", "recognise → (un)recognisable, recognition", "nhận ra → (không) thể nhận ra, sự công nhận"],
+    ["u2b2_94", "time → timetable", "thời gian → thời gian biểu, lịch tàu xe"],
+    ["u2b2_95", "tour → tourism, tourist", "chuyến đi → ngành du lịch, khách du lịch"],
+    ["u2b2_96", "world → worldwide", "thế giới → toàn cầu, khắp thế giới"],
+  ];
+  return {
+    id: "t_u2_b2",
+    name: "U2_B2",
+    updatedAt: now,
+    words: list.map(([id, t, m]) => ({
+      id, t, r: "", m,
+      reps: 0, interval: 0, ease: 2.5, nextReview: 0, lapses: 0,
+      updatedAt: now
+    }))
+  };
+}
+
+function builtinU3B1Topic(now = Date.now()){
+  const list = [
+    // Topic vocabulary (30)
+    ["u3b1_01", "beat (v)", "đánh bại, thắng (ai đó)"],
+    ["u3b1_02", "board game (n phr)", "trò chơi bàn cờ (cờ vua, cờ tỷ phú...)"],
+    ["u3b1_03", "captain (n)", "đội trưởng, thuyền trưởng"],
+    ["u3b1_04", "challenge (v, n)", "thách thức, thử thách"],
+    ["u3b1_05", "champion (n)", "nhà vô địch"],
+    ["u3b1_06", "cheat (v)", "gian lận, ăn gian"],
+    ["u3b1_07", "classical music (n phr)", "nhạc cổ điển"],
+    ["u3b1_08", "club (n)", "câu lạc bộ"],
+    ["u3b1_09", "coach (n)", "huấn luyện viên"],
+    ["u3b1_10", "competition (n)", "cuộc thi, sự cạnh tranh"],
+    ["u3b1_11", "concert (n)", "buổi hòa nhạc"],
+    ["u3b1_12", "defeat (v, n)", "đánh bại / sự thất bại"],
+    ["u3b1_13", "entertaining (adj)", "thú vị, mang tính giải trí"],
+    ["u3b1_14", "folk music (n phr)", "nhạc dân gian"],
+    ["u3b1_15", "group (n)", "nhóm, ban nhạc"],
+    ["u3b1_16", "gym (n)", "phòng tập thể dục, thể hình"],
+    ["u3b1_17", "have fun (v phr)", "vui chơi, có khoảng thời gian vui vẻ"],
+    ["u3b1_18", "interest (v, n)", "làm thích thú / sở thích, sự quan tâm"],
+    ["u3b1_19", "member (n)", "thành viên"],
+    ["u3b1_20", "opponent (n)", "đối thủ"],
+    ["u3b1_21", "organise (v)", "tổ chức, sắp xếp"],
+    ["u3b1_22", "pleasure (n)", "niềm vui, sự hài lòng"],
+    ["u3b1_23", "referee (n)", "trọng tài"],
+    ["u3b1_24", "rhythm (n)", "nhịp điệu"],
+    ["u3b1_25", "risk (v, n)", "liều lĩnh / rủi ro, nguy cơ"],
+    ["u3b1_26", "score (v, n)", "ghi bàn, ghi điểm / tỷ số, điểm số"],
+    ["u3b1_27", "support (v, n)", "ủng hộ, cổ vũ / sự ủng hộ"],
+    ["u3b1_28", "team (n)", "đội, nhóm"],
+    ["u3b1_29", "train (v)", "tập luyện, huấn luyện"],
+    ["u3b1_30", "video game (n phr)", "trò chơi điện tử"],
+    // Phrasal verbs (8)
+    ["u3b1_31", "carry on", "tiếp tục"],
+    ["u3b1_32", "eat out", "đi ăn ngoài (ở nhà hàng)"],
+    ["u3b1_33", "give up", "từ bỏ (thói quen / việc thường làm)"],
+    ["u3b1_34", "join in", "tham gia cùng (hoạt động chung)"],
+    ["u3b1_35", "send off", "đuổi ra khỏi sân (bóng đá, thể thao)"],
+    ["u3b1_36", "take up", "bắt đầu (một sở thích, môn thể thao mới)"],
+    ["u3b1_37", "turn down", "vặn nhỏ âm lượng"],
+    ["u3b1_38", "turn up", "vặn to âm lượng"],
+    // Prepositional phrases (6)
+    ["u3b1_39", "for a long time", "trong một thời gian dài"],
+    ["u3b1_40", "for fun", "cho vui, để giải trí"],
+    ["u3b1_41", "in the middle (of)", "ở giữa (cái gì)"],
+    ["u3b1_42", "in time (for)", "kịp giờ (cho việc gì)"],
+    ["u3b1_43", "on CD/DVD/video", "trên đĩa CD/DVD/băng video"],
+    ["u3b1_44", "on stage", "trên sân khấu"],
+    // Word formation (10)
+    ["u3b1_45", "act → action, (in)active, actor", "diễn, hành động → hành động, (không) năng động, diễn viên"],
+    ["u3b1_46", "athlete → athletic, athletics", "vận động viên → khỏe mạnh/thể thao, điền kinh"],
+    ["u3b1_47", "child → children, childhood", "đứa trẻ → trẻ em, thời thơ ấu"],
+    ["u3b1_48", "collect → collection, collector", "sưu tầm → bộ sưu tập, nhà sưu tầm"],
+    ["u3b1_49", "entertain → entertainment", "giải trí → sự giải trí"],
+    ["u3b1_50", "hero → heroic, heroine", "anh hùng → dũng cảm, nữ anh hùng"],
+    ["u3b1_51", "music → musical, musician", "âm nhạc → thuộc âm nhạc, nhạc sĩ"],
+    ["u3b1_52", "play → player, playful", "chơi → cầu thủ/người chơi, tinh nghịch"],
+    ["u3b1_53", "sail → sailing, sailor", "đi thuyền buồm → môn đua thuyền buồm, thủy thủ"],
+    ["u3b1_54", "sing → sang, sung, song, singer, singing", "hát → đã hát, bài hát, ca sĩ, việc ca hát"],
+    // Word patterns (12)
+    ["u3b1_55", "bored with", "chán ngán với"],
+    ["u3b1_56", "crazy about", "phát cuồng, cực kỳ mê"],
+    ["u3b1_57", "good at", "giỏi về (môn/việc gì)"],
+    ["u3b1_58", "interested in", "hứng thú, quan tâm đến"],
+    ["u3b1_59", "keen on", "rất thích, say mê"],
+    ["u3b1_60", "popular with", "được ưa chuộng, phổ biến với"],
+    ["u3b1_61", "feel like", "cảm thấy muốn, thèm (làm gì)"],
+    ["u3b1_62", "listen to", "lắng nghe"],
+    ["u3b1_63", "take part in", "tham gia vào (sự kiện, cuộc thi)"],
+    ["u3b1_64", "a book (by sb) about", "một cuốn sách (của ai) viết về"],
+    ["u3b1_65", "a fan of", "người hâm mộ của"],
+    ["u3b1_66", "a game against", "một trận đấu chống lại"],
+  ];
+  return {
+    id: "t_u3_b1",
+    name: "U3_B1",
+    updatedAt: now,
+    words: list.map(([id, t, m]) => ({
+      id, t, r: "", m,
+      reps: 0, interval: 0, ease: 2.5, nextReview: 0, lapses: 0,
+      updatedAt: now
+    }))
+  };
+}
+
 function defaultTopics(){
   const now = Date.now();
   return [
+    builtinU3B1Topic(now),
+    builtinU2B2Topic(now),
+    builtinB1N5Topic(now),
     { id:1, name: "Giao tiếp công sở", updatedAt: now, words: [
       newWordRecord("deadline", "", "hạn chót", now),
       newWordRecord("feedback", "", "phản hồi", now),
@@ -338,6 +604,22 @@ function loadState(){
   if(!d.deletedTopicIds || typeof d.deletedTopicIds !== 'object') d.deletedTopicIds = {};
   if(!d.deletedWordIds || typeof d.deletedWordIds !== 'object') d.deletedWordIds = {};
   if(!d.updatedAt) d.updatedAt = now;
+
+  // Tự động nạp các bộ từ dựng sẵn cho máy đã có dữ liệu cũ (nếu chưa có và chưa bị xoá)
+  let injected = false;
+  if(!d.deletedTopicIds['t_b1_n5'] && !d.topics.some(t => sameId(t.id, 't_b1_n5') || t.name === 'B1_N5')){
+    d.topics.unshift(builtinB1N5Topic(now));
+    injected = true;
+  }
+  if(!d.deletedTopicIds['t_u2_b2'] && !d.topics.some(t => sameId(t.id, 't_u2_b2') || t.name === 'U2_B2')){
+    d.topics.unshift(builtinU2B2Topic(now));
+    injected = true;
+  }
+  if(!d.deletedTopicIds['t_u3_b1'] && !d.topics.some(t => sameId(t.id, 't_u3_b1') || t.name === 'U3_B1')){
+    d.topics.unshift(builtinU3B1Topic(now));
+    injected = true;
+  }
+  if(injected) saveStorage(STORE_KEY, d);
 
   return d;
 }
@@ -482,8 +764,8 @@ function applySrsWrong(w){
   w.nextReview = now;
 }
 function dirLabelText(dir){
-  if(dir === 'en-vi') return 'Anh → Việt';
-  if(dir === 'vi-en') return 'Việt → Anh';
+  if(dir === 'en-vi') return 'Từ → Nghĩa';
+  if(dir === 'vi-en') return 'Nghĩa → Từ';
   return '⇄ 2 chiều';
 }
 function shuffle(arr){
@@ -769,8 +1051,8 @@ function renderSetup(){
       </div>
       <div class="practice-row">
         <button class="try-btn" style="flex:1.4; border-color:rgba(255,111,89,0.45);" data-practice-topic="${escapeHtml(topic.id)}" data-direction="mix" ${hasWords?'':'disabled'}>▶ ⇄ 2 chiều</button>
-        <button class="try-btn" data-practice-topic="${escapeHtml(topic.id)}" data-direction="en-vi" ${hasWords?'':'disabled'}>Anh→Việt</button>
-        <button class="try-btn" data-practice-topic="${escapeHtml(topic.id)}" data-direction="vi-en" ${hasWords?'':'disabled'}>Việt→Anh</button>
+        <button class="try-btn" data-practice-topic="${escapeHtml(topic.id)}" data-direction="en-vi" ${hasWords?'':'disabled'}>Từ→Nghĩa</button>
+        <button class="try-btn" data-practice-topic="${escapeHtml(topic.id)}" data-direction="vi-en" ${hasWords?'':'disabled'}>Nghĩa→Từ</button>
       </div>
     </div>`;
   }).join('') || `<div class="hint">Chưa có chủ đề nào.</div>`;
@@ -835,9 +1117,9 @@ function renderAlarmForm(){
 
     <label class="field-label">Chiều hỏi (Trắc nghiệm 4 đáp án)</label>
     <select id="alarm-direction-select">
-      <option value="mix" ${dir==='mix'?'selected':''}>⇄ Ngẫu nhiên 2 chiều (Anh → Việt & Việt → Anh)</option>
-      <option value="en-vi" ${dir==='en-vi'?'selected':''}>Anh → Việt (hiện từ, chọn nghĩa)</option>
-      <option value="vi-en" ${dir==='vi-en'?'selected':''}>Việt → Anh (hiện nghĩa, chọn từ)</option>
+      <option value="mix" ${dir==='mix'?'selected':''}>⇄ Ngẫu nhiên 2 chiều (Từ → Nghĩa & Nghĩa → Từ)</option>
+      <option value="en-vi" ${dir==='en-vi'?'selected':''}>Từ → Nghĩa (hiện từ, chọn nghĩa)</option>
+      <option value="vi-en" ${dir==='vi-en'?'selected':''}>Nghĩa → Từ (hiện nghĩa, chọn từ)</option>
     </select>
 
     <label class="field-label">Số từ cần vượt qua để tắt chuông</label>
@@ -1460,7 +1742,7 @@ function renderRinging(){
       <div class="dial-label">${isPractice ? `còn ${remaining} từ` : `còn ${remaining} từ đúng nữa để tắt chuông`}</div>
       ${timerHtml}
       <div class="qcard ${state.shake?'shake':''}">
-        <span class="dir-pill ${isReverse?'vi-en':'en-vi'}">${isReverse ? 'VIỆT → ANH' : 'ANH → VIỆT'}</span>
+        <span class="dir-pill ${isReverse?'vi-en':'en-vi'}">${isReverse ? 'NGHĨA → TỪ' : 'TỪ → NGHĨA'}</span>
         <div class="qcard-label">${isReverse ? 'Chọn từ đúng với nghĩa này:' : 'Chọn nghĩa đúng của từ này:'}</div>
         <div class="qterm">${escapeHtml(promptText)}</div>
         ${(!isReverse && current.r) ? `<div style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--mist-dim); margin-top:2px;">${escapeHtml(current.r)}</div>` : ''}
