@@ -2,6 +2,11 @@
 
 ## Có gì mới trong bản này
 
+- **100% Trắc nghiệm 4 đáp án & Ngẫu nhiên 2 chiều (Anh → Việt / Việt → Anh)**: bỏ hoàn toàn chế độ gõ tay (tránh chấm sai oan với từ đa nghĩa hoặc khác dấu). Mặc định mỗi câu hỏi tự động chọn ngẫu nhiên chiều **Anh → Việt** hoặc **Việt → Anh** (có nhãn màu rõ ràng cho từng câu, vẫn cho chọn riêng 1 chiều nếu muốn). Đáp án nhiễu tự lọc trùng nghĩa và loại bỏ từ đồng nghĩa ở chiều Việt → Anh; hỗ trợ chọn nhanh bằng phím `1–4` trên máy tính.
+- **Thay `box 0–3` bằng Lặp lại ngắt quãng (Spaced Repetition SM-2 / Ebbinghaus)**:
+  - Trả lời đúng sẽ giãn dần khoảng cách ôn theo đường cong quên lãng: **1 ngày → 3 ngày → 7 ngày → nhân theo hệ số dễ nhớ (`ease`, ví dụ 18 ngày → 47 ngày...)**.
+  - Trả lời sai sẽ đặt lại chu kỳ ôn ngay, giảm nhẹ hệ số `ease` (để các lần sau gặp lại dày hơn) và đưa lại vào hàng đợi với chiều hỏi + vị trí đáp án được xáo trộn mới.
+  - Dữ liệu cũ dùng `box 0–3` được tự động chuyển đổi sang lịch ngắt quãng mà không mất tiến độ.
 - **Chế độ Alarmy (Khắt khe — bật sẵn cho báo thức)**:
   - Khi đến giờ báo thức, **chuông sẽ kêu lớn** (phát bằng WAV `<audio>` + Media Session API để tối ưu chạy nền khi chuyển app/khóa màn hình trên Android PWA).
   - Bấm **"▶ Bắt đầu trả lời"** để **tạm ngừng chuông** và mở thanh đếm ngược **10 giây** (tùy chỉnh 10s / 15s / 20s / 30s hoặc kêu suốt ở màn "Sửa khung giờ"). Mỗi thao tác gõ/chọn đáp án/chuyển câu sẽ tự làm mới bộ đếm; nếu **quá 10 giây không thao tác** (kể cả khi bạn thoát ra khỏi app rồi quay lại), **chuông lập tức kêu lại và đặt lại tiến độ về 0/N — bắt trả lời lại từ đầu!**
@@ -150,15 +155,10 @@ Lưu ý về bản cập nhật chuông to hơn: âm lượng thực tế phát 
 
 Về việc app tự kiểm tra giờ ở mọi màn hình: điều này giảm khả năng bị lỡ chuông khi bạn đang thao tác trong app (sửa từ vựng, vào màn đồng bộ...), nhưng **không** loại bỏ giới hạn nền tảng đã nêu ở trên — nếu bạn rời hẳn sang app khác hoặc tắt màn hình, iOS vẫn tạm dừng code của app như cũ.
 
-## 5. Cơ chế ghi nhớ (để bạn hiểu vì sao từ biến mất)
+## 5. Cơ chế ghi nhớ — Lặp lại ngắt quãng (Spaced Repetition)
 
-Mỗi từ có "box" từ 0 đến 3:
-- Trả lời đúng: box tăng 1. Đạt box 3 → từ được đánh dấu "đã thuộc", tạm thời không xuất hiện lại trong các lần chuông reo sau.
-- Trả lời sai: box giảm 1 (tối thiểu 0), từ đó sẽ được hỏi lại sau vài câu trong cùng lượt chuông reo đó — chuông không tắt được cho đến khi bạn trả lời đúng.
-- Khi tất cả từ trong một chủ đề đạt box 3, app hiện thông báo hoàn thành 100%; nếu báo thức hoặc luyện tập tiếp tục chạy trên chủ đề đó, app tự chuyển sang **lượt ôn tập ngẫu nhiên** các từ đã thuộc để chuông vẫn hoạt động bình thường.
-- **Ôn lại sau 1 tuần**: một từ ở box 3 nếu quá 7 ngày kể từ lúc đạt "đã thuộc" mà chưa được hỏi lại, sẽ tự động lùi về box 2 và xuất hiện lại trong hàng đợi ở lượt chuông/luyện tập gần nhất — để không bị quên hẳn theo thời gian.
-
-Hình thức câu hỏi cũng đổi theo box để tăng dần độ khó:
-- Box 0-1: trắc nghiệm 4 đáp án (dễ, dùng để làm quen từ mới). Đáp án nhiễu được lọc để không trùng nghĩa với nhau hay với đáp án đúng.
-- Box 2: phải **gõ tay** nghĩa của từ (không có đáp án gợi ý) — đây là lần kiểm tra cuối trước khi từ được đánh dấu "đã thuộc", nên buộc phải nhớ chắc chứ không đoán mò. Gõ đúng (không phân biệt hoa/thường, thừa khoảng trắng đầu-cuối) mới tính là đúng.
-- Nếu trả lời sai ở box 2, từ tụt về box 1 và lần hỏi lại kế tiếp sẽ quay về trắc nghiệm.
+Thay vì chia cố định theo `box 0–3`, mỗi từ được quản lý bằng lịch **lặp lại ngắt quãng (SM-2 / Ebbinghaus)**:
+- **Trả lời đúng**: khoảng cách đến lần ôn tiếp theo tự động giãn dần: **1 ngày → 3 ngày → 7 ngày → `interval × ease`** (18 ngày, 47 ngày... tối đa 365 ngày) để củng cố trí nhớ dài hạn đúng lúc sắp quên.
+- **Trả lời sai**: chu kỳ đặt lại từ đầu, hệ số dễ nhớ (`ease`) giảm nhẹ để từ khó được lặp lại dày hơn, đồng thời từ đó bị đẩy lại vào hàng đợi trong cùng lượt với chiều hỏi và vị trí đáp án được xáo trộn mới.
+- **Thứ tự ưu tiên khi tạo bài**: từ quá hạn ôn lâu nhất → từ mới / từ vừa quên → nếu chưa có từ nào đến hạn mà đến giờ báo thức (hoặc bạn bấm luyện tập thêm), app tự chọn các từ sắp đến hạn nhất để ôn sớm (không làm lệch lịch gốc).
+- **Hình thức câu hỏi**: 100% **trắc nghiệm 4 đáp án**, mặc định **ngẫu nhiên 2 chiều Anh → Việt và Việt → Anh** (tự lọc bỏ đáp án trùng nghĩa và từ đồng nghĩa).
