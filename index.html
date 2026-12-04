@@ -517,9 +517,270 @@ function builtinU3B1Topic(now = Date.now()){
   };
 }
 
+function builtinU4B2Topic(now = Date.now()){
+  const list = [
+    // Topic vocabulary in contrast (33)
+    ["u4b2_01", "pitch", "sân cỏ (bóng đá, bóng bầu dục, khúc côn cầu)"],
+    ["u4b2_02", "track", "đường đua (điền kinh, đua xe)"],
+    ["u4b2_03", "court", "sân đấu có lưới/vạch (tennis, bóng rổ, cầu lông)"],
+    ["u4b2_04", "course", "sân golf / đường đua dài"],
+    ["u4b2_05", "ring", "võ đài (đấm bốc, đấu vật)"],
+    ["u4b2_06", "rink", "sân trượt băng, trượt patin"],
+    ["u4b2_07", "umpire", "trọng tài (tennis, bóng chày, cricket)"],
+    ["u4b2_08", "referee", "trọng tài (bóng đá, bóng rổ, quyền anh)"],
+    ["u4b2_09", "sport", "thể thao (nói chung)"],
+    ["u4b2_10", "athletics", "môn điền kinh (chạy, nhảy, ném)"],
+    ["u4b2_11", "win", "thắng (trận đấu, giải thưởng)"],
+    ["u4b2_12", "beat", "đánh bại (đối thủ / kỷ lục)"],
+    ["u4b2_13", "score", "ghi bàn, ghi điểm"],
+    ["u4b2_14", "final", "trận chung kết / cuối cùng"],
+    ["u4b2_15", "finale", "màn kết, chương cuối (buổi biểu diễn)"],
+    ["u4b2_16", "end", "điểm kết thúc, phần cuối"],
+    ["u4b2_17", "ending", "cái kết (câu chuyện, bộ phim)"],
+    ["u4b2_18", "interval", "giờ nghỉ giải lao (giữa 2 màn kịch/hòa nhạc)"],
+    ["u4b2_19", "half time", "giờ nghỉ giữa hai hiệp (thể thao)"],
+    ["u4b2_20", "play", "vở kịch / chơi (thể thao, nhạc cụ)"],
+    ["u4b2_21", "game", "trò chơi, trận đấu"],
+    ["u4b2_22", "bat", "gậy đánh bóng (bóng chày, bóng bàn, cricket)"],
+    ["u4b2_23", "stick", "gậy dài (khúc côn cầu, bi-a)"],
+    ["u4b2_24", "rod", "cần câu cá / thanh dài"],
+    ["u4b2_25", "racket", "vợt có lưới (tennis, cầu lông)"],
+    ["u4b2_26", "draw", "trận hòa, hòa điểm"],
+    ["u4b2_27", "equal", "ngang bằng, cân bằng (số lượng, giá trị)"],
+    ["u4b2_28", "spectator", "khán giả xem trực tiếp tại sân vận động"],
+    ["u4b2_29", "viewer", "khán giả xem qua TV / màn hình"],
+    ["u4b2_30", "amateur", "nghiệp dư, không chuyên"],
+    ["u4b2_31", "professional", "chuyên nghiệp"],
+    ["u4b2_32", "competitor", "thí sinh, người tham gia thi đấu"],
+    ["u4b2_33", "opponent", "đối thủ (đấu trực tiếp)"],
+    // Phrasal verbs (14)
+    ["u4b2_34", "bring forward", "dời lịch lên sớm hơn"],
+    ["u4b2_35", "carry on", "tiếp tục"],
+    ["u4b2_36", "get round to", "cuối cùng cũng thu xếp thời gian để làm gì"],
+    ["u4b2_37", "get up to", "làm điều gì đó (thường là việc tinh nghịch / không nên)"],
+    ["u4b2_38", "go in for", "tham gia (cuộc thi) / thích (hoạt động)"],
+    ["u4b2_39", "go off", "hết thích, chán (ai đó / cái gì)"],
+    ["u4b2_40", "join in", "tham gia vào cùng mọi người"],
+    ["u4b2_41", "knock out", "đánh gục (bất tỉnh) / loại khỏi giải đấu"],
+    ["u4b2_42", "look out", "cẩn thận, coi chừng"],
+    ["u4b2_43", "pull out", "rút lui khỏi một hoạt động / cuộc thi"],
+    ["u4b2_44", "put off", "trì hoãn, hoãn lại"],
+    ["u4b2_45", "put up with", "chịu đựng"],
+    ["u4b2_46", "take to", "bắt đầu thích / hình thành thói quen"],
+    ["u4b2_47", "take up", "bắt đầu (sở thích, thể thao) / chiếm thời gian"],
+    // Phrases and collocations (16)
+    ["u4b2_48", "make the best of sth / do your best", "tận dụng tối đa / cố gắng hết sức"],
+    ["u4b2_49", "take a chance / chance of a lifetime", "mạo hiểm thử / cơ hội ngàn năm có một"],
+    ["u4b2_50", "your go / have a go", "đến lượt bạn / thử làm xem sao"],
+    ["u4b2_51", "in height / afraid of heights", "về chiều cao / sợ độ cao"],
+    ["u4b2_52", "mad about/on sth / go mad", "mê mẩn cái gì / phát điên"],
+    ["u4b2_53", "take/gain pleasure in/from sth", "cảm thấy vui thích khi làm gì"],
+    ["u4b2_54", "popular with/among", "được ưa chuộng, phổ biến với"],
+    ["u4b2_55", "on the opposite/far side / side with sb", "ở phía đối diện, bên kia / đứng về phe ai"],
+    ["u4b2_56", "on the winning/losing side", "ở phe thắng / phe thua"],
+    ["u4b2_57", "have a talent for / talent contest", "có tài năng về / cuộc thi tài năng"],
+    ["u4b2_58", "on time / (just) in time", "đúng giờ / vừa kịp lúc"],
+    ["u4b2_59", "high/about time / for the time being", "đã đến lúc phải làm / tạm thời lúc này"],
+    ["u4b2_60", "take your time / take up your time", "cứ từ từ / chiếm hết thời gian của bạn"],
+    ["u4b2_61", "tell the time / free/spare/leisure time", "xem giờ / thời gian rảnh rỗi"],
+    ["u4b2_62", "in turn / take turns / your turn", "lần lượt / thay phiên nhau / đến lượt bạn"],
+    ["u4b2_63", "turn (a)round/away / turn sth over", "quay lại, quay đi / lật mặt lại"],
+    // Word patterns (13)
+    ["u4b2_64", "compete against/with sb; compete for/in sth", "cạnh tranh với ai / tranh giành, thi đấu trong"],
+    ["u4b2_65", "concentrate on sth/doing", "tập trung vào việc gì"],
+    ["u4b2_66", "difficult to do; find sth difficult", "khó làm gì / thấy việc gì khó"],
+    ["u4b2_67", "fond of sth/sb/doing", "yêu thích, quý mến ai/cái gì"],
+    ["u4b2_68", "free to do; free from/of sth; free for sth", "tự do làm / không bị vướng / rảnh cho việc gì"],
+    ["u4b2_69", "interested in sth/doing", "quan tâm, hứng thú với việc gì"],
+    ["u4b2_70", "involve sth/doing; involved in sth/doing", "bao gồm / có liên quan, tham gia vào"],
+    ["u4b2_71", "listen to sth/sb", "lắng nghe ai / cái gì"],
+    ["u4b2_72", "love sth/sb/doing; love to do", "yêu thích làm điều gì"],
+    ["u4b2_73", "mean to do; it means sth/doing", "có ý định làm gì / có nghĩa là"],
+    ["u4b2_74", "prefer to do (rather than); prefer sth to sth", "thích làm gì hơn / thích cái này hơn cái kia"],
+    ["u4b2_75", "stop doing; stop to do; stop sb from doing", "dừng hẳn / dừng lại để làm / ngăn ai làm gì"],
+    ["u4b2_76", "sure/certain that; sure/certain to do/of sth", "chắc chắn rằng / chắc chắn sẽ làm / chắc về"],
+    // Word formation (14)
+    ["u4b2_77", "allow → disallow, allowance, allowable", "cho phép → không cho phép, trợ cấp, chấp nhận được"],
+    ["u4b2_78", "associate → disassociate, association, (un)associated", "liên kết → tách rời, hiệp hội, có/không liên quan"],
+    ["u4b2_79", "compete → competition, competitor, competitive(ly)", "thi đấu → cuộc thi, thí sinh, có tính cạnh tranh"],
+    ["u4b2_80", "enjoy → enjoyment, enjoyable", "tận hưởng → niềm vui thích, thú vị"],
+    ["u4b2_81", "equip → equipment, equipped", "trang bị → thiết bị, được trang bị"],
+    ["u4b2_82", "fortune → misfortune, (un)fortunate(ly)", "vận may → sự bất hạnh, (không) may mắn"],
+    ["u4b2_83", "interest → (un)interesting(ly)", "sự hứng thú → (không) thú vị"],
+    ["u4b2_84", "know → knowledge, (un)knowledgeable", "biết → kiến thức, am hiểu / thiếu hiểu biết"],
+    ["u4b2_85", "lose → lost, loss", "thua, mất → bị lạc/mất, sự mất mát/thua lỗ"],
+    ["u4b2_86", "maintain → maintenance", "duy trì, bảo trì → sự bảo dưỡng, duy trì"],
+    ["u4b2_87", "medal → medallist, medallion", "huy chương → người đoạt huy chương, mề đay"],
+    ["u4b2_88", "oppose → opposition, opponent, opposite, opposing", "phản đối → phe đối lập, đối thủ, đối diện"],
+    ["u4b2_89", "practice → practise, (im)practical(ly)", "thực hành → luyện tập, (không) thực tế"],
+    ["u4b2_90", "train → retrain, trainer", "đào tạo → đào tạo lại, huấn luyện viên / giày thể thao"],
+  ];
+  return {
+    id: "t_u4_b2",
+    name: "U4_B2",
+    updatedAt: now,
+    words: list.map(([id, t, m]) => ({
+      id, t, r: "", m,
+      reps: 0, interval: 0, ease: 2.5, nextReview: 0, lapses: 0,
+      updatedAt: now
+    }))
+  };
+}
+
+function builtinU6B1Topic(now = Date.now()){
+  const list = [
+    // Topic vocabulary (30)
+    ["u6b1_01", "achieve (v)", "đạt được, hoàn thành (mục tiêu)"],
+    ["u6b1_02", "brain (n)", "não bộ, trí óc"],
+    ["u6b1_03", "clever (adj)", "thông minh, lanh lợi"],
+    ["u6b1_04", "concentrate (v)", "tập trung"],
+    ["u6b1_05", "consider (v)", "cân nhắc, xem xét"],
+    ["u6b1_06", "course (n)", "khóa học"],
+    ["u6b1_07", "degree (n)", "bằng đại học / mức độ"],
+    ["u6b1_08", "experience (v, n)", "trải nghiệm / kinh nghiệm"],
+    ["u6b1_09", "expert (n, adj)", "chuyên gia / thành thạo"],
+    ["u6b1_10", "fail (v)", "trượt (kỳ thi), thất bại"],
+    ["u6b1_11", "guess (v, n)", "đoán / sự phỏng đoán"],
+    ["u6b1_12", "hesitate (v)", "do dự, ngập ngừng"],
+    ["u6b1_13", "instruction (n)", "lời hướng dẫn, chỉ dẫn"],
+    ["u6b1_14", "make progress (v phr)", "tiến bộ"],
+    ["u6b1_15", "make sure (v phr)", "đảm bảo, chắc chắn"],
+    ["u6b1_16", "mark (v, n)", "chấm điểm / điểm số, dấu vết"],
+    ["u6b1_17", "mental (adj)", "thuộc tinh thần, trí óc"],
+    ["u6b1_18", "pass (v)", "đỗ, vượt qua (kỳ thi)"],
+    ["u6b1_19", "qualification (n)", "bằng cấp, trình độ chuyên môn"],
+    ["u6b1_20", "remind (v)", "nhắc nhở"],
+    ["u6b1_21", "report (n)", "bản báo cáo, phiếu điểm"],
+    ["u6b1_22", "revise (v)", "ôn tập (bài vở)"],
+    ["u6b1_23", "search (v, n)", "tìm kiếm / cuộc tìm kiếm"],
+    ["u6b1_24", "skill (n)", "kỹ năng"],
+    ["u6b1_25", "smart (adj)", "thông minh, sáng dạ / gọn gàng"],
+    ["u6b1_26", "subject (n)", "môn học / chủ đề"],
+    ["u6b1_27", "take an exam (v phr)", "đi thi, làm bài kiểm tra"],
+    ["u6b1_28", "talented (adj)", "có tài năng, tài giỏi"],
+    ["u6b1_29", "term (n)", "học kỳ / thuật ngữ"],
+    ["u6b1_30", "wonder (v)", "tự hỏi, băn khoăn"],
+    // Phrasal verbs (8)
+    ["u6b1_31", "cross out", "gạch bỏ (chữ đã viết)"],
+    ["u6b1_32", "look up", "tra cứu (thông tin trong sách, từ điển)"],
+    ["u6b1_33", "point out", "chỉ ra (thông tin quan trọng)"],
+    ["u6b1_34", "read out", "đọc to lên"],
+    ["u6b1_35", "rip up", "xé nát thành từng mảnh"],
+    ["u6b1_36", "rub out", "tẩy xóa (bằng cục tẩy)"],
+    ["u6b1_37", "turn over", "lật trang / lật mặt sang phía đối diện"],
+    ["u6b1_38", "write down", "ghi chép lại lên giấy"],
+    // Prepositional phrases (6)
+    ["u6b1_39", "by heart", "thuộc lòng"],
+    ["u6b1_40", "for instance", "ví dụ như"],
+    ["u6b1_41", "in conclusion", "tóm lại, kết luận là"],
+    ["u6b1_42", "in fact", "thực tế là, trên thực tế"],
+    ["u6b1_43", "in favour (of)", "ủng hộ, tán thành"],
+    ["u6b1_44", "in general", "nói chung, nhìn chung"],
+    // Word formation (10)
+    ["u6b1_45", "begin → began, begun, beginner, beginning", "bắt đầu → đã bắt đầu, người mới, sự khởi đầu"],
+    ["u6b1_46", "brave → bravery", "dũng cảm → lòng dũng cảm"],
+    ["u6b1_47", "correct → correction, incorrect", "đúng, sửa → sự sửa lỗi, không chính xác"],
+    ["u6b1_48", "divide → division", "chia → phép chia, sự phân chia"],
+    ["u6b1_49", "educate → education", "giáo dục → nền giáo dục"],
+    ["u6b1_50", "instruct → instruction, instructor", "hướng dẫn → chỉ dẫn, người hướng dẫn"],
+    ["u6b1_51", "memory → memorise, memorial", "trí nhớ → ghi nhớ/học thuộc, đài tưởng niệm"],
+    ["u6b1_52", "refer → reference", "đề cập, tham khảo → tài liệu tham khảo"],
+    ["u6b1_53", "silent → silence, silently", "im lặng → sự im lặng, một cách lặng lẽ"],
+    ["u6b1_54", "simple → simplify, simplicity", "đơn giản → đơn giản hóa, sự đơn giản"],
+    // Word patterns (12)
+    ["u6b1_55", "capable of", "có khả năng làm gì"],
+    ["u6b1_56", "talented at", "có năng khiếu, giỏi về"],
+    ["u6b1_57", "cheat at/in", "gian lận trong (trò chơi, kỳ thi)"],
+    ["u6b1_58", "confuse sth with", "nhầm lẫn cái này với cái kia"],
+    ["u6b1_59", "continue with", "tiếp tục với (việc gì)"],
+    ["u6b1_60", "cope with", "đối phó, xoay xở với"],
+    ["u6b1_61", "help (sb) with", "giúp (ai) làm việc gì"],
+    ["u6b1_62", "know about", "biết về"],
+    ["u6b1_63", "learn about", "học hỏi, tìm hiểu về"],
+    ["u6b1_64", "succeed in", "thành công trong việc"],
+    ["u6b1_65", "an opinion about/of", "ý kiến, quan điểm về"],
+    ["u6b1_66", "a question about", "một câu hỏi về"],
+  ];
+  return {
+    id: "t_u6_b1",
+    name: "U6_B1",
+    updatedAt: now,
+    words: list.map(([id, t, m]) => ({
+      id, t, r: "", m,
+      reps: 0, interval: 0, ease: 2.5, nextReview: 0, lapses: 0,
+      updatedAt: now
+    }))
+  };
+}
+
+function builtinB2N5Topic(now = Date.now()){
+  const list = [
+    ["b2n5_01", "これ", "cái này, đây (vật ở gần người nói)"],
+    ["b2n5_02", "それ", "cái đó, đó (vật ở gần người nghe)"],
+    ["b2n5_03", "あれ", "cái kia, kia (vật ở xa cả người nói và người nghe)"],
+    ["b2n5_04", "この～", "~ này"],
+    ["b2n5_05", "その～", "~ đó"],
+    ["b2n5_06", "あの～", "~ kia"],
+    ["b2n5_07", "ほん", "sách"],
+    ["b2n5_08", "じしょ", "từ điển"],
+    ["b2n5_09", "ざっし", "tạp chí"],
+    ["b2n5_10", "しんぶん", "báo"],
+    ["b2n5_11", "ノート", "vở"],
+    ["b2n5_12", "てちょう", "sổ tay"],
+    ["b2n5_13", "めいし", "danh thiếp"],
+    ["b2n5_14", "カード", "thẻ, cạc"],
+    ["b2n5_15", "テレホンカード", "thẻ điện thoại"],
+    ["b2n5_16", "えんぴつ", "bút chì"],
+    ["b2n5_17", "ボールペン", "bút bi"],
+    ["b2n5_18", "シャープペンシル", "bút chì kim, bút chì bấm"],
+    ["b2n5_19", "かぎ", "chìa khóa"],
+    ["b2n5_20", "とけい", "đồng hồ"],
+    ["b2n5_21", "かさ", "ô, dù"],
+    ["b2n5_22", "かばん", "cặp sách, túi sách"],
+    ["b2n5_23", "[カセット]テープ", "băng [cát-xét]"],
+    ["b2n5_24", "テープレコーダー", "máy ghi âm"],
+    ["b2n5_25", "テレビ", "tivi"],
+    ["b2n5_26", "ラジオ", "Radio"],
+    ["b2n5_27", "カメラ", "máy ảnh"],
+    ["b2n5_28", "コンピューター", "máy vi tính"],
+    ["b2n5_29", "じどうしゃ", "ô tô, xe hơi"],
+    ["b2n5_30", "つくえ", "bàn"],
+    ["b2n5_31", "いす", "ghế"],
+    ["b2n5_32", "チョコレート", "sôcôla"],
+    ["b2n5_33", "コーヒー", "cà phê"],
+    ["b2n5_34", "えいご", "tiếng Anh"],
+    ["b2n5_35", "にほんご", "tiếng Nhật"],
+    ["b2n5_36", "～ご", "tiếng ~"],
+    ["b2n5_37", "なん", "cái gì, gì"],
+    ["b2n5_38", "そう", "đúng, phải, đúng vậy"],
+    ["b2n5_39", "ちがいます", "không phải, không đúng, sai rồi"],
+    ["b2n5_40", "そうですか", "thế à, vậy à"],
+    ["b2n5_41", "あのう", "à, ờ (biểu thị sự ngập ngừng, do dự)"],
+    ["b2n5_42", "ほんのきもちです", "chỉ là chút lòng thành thôi"],
+    ["b2n5_43", "どうぞ", "xin mời (dùng khi mời ai đó cái gì)"],
+    ["b2n5_44", "どうも", "cám ơn"],
+    ["b2n5_45", "[どうも]ありがとう[ございました]", "[Xin] [chân thành] cám ơn / Xin cám ơn [rất nhiều]"],
+    ["b2n5_46", "これからおせわになります", "từ nay rất mong nhận được sự giúp đỡ của anh/chị"],
+    ["b2n5_47", "こちらこそよろしく", "chính tôi cũng mong nhận được sự giúp đỡ của anh/chị (đáp lại lời chào)"],
+  ];
+  return {
+    id: "t_b2_n5",
+    name: "B2_N5",
+    updatedAt: now,
+    words: list.map(([id, t, m]) => ({
+      id, t, r: "", m,
+      reps: 0, interval: 0, ease: 2.5, nextReview: 0, lapses: 0,
+      updatedAt: now
+    }))
+  };
+}
+
 function defaultTopics(){
   const now = Date.now();
   return [
+    builtinB2N5Topic(now),
+    builtinU6B1Topic(now),
+    builtinU4B2Topic(now),
     builtinU3B1Topic(now),
     builtinU2B2Topic(now),
     builtinB1N5Topic(now),
@@ -617,6 +878,18 @@ function loadState(){
   }
   if(!d.deletedTopicIds['t_u3_b1'] && !d.topics.some(t => sameId(t.id, 't_u3_b1') || t.name === 'U3_B1')){
     d.topics.unshift(builtinU3B1Topic(now));
+    injected = true;
+  }
+  if(!d.deletedTopicIds['t_u4_b2'] && !d.topics.some(t => sameId(t.id, 't_u4_b2') || t.name === 'U4_B2')){
+    d.topics.unshift(builtinU4B2Topic(now));
+    injected = true;
+  }
+  if(!d.deletedTopicIds['t_u6_b1'] && !d.topics.some(t => sameId(t.id, 't_u6_b1') || t.name === 'U6_B1')){
+    d.topics.unshift(builtinU6B1Topic(now));
+    injected = true;
+  }
+  if(!d.deletedTopicIds['t_b2_n5'] && !d.topics.some(t => sameId(t.id, 't_b2_n5') || t.name === 'B2_N5')){
+    d.topics.unshift(builtinB2N5Topic(now));
     injected = true;
   }
   if(injected) saveStorage(STORE_KEY, d);
