@@ -157,6 +157,31 @@
   .word-row .term{ color:var(--mist); font-family:'IBM Plex Mono',monospace; }
   .word-row .meaning{ color:var(--mist-dim); flex-shrink:0; }
   .banner{ margin-top:20px; width:100%; padding:14px; border-radius:14px; background:rgba(255,184,77,0.12); border:1px solid var(--gold); color:var(--gold); font-size:13px; line-height:1.5; }
+
+  .fc-screen{ display:flex; flex-direction:column; min-height:calc(100vh - 44px); }
+  .fc-toolbar{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:14px; }
+  .fc-progress-track{ width:100%; height:5px; border-radius:999px; background:var(--ink-3); overflow:hidden; margin-top:10px; }
+  .fc-progress-fill{ height:100%; background:linear-gradient(90deg, var(--coral), var(--sage)); border-radius:999px; transition:width 0.25s ease; }
+  .fc-scene{ perspective:1000px; width:100%; margin-top:18px; border:none; background:none; padding:0; font:inherit; color:inherit; cursor:pointer; text-align:center; display:block; }
+  .fc-card{ position:relative; width:100%; min-height:280px; transform-style:preserve-3d; transition:transform 0.38s cubic-bezier(.22,1,.36,1); }
+  .fc-card.flipped{ transform:rotateY(180deg); }
+  .fc-face{ position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; background:var(--ink-2); border:1px solid var(--line); border-radius:22px; padding:24px 20px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; }
+  .fc-face.back{ transform:rotateY(180deg); border-color:rgba(95,217,164,0.4); background:linear-gradient(180deg, #1A2142 0%, var(--ink-2) 100%); }
+  .fc-face-top{ width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .fc-topic-pill{ font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--mist-dim); background:var(--ink-3); border:1px solid var(--line); padding:3px 8px; border-radius:999px; max-width:58%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .fc-body{ margin:auto 0; padding:16px 0; width:100%; }
+  .fc-main{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:26px; color:var(--mist); line-height:1.3; word-break:break-word; }
+  .fc-sub{ font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--mist-dim); margin-top:8px; line-height:1.45; }
+  .fc-answer{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:22px; color:var(--sage); line-height:1.35; word-break:break-word; }
+  .fc-tap-hint{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--mist-dim); opacity:0.75; }
+  .fc-actions{ display:flex; gap:8px; margin-top:18px; }
+  .fc-rate-btn{ flex:1; padding:12px 8px; border-radius:14px; border:1px solid var(--line); background:var(--ink-2); color:var(--mist); cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:13px; }
+  .fc-rate-btn:active{ transform:scale(0.97); }
+  .fc-rate-btn small{ font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:400; opacity:0.85; }
+  .fc-rate-btn.again{ border-color:rgba(255,71,87,0.5); background:rgba(255,71,87,0.12); color:#FF9FA6; }
+  .fc-rate-btn.hard{ border-color:rgba(255,184,77,0.5); background:rgba(255,184,77,0.12); color:var(--gold); }
+  .fc-rate-btn.good{ border-color:rgba(95,217,164,0.55); background:rgba(95,217,164,0.14); color:var(--sage); }
+  .fc-btn-accent{ border-color:rgba(95,217,164,0.45); background:rgba(95,217,164,0.1); color:var(--sage); }
 </style>
 </head>
 <body>
@@ -934,6 +959,10 @@ let state = {
   shake: false,
   wrongPulse: false,
   audioBlocked: false,
+  fcFlipped: false,
+  fcAllTopics: false,
+  fcTopicNames: {},
+  fcReviewedWords: [],
   expandedTopicId: null,
   topicFilter: {},
   wordLimit: {},
@@ -1036,6 +1065,33 @@ function applySrsWrong(w){
   w.lapses = (w.lapses || 0) + 1;
   w.nextReview = now;
 }
+function applySrsHard(w, failedInSession, isEarlyReview){
+  const now = Date.now();
+  if(isEarlyReview){
+    return { interval: w.interval || 1, early: true };
+  }
+  const nextInterval = (failedInSession || (w.reps || 0) === 0)
+    ? 1
+    : Math.min(365, Math.max(1, Math.round((w.interval || 1) * 1.2)));
+  w.reps = Math.max(1, w.reps || 0);
+  w.interval = nextInterval;
+  w.ease = Math.max(1.3, +((w.ease || 2.5) - 0.1).toFixed(2));
+  w.nextReview = now + nextInterval * DAY_MS;
+  return { interval: nextInterval, early: false };
+}
+function previewSrsNext(w, rating, failedInSession, isEarlyReview){
+  if(rating === 'again') return 'Lặp lại';
+  if(isEarlyReview) return 'Giữ lịch';
+  if(rating === 'hard'){
+    const d = (failedInSession || (w.reps || 0) === 0) ? 1 : Math.min(365, Math.max(1, Math.round((w.interval || 1) * 1.2)));
+    return fmtDays(d);
+  }
+  if(failedInSession) return fmtDays(1);
+  const nextReps = (w.reps || 0) + 1;
+  if(nextReps <= SRS_STEPS_DAYS.length) return fmtDays(SRS_STEPS_DAYS[nextReps - 1]);
+  const ease = Math.max(1.3, w.ease || 2.5);
+  return fmtDays(Math.min(365, Math.max((w.interval || 7) + 1, Math.round((w.interval || 7) * ease))));
+}
 function dirLabelText(dir){
   if(dir === 'en-vi') return 'Từ → Nghĩa';
   if(dir === 'vi-en') return 'Nghĩa → Từ';
@@ -1093,6 +1149,38 @@ function buildQueue(topicId, limitCount, forceIfNoneDue){
     return { words: shuffle(soonest.slice(0, Math.min(soonest.length, Math.max(limit, 8)))).slice(0, limit), isEarlyReview: true };
   }
   return { words: [], isEarlyReview: false };
+}
+
+function buildAllTopicsQueue(limitCount){
+  const all = [];
+  const topicNameMap = {};
+  data.topics.forEach(t => {
+    (t.words || []).forEach(w => {
+      all.push(w);
+      topicNameMap[w.id] = t.name;
+    });
+  });
+  if(!all.length) return { words: [], isEarlyReview: false, topicNameMap };
+
+  const now = Date.now();
+  const limit = (typeof limitCount === 'number' && limitCount > 0) ? limitCount : all.length;
+
+  const priority = shuffle(all.filter(w => w.priorityReview));
+  const dueReview = all
+    .filter(w => !w.priorityReview && (w.reps || 0) > 0 && (w.nextReview || 0) <= now)
+    .sort((a,b) => (a.nextReview || 0) - (b.nextReview || 0));
+  const fresh = shuffle(all.filter(w => !w.priorityReview && (w.reps || 0) === 0));
+
+  const dueAll = priority.concat(dueReview, fresh);
+  if(dueAll.length > 0){
+    return { words: dueAll.slice(0, limit), isEarlyReview: false, topicNameMap };
+  }
+  const soonest = all.slice().sort((a,b) => (a.nextReview || 0) - (b.nextReview || 0));
+  return {
+    words: shuffle(soonest.slice(0, Math.min(soonest.length, Math.max(limit, 12)))).slice(0, limit),
+    isEarlyReview: true,
+    topicNameMap
+  };
 }
 
 function distractors(topicId, correctWord, qdir){
@@ -1258,6 +1346,7 @@ function render(){
   else if(state.view === 'alarm-form') app.innerHTML = renderAlarmForm();
   else if(state.view === 'sync') app.innerHTML = renderSync();
   else if(state.view === 'ringing') app.innerHTML = renderRinging();
+  else if(state.view === 'flashcard') app.innerHTML = renderFlashcard();
   else app.innerHTML = renderSuccess();
 
   postRender();
@@ -1323,18 +1412,24 @@ function renderSetup(){
         <div class="ring" style="--pct:${p}"><div class="ring-inner">${p}%</div></div>
       </div>
       <div class="practice-row">
-        <button class="try-btn" style="flex:1.4; border-color:rgba(255,111,89,0.45);" data-practice-topic="${escapeHtml(topic.id)}" data-direction="mix" ${hasWords?'':'disabled'}>▶ ⇄ 2 chiều</button>
-        <button class="try-btn" data-practice-topic="${escapeHtml(topic.id)}" data-direction="en-vi" ${hasWords?'':'disabled'}>Từ→Nghĩa</button>
-        <button class="try-btn" data-practice-topic="${escapeHtml(topic.id)}" data-direction="vi-en" ${hasWords?'':'disabled'}>Nghĩa→Từ</button>
+        <button class="try-btn" style="flex:1.25; border-color:rgba(255,111,89,0.45);" data-practice-topic="${escapeHtml(topic.id)}" data-direction="mix" ${hasWords?'':'disabled'}>▶ ⇄ Trắc nghiệm</button>
+        <button class="try-btn fc-btn-accent" style="flex:1.15;" data-flashcard-topic="${escapeHtml(topic.id)}" ${hasWords?'':'disabled'}>🃏 Flashcards</button>
+      </div>
+      <div class="practice-row" style="margin-top:6px;">
+        <button class="try-btn" style="padding:7px 6px; font-size:11px; color:var(--mist-dim);" data-practice-topic="${escapeHtml(topic.id)}" data-direction="en-vi" ${hasWords?'':'disabled'}>Từ → Nghĩa</button>
+        <button class="try-btn" style="padding:7px 6px; font-size:11px; color:var(--mist-dim);" data-practice-topic="${escapeHtml(topic.id)}" data-direction="vi-en" ${hasWords?'':'disabled'}>Nghĩa → Từ</button>
       </div>
     </div>`;
   }).join('') || `<div class="hint">Chưa có chủ đề nào.</div>`;
+
+  const totalAllWords = data.topics.reduce((s, t) => s + t.words.length, 0);
+  const totalAllDue = data.topics.reduce((s, t) => s + t.words.filter(w => isWordDue(w, now)).length, 0);
 
   return `
     <div class="topbar">
       <div>
         <div class="wordmark">Vocab<span>Alarm</span></div>
-        <div class="sub">Trắc nghiệm 2 chiều · Lặp lại ngắt quãng</div>
+        <div class="sub">Trắc nghiệm 2 chiều · Flashcards · Ngắt quãng</div>
       </div>
       <div style="display:flex; gap:8px;">
         <button class="icon-btn" id="sync-btn" aria-label="Đồng bộ thiết bị">${sync.enabled?'⇅':'☁'}</button>
@@ -1349,9 +1444,14 @@ function renderSetup(){
     <button class="cta ghost" id="add-alarm-btn">+ Thêm khung giờ</button>
 
     <div class="section-label">Chủ đề (Lặp lại ngắt quãng)</div>
+    ${totalAllWords > 0 ? `
+      <button class="cta ghost" id="flashcard-all-btn" style="margin-top:0; margin-bottom:12px; border-color:rgba(95,217,164,0.45); color:var(--sage);">
+        🃏 Ôn Flashcards tất cả chủ đề (${totalAllDue > 0 ? totalAllDue + ' từ cần ôn' : totalAllWords + ' từ'})
+      </button>
+    ` : ''}
     ${topics}
 
-    <div class="hint">🔒 <b>Chế độ Alarmy</b>: chọn đúng 4 đáp án (ngẫu nhiên 2 chiều Anh ↔ Việt) mới tắt chuông; quá 10s không thao tác chuông kêu lại từ đầu. Tiến độ dùng phương pháp <b>lặp lại ngắt quãng</b> (1 → 3 → 7 → 18+ ngày) giúp nhớ sâu, tự nhắc đúng lúc sắp quên.</div>
+    <div class="hint">🔒 <b>Chế độ Alarmy</b>: chọn đúng 4 đáp án (ngẫu nhiên 2 chiều) mới tắt chuông; quá 10s không thao tác chuông kêu lại từ đầu. Ôn bình thường có cả <b>Trắc nghiệm</b> và <b>🃏 Flashcards</b> lật thẻ 3D dùng chung lịch lặp lại ngắt quãng (1 → 3 → 7 → 18+ ngày).</div>
   `;
 }
 
@@ -2028,34 +2128,133 @@ function renderRinging(){
   `;
 }
 
+function renderFlashcard(){
+  const total = state.queueStart;
+  const remaining = state.queue.length;
+  const done = Math.max(0, total - remaining);
+  const pctDone = total > 0 ? Math.round(done / total * 100) : 100;
+  const current = state.queue[0];
+  if(!current) return renderSuccess();
+
+  const direction = state.direction || 'mix';
+  const qdir = questionDirFor(current, direction);
+  const isReverse = qdir === 'vi-en';
+  const meta = getWordMeta(current);
+  const topicName = state.fcAllTopics
+    ? (state.fcTopicNames[current.id] || '')
+    : (topicById(state.activeTopicId)?.name || '');
+  const now = Date.now();
+  const srsInfo = srsDetail(current, now);
+
+  const frontMain = isReverse ? current.m : current.t;
+  const frontSub = (!isReverse && current.r) ? current.r : '';
+  const backMain = isReverse ? current.t : current.m;
+  const backSub = (isReverse && current.r) ? current.r : '';
+
+  const againNext = previewSrsNext(current, 'again', meta.failedInSession, state.isEarlyReview);
+  const hardNext = previewSrsNext(current, 'hard', meta.failedInSession, state.isEarlyReview);
+  const goodNext = previewSrsNext(current, 'good', meta.failedInSession, state.isEarlyReview);
+
+  return `
+    <div class="fc-screen">
+      <div class="topbar">
+        <div>
+          <div class="wordmark" style="font-size:18px;">🃏 Flashcards</div>
+          <div class="sub">${state.fcAllTopics ? 'Tổng hợp tất cả chủ đề' : escapeHtml(topicName)}${state.isEarlyReview ? ' · Ôn sớm' : ''}</div>
+        </div>
+        <button class="icon-btn" id="exit-fc-btn" aria-label="Thoát">✕</button>
+      </div>
+
+      <div class="fc-toolbar">
+        <span class="dial-label" style="text-align:left;">Thẻ ${Math.min(done + 1, total)}/${total} · còn ${remaining}</span>
+        <button class="small-btn" id="fc-cycle-dir-btn" style="padding:6px 10px; font-size:11px;">Chiều: ${dirLabelText(direction)}</button>
+      </div>
+      <div class="fc-progress-track">
+        <div class="fc-progress-fill" style="width:${pctDone}%"></div>
+      </div>
+
+      <button type="button" class="fc-scene" id="fc-flip-btn" aria-label="Lật thẻ">
+        <div class="fc-card ${state.fcFlipped ? 'flipped' : ''}" id="fc-card-inner">
+          <div class="fc-face front">
+            <div class="fc-face-top">
+              <span class="dir-pill ${isReverse?'vi-en':'en-vi'}" style="margin:0;">${isReverse ? 'NGHĨA → TỪ' : 'TỪ → NGHĨA'}</span>
+              ${topicName ? `<span class="fc-topic-pill">${escapeHtml(topicName)}</span>` : ''}
+            </div>
+            <div class="fc-body">
+              <div class="fc-main">${escapeHtml(frontMain)}</div>
+              ${frontSub ? `<div class="fc-sub">${escapeHtml(frontSub)}</div>` : ''}
+            </div>
+            <div class="fc-tap-hint">Chạm vào thẻ (hoặc Space) để xem đáp án ↻</div>
+          </div>
+
+          <div class="fc-face back">
+            <div class="fc-face-top">
+              <span class="dir-pill ${isReverse?'vi-en':'en-vi'}" style="margin:0;">ĐÁP ÁN</span>
+              <span class="fc-topic-pill">${escapeHtml(srsInfo)}</span>
+            </div>
+            <div class="fc-body">
+              <div class="fc-answer">${escapeHtml(backMain)}</div>
+              ${backSub ? `<div class="fc-sub" style="color:var(--mist);">${escapeHtml(backSub)}</div>` : ''}
+              <div class="fc-sub" style="margin-top:12px; opacity:0.8;">${escapeHtml(frontMain)}</div>
+            </div>
+            <div class="fc-tap-hint">Chọn mức độ nhớ bên dưới (phím 1 · 2 · 3)</div>
+          </div>
+        </div>
+      </button>
+
+      <div class="fc-actions" id="fc-actions-row" style="${state.fcFlipped ? '' : 'display:none;'}">
+        <button class="fc-rate-btn again" data-fc-rate="again">
+          <span>✕ Quên</span>
+          <small>${escapeHtml(againNext)} (1)</small>
+        </button>
+        <button class="fc-rate-btn hard" data-fc-rate="hard">
+          <span>🤔 Hơi nhớ</span>
+          <small>${escapeHtml(hardNext)} (2)</small>
+        </button>
+        <button class="fc-rate-btn good" data-fc-rate="good">
+          <span>✓ Đã nhớ</span>
+          <small>${escapeHtml(goodNext)} (3)</small>
+        </button>
+      </div>
+      <button class="cta ghost" id="fc-reveal-btn" style="margin-top:18px; ${state.fcFlipped ? 'display:none;' : ''}">Lật xem đáp án</button>
+    </div>
+  `;
+}
+
 function renderSuccess(){
   const now = Date.now();
-  const topic = topicById(state.activeTopicId);
-  const isPractice = state.mode === 'practice';
-  const dueLeft = topic ? topic.words.filter(w => isWordDue(w, now)).length : 0;
-  const remTotal = topic ? topic.words.length - dueLeft : 0;
+  const isFlashcard = state.mode === 'flashcard';
+  const isPractice = state.mode === 'practice' || isFlashcard;
+  const topic = state.fcAllTopics ? null : topicById(state.activeTopicId);
+  const allWords = state.fcAllTopics
+    ? data.topics.reduce((acc, t) => acc.concat(t.words), [])
+    : (topic ? topic.words : []);
+  const dueLeft = allWords.filter(w => isWordDue(w, now)).length;
+  const remTotal = allWords.length - dueLeft;
+  const listWords = state.fcAllTopics ? state.fcReviewedWords : (topic ? topic.words : []);
+
   const banner = state.topicJustCleared !== null
-    ? `<div class="banner">Tuyệt vời! Chủ đề "${escapeHtml(topic?topic.name:'')}" đã hoàn thành hết các từ đến hạn hôm nay. App sẽ tự nhắc ôn lại đúng điểm rơi quên!</div>`
+    ? `<div class="banner">Tuyệt vời! ${state.fcAllTopics ? 'Tất cả chủ đề đã hoàn thành hết các từ đến hạn hôm nay!' : `Chủ đề "${escapeHtml(topic?topic.name:'')}" đã hoàn thành hết các từ đến hạn hôm nay.`} App sẽ tự nhắc ôn lại đúng điểm rơi quên!</div>`
     : '';
 
   return `
     <div class="success-screen">
       <div class="check">✓</div>
-      <div class="success-title">${isPractice ? 'Hoàn thành luyện tập' : 'Chuông đã tắt'}</div>
+      <div class="success-title">${isFlashcard ? 'Hoàn thành ôn Flashcards' : (isPractice ? 'Hoàn thành luyện tập' : 'Chuông đã tắt')}</div>
       <div class="success-sub">${isPractice
         ? (state.isEarlyReview ? 'Bạn đã hoàn thành lượt ôn tập sớm.' : 'Bạn đã hoàn thành lượt ôn ngắt quãng hôm nay.')
         : 'Bạn đã trả lời đúng hết toàn bộ câu hỏi để tắt chuông.'}</div>
       <div class="stat-row">
-        <div class="stat"><div class="stat-num">${state.queueStart}</div><div class="stat-lbl">từ đã ôn</div></div>
-        <div class="stat"><div class="stat-num">${remTotal}/${topic ? topic.words.length : 0}</div><div class="stat-lbl">đang nhớ</div></div>
-        <div class="stat"><div class="stat-num">${state.wrongCount}</div><div class="stat-lbl">lần sai</div></div>
+        <div class="stat"><div class="stat-num">${state.queueStart}</div><div class="stat-lbl">${isFlashcard ? 'thẻ đã ôn' : 'từ đã ôn'}</div></div>
+        <div class="stat"><div class="stat-num">${remTotal}/${allWords.length}</div><div class="stat-lbl">đang nhớ</div></div>
+        <div class="stat"><div class="stat-num">${state.wrongCount}</div><div class="stat-lbl">${isFlashcard ? 'lần quên' : 'lần sai'}</div></div>
       </div>
       ${banner}
-      ${topic ? `
+      ${listWords.length ? `
       <div class="word-list">
-        <div class="section-label" style="margin-top:0;">Lịch ôn ngắt quãng — "${escapeHtml(topic.name)}"</div>
-        ${topic.words.slice(0, 60).map(w=>`<div class="word-row"><span class="term">${escapeHtml(w.t)}${w.r?' <span style="color:var(--mist-dim); font-size:11px;">('+escapeHtml(w.r)+')</span>':''}</span><span class="meaning">${escapeHtml(srsDetail(w, now))}</span></div>`).join('')}
-        ${topic.words.length > 60 ? `<div class="hint">…và ${topic.words.length - 60} từ khác trong chủ đề.</div>` : ''}
+        <div class="section-label" style="margin-top:0;">Lịch ôn ngắt quãng — ${state.fcAllTopics ? 'Các thẻ vừa ôn' : `"${escapeHtml(topic?topic.name:'')}"`}</div>
+        ${listWords.slice(0, 60).map(w=>`<div class="word-row"><span class="term">${escapeHtml(w.t)}${w.r?' <span style="color:var(--mist-dim); font-size:11px;">('+escapeHtml(w.r)+')</span>':''}</span><span class="meaning">${escapeHtml(srsDetail(w, now))}</span></div>`).join('')}
+        ${listWords.length > 60 ? `<div class="hint">…và ${listWords.length - 60} từ khác.</div>` : ''}
       </div>` : ''}
       <button class="cta ghost" id="back-btn" style="margin-top:26px;">Quay lại màn hình chính</button>
     </div>
@@ -2361,6 +2560,8 @@ appEl.addEventListener('click', (e)=>{
     state.view = 'setup';
     state.lastAnswer = null;
     state.topicJustCleared = null;
+    state.fcAllTopics = false;
+    state.fcFlipped = false;
     state.mode = 'alarm';
     render();
     return;
@@ -2390,7 +2591,33 @@ appEl.addEventListener('click', (e)=>{
     return;
   }
 
+  if(target.id === 'flashcard-all-btn'){
+    startFlashcards(null);
+    return;
+  }
+  if(target.id === 'exit-fc-btn'){
+    exitFlashcards();
+    return;
+  }
+  if(target.id === 'fc-flip-btn' || target.id === 'fc-reveal-btn'){
+    flipFlashcard();
+    return;
+  }
+  if(target.id === 'fc-cycle-dir-btn'){
+    cycleFlashcardDirection();
+    return;
+  }
+  if(target.dataset.fcRate !== undefined){
+    rateFlashcard(target.dataset.fcRate);
+    return;
+  }
+
   // Data-attribute actions
+  if(target.dataset.flashcardTopic !== undefined){
+    const topic = topicById(target.dataset.flashcardTopic);
+    if(topic) startFlashcards(topic.id);
+    return;
+  }
   if(target.dataset.practiceTopic !== undefined){
     const topic = topicById(target.dataset.practiceTopic);
     if(topic) startRinging(topic.id, { mode:'practice', direction: target.dataset.direction || 'mix', strict:false, questionCount: DEFAULT_QUESTION_COUNT });
@@ -2622,7 +2849,26 @@ appEl.addEventListener('input', (e)=>{
 });
 
 document.addEventListener('keydown', (e)=>{
-  if(state.view !== 'ringing' || e.repeat) return;
+  if(e.repeat) return;
+  if(state.view === 'flashcard'){
+    if(e.key === ' ' || e.code === 'Space'){
+      e.preventDefault();
+      flipFlashcard();
+      return;
+    }
+    if(e.key === 'Escape'){
+      e.preventDefault();
+      exitFlashcards();
+      return;
+    }
+    if(state.fcFlipped){
+      if(e.key === '1'){ e.preventDefault(); rateFlashcard('again'); return; }
+      if(e.key === '2'){ e.preventDefault(); rateFlashcard('hard'); return; }
+      if(e.key === '3' || e.key === 'Enter'){ e.preventDefault(); rateFlashcard('good'); return; }
+    }
+    return;
+  }
+  if(state.view !== 'ringing') return;
   if(state.lastAnswer && e.key === 'Enter'){
     if(Date.now() - state.answeredAt < 180) return;
     e.preventDefault();
@@ -3096,6 +3342,125 @@ function exitPractice(){
   state.view = 'setup';
   state.lastAnswer = null;
   state.mode = 'alarm';
+  render();
+}
+
+// ============================================================
+// Flashcards Flow (Lật thẻ 3D + Chấm nhớ SM-2, 1 hoặc tất cả chủ đề)
+// ============================================================
+function startFlashcards(topicId){
+  stopSiren();
+  clearActiveAlarm();
+
+  let built;
+  const isAll = (topicId === null || topicId === undefined);
+  if(isAll){
+    built = buildAllTopicsQueue(30);
+  } else {
+    built = buildQueue(topicId, 25, true);
+  }
+
+  if(!built.words.length){
+    alert('Chưa có từ vựng nào để ôn Flashcards.');
+    return;
+  }
+
+  state.mode = 'flashcard';
+  state.strict = false;
+  state.direction = state.direction || 'mix';
+  state.fcAllTopics = isAll;
+  state.fcTopicNames = isAll ? (built.topicNameMap || {}) : {};
+  state.fcFlipped = false;
+  state.fcReviewedWords = [];
+  state.isEarlyReview = built.isEarlyReview;
+  state.activeTopicId = isAll ? null : topicId;
+  state.queue = built.words;
+  state.queueStart = built.words.length;
+  state.sessionMeta = {};
+  state.wrongCount = 0;
+  state.lastAnswer = null;
+  state.topicJustCleared = null;
+  state.view = 'flashcard';
+  render();
+}
+
+function exitFlashcards(){
+  state.view = 'setup';
+  state.fcFlipped = false;
+  state.fcAllTopics = false;
+  state.mode = 'alarm';
+  render();
+}
+
+function flipFlashcard(){
+  if(state.view !== 'flashcard') return;
+  state.fcFlipped = !state.fcFlipped;
+  const card = document.getElementById('fc-card-inner');
+  const actions = document.getElementById('fc-actions-row');
+  const reveal = document.getElementById('fc-reveal-btn');
+  if(card) card.classList.toggle('flipped', state.fcFlipped);
+  if(actions) actions.style.display = state.fcFlipped ? '' : 'none';
+  if(reveal) reveal.style.display = state.fcFlipped ? 'none' : '';
+}
+
+function cycleFlashcardDirection(){
+  if(state.view !== 'flashcard') return;
+  const order = ['mix', 'en-vi', 'vi-en'];
+  const idx = order.indexOf(state.direction || 'mix');
+  state.direction = order[(idx + 1) % order.length];
+  // Reset chiều của thẻ hiện tại để thấy đổi chiều ngay
+  const current = state.queue[0];
+  if(current){
+    const meta = getWordMeta(current);
+    meta.dir = null;
+  }
+  state.fcFlipped = false;
+  render();
+}
+
+function rateFlashcard(rating){
+  if(state.view !== 'flashcard' || !state.fcFlipped) return;
+  const current = state.queue.shift();
+  if(!current) return;
+
+  const meta = getWordMeta(current);
+  if(rating === 'again'){
+    applySrsWrong(current);
+    state.wrongCount++;
+    meta.failedInSession = true;
+    meta.dir = null;
+    const reinsertAt = Math.min(state.queue.length, 2 + Math.floor(Math.random() * 2));
+    state.queue.splice(reinsertAt, 0, current);
+  } else {
+    if(rating === 'hard'){
+      applySrsHard(current, meta.failedInSession, state.isEarlyReview);
+    } else {
+      applySrsCorrect(current, meta.failedInSession, state.isEarlyReview);
+    }
+    current.priorityReview = false;
+    if(!state.fcReviewedWords.some(w => sameId(w.id, current.id))){
+      state.fcReviewedWords.push(current);
+    }
+  }
+
+  state.fcFlipped = false;
+  persistLocal();
+
+  if(state.queue.length === 0){
+    const now = Date.now();
+    if(state.fcAllTopics){
+      const allWords = data.topics.reduce((acc, t) => acc.concat(t.words), []);
+      if(!state.isEarlyReview && allWords.length > 0 && allWords.every(w => !isWordDue(w, now))){
+        state.topicJustCleared = 'all';
+      }
+    } else {
+      const topic = topicById(state.activeTopicId);
+      if(!state.isEarlyReview && topic && topic.words.length > 0 && topic.words.every(w => !isWordDue(w, now))){
+        state.topicJustCleared = state.activeTopicId;
+      }
+    }
+    state.view = 'success';
+  }
   render();
 }
 

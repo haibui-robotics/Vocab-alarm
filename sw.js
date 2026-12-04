@@ -1,4 +1,4 @@
-const CACHE = "vocab-alarm-v27";
+const CACHE = "vocab-alarm-v28";
 const CORE_ASSETS = [
   "./",
   "./index.html",

@@ -2,6 +2,7 @@
 
 ## Có gì mới trong bản này
 
+- **Chế độ ôn Flashcards 3D cho từng chủ đề & tổng hợp tất cả chủ đề**: ngoài báo thức Alarmy và luyện tập trắc nghiệm, bạn có thể bấm **🃏 Flashcards** trên bất kỳ chủ đề nào hoặc bấm **🃏 Ôn Flashcards tất cả chủ đề** để lật thẻ 3D mượt mà (chạm thẻ hoặc `Space`), đổi chiều nhanh (`⇄ 2 chiều` / `Từ → Nghĩa` / `Nghĩa → Từ`), và đánh giá 3 mức kiểu Anki (**Quên** / **Hơi nhớ** / **Đã nhớ** — phím `1–3`) liên thông trực tiếp với lịch lặp lại ngắt quãng SM-2.
 - **100% Trắc nghiệm 4 đáp án & Ngẫu nhiên 2 chiều (Anh → Việt / Việt → Anh)**: bỏ hoàn toàn chế độ gõ tay (tránh chấm sai oan với từ đa nghĩa hoặc khác dấu). Mặc định mỗi câu hỏi tự động chọn ngẫu nhiên chiều **Anh → Việt** hoặc **Việt → Anh** (có nhãn màu rõ ràng cho từng câu, vẫn cho chọn riêng 1 chiều nếu muốn). Đáp án nhiễu tự lọc trùng nghĩa và loại bỏ từ đồng nghĩa ở chiều Việt → Anh; hỗ trợ chọn nhanh bằng phím `1–4` trên máy tính.
 - **Thay `box 0–3` bằng Lặp lại ngắt quãng (Spaced Repetition SM-2 / Ebbinghaus)**:
   - Trả lời đúng sẽ giãn dần khoảng cách ôn theo đường cong quên lãng: **1 ngày → 3 ngày → 7 ngày → nhân theo hệ số dễ nhớ (`ease`, ví dụ 18 ngày → 47 ngày...)**.
